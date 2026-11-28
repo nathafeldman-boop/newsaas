@@ -292,6 +292,7 @@ export function OnboardingWizard({
   proof,
   variant = "a",
   fromOffer = null,
+  paywallAtEnd = false,
 }: {
   userId: string;
   initialProfile: Profile | null;
@@ -301,6 +302,8 @@ export function OnboardingWizard({
   variant?: "a" | "b";
   /** Arrivé depuis une fiche offre (20/11) : contrat et ville de l'offre. */
   fromOffer?: { contract: ContractType; city: string | null; title?: string | null; company?: string | null } | null;
+  /** Test A/B du 28/11 : paywall juste après l'onboarding (steps.ts). */
+  paywallAtEnd?: boolean;
 }) {
   // Version A : écrans « contrat » et « ville » sautés quand l'offre les donne
   // (modifiables depuis le récap). Version B : écran critères pré-rempli.
@@ -1375,7 +1378,7 @@ export function OnboardingWizard({
                     return;
                   }
                   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                  window.location.href = "/swipe";
+                  window.location.href = paywallAtEnd ? "/premium?source=onboarding_end" : "/swipe";
                 }}
               />
             )}

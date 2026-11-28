@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import type { ProofData } from "@/components/onboarding/ProofScreens";
 import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
-import { onboardingVariant } from "@/lib/onboarding/steps";
+import { onboardingVariant, paywallAtOnboardingEnd } from "@/lib/onboarding/steps";
 import { pinnedOfferId, PINNED_OFFER_COOKIE } from "@/lib/offers/pinnedOffer";
 import { locationFromOffer } from "@/lib/onboarding/options";
 import type { ContractType } from "@/types/database";
@@ -102,6 +102,7 @@ export default async function OnboardingPage() {
           proof={proof}
           variant={onboardingVariant(user.id, profile?.created_at)}
           fromOffer={fromOffer}
+          paywallAtEnd={paywallAtOnboardingEnd(user.id, profile?.created_at)}
         />
       </div>
     </div>

@@ -95,3 +95,14 @@ export function onboardingVariant(userId: string, createdAt: string | null | und
   void createdAt;
   return "a";
 }
+
+/** Test A/B du 28/11 (Nathan) : paywall juste à la fin de l'onboarding pour la
+ * moitié des nouveaux comptes, l'autre moitié garde le parcours normal (swipe).
+ * Groupe tiré de l'id (uuid aléatoire), stable. En SQL : substr(id::text, 1, 1) < '8'
+ * → paywall en fin d'onboarding, pour les comptes créés après PAYWALL_END_AB_START. */
+export const PAYWALL_END_AB_START = "2026-11-28T19:30:00Z";
+
+export function paywallAtOnboardingEnd(userId: string, createdAt: string | null | undefined): boolean {
+  if (!createdAt || createdAt < PAYWALL_END_AB_START) return false;
+  return userId.slice(0, 1) < "8";
+}
