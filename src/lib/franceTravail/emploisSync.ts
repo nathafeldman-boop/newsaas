@@ -51,10 +51,10 @@ function ftDate(ms: number): string {
 export const SEO_DAYS = 30;
 
 // 2/12 (Nathan : relancer l'import SEO doucement après la saturation du 28/11) :
-// un passage toutes les 4 h, sur un jour ET un cinquième des départements
-// (~2 000 offres au lieu de ~10 000). Le cycle complet (30 jours × 5 tranches)
-// prend 25 jours, ce qui suit le retrait des offres de plus de 31 jours.
-export const SEO_PERIOD_MS = 4 * 3_600_000;
+// un passage toutes les 2 h (Nathan, 2/12), sur un jour ET un cinquième des
+// départements (~2 000 offres au lieu de ~10 000). Le cycle complet
+// (30 jours × 5 tranches) prend 12,5 jours.
+export const SEO_PERIOD_MS = 2 * 3_600_000;
 export const SEO_SLICES = 5;
 
 function seoTick(now: number): number {

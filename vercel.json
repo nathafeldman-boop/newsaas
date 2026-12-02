@@ -86,7 +86,7 @@
     },
     {
       "path": "/api/cron/sync-france-travail-emplois?mode=seo",
-      "schedule": "23 1,5,9,13,17,21 * * *"
+      "schedule": "23 1-23/2 * * *"
     }
   ]
 }
