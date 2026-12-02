@@ -103,6 +103,8 @@ export function onboardingVariant(userId: string, createdAt: string | null | und
 export const PAYWALL_END_AB_START = "2026-11-28T19:30:00Z";
 
 export function paywallAtOnboardingEnd(userId: string, createdAt: string | null | undefined): boolean {
-  if (!createdAt || createdAt < PAYWALL_END_AB_START) return false;
-  return userId.slice(0, 1) < "8";
+  // 2/12 (Nathan : « mets le A ») : test terminé, tous les nouveaux comptes
+  // voient le paywall juste après l'onboarding.
+  void userId;
+  return !!createdAt && createdAt >= PAYWALL_END_AB_START;
 }
