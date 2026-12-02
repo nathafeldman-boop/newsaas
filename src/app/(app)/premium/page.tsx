@@ -159,7 +159,7 @@ export default async function PremiumPage({
     ? await Promise.all([getPublicTestimonials(6).catch(() => []), getPublicReviewStats().catch(() => ({ count: 0, average: null }))])
     : [[], { count: 0, average: null }];
   // Avis du paywall : 5 étoiles seulement, ceux des membres qui ont trouvé (27/11) en premier.
-  const testimonials = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)].slice(0, 6);
+  const testimonials = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)].slice(0, 8);
   // Peur (Nathan, 25/11 : « accentue la peur des étudiants ») : le délai et
   // ce qu'on perd à attendre, selon le contrat cherché. Faits vrais
   // seulement (lib/premium/painCopy.ts).

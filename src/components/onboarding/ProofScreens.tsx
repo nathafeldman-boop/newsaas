@@ -633,7 +633,7 @@ export function RadarScreen({ onNext }: { onNext: () => void }) {
     next.current = onNext;
   }, [onNext]);
   useEffect(() => {
-    const timer = setTimeout(() => next.current(), 3800);
+    const timer = setTimeout(() => next.current(), 4500);
     return () => clearTimeout(timer);
   }, []);
   const dots = [
@@ -696,7 +696,15 @@ export function RadarScreen({ onNext }: { onNext: () => void }) {
         transition={{ delay: 0.3 }}
         style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.3, margin: "26px 0 0", maxWidth: 300 }}
       >
-        On recherche les entreprises qui recrutent pour ton profil…
+        On recherche les entreprises qui recrutent près de chez toi…
+      </motion.p>
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.2 }}
+        style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.4, margin: "10px 0 0", maxWidth: 300, opacity: 0.75 }}
+      >
+        Ce sont les entreprises qui cherchent des profils comme le tien, à côté de chez toi.
       </motion.p>
     </div>
   );
