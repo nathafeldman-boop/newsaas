@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 // Écrans de preuve de l'onboarding (28/10, Nathan : « sur les 10 écrans, il
@@ -11,7 +11,7 @@ import { AnimatePresence, motion } from "framer-motion";
 // approuvés, la démo est la vraie vidéo de l'appli.
 
 export type ProofData = {
-  testimonials: { quote: string; author: string; rating: number }[];
+  testimonials: { quote: string; author: string; rating: number; via?: string }[];
   reviewStats: { count: number; average: number | null };
   /** Inscrits des 7 derniers jours. */
   weeklySignups: number | null;
@@ -283,7 +283,7 @@ export function ProofReviews({ data, onNext }: { data: ProofData; onNext: () => 
                     {current.author.slice(0, 1).toUpperCase()}
                   </span>
                   {current.author}
-                  <span style={{ fontWeight: 600, color: muted }}>· avis laissé sur Stageio</span>
+                  <span style={{ fontWeight: 600, color: muted }}>· {current.via ?? "avis laissé sur Stageio"}</span>
                 </figcaption>
               </motion.figure>
             </AnimatePresence>
@@ -621,6 +621,83 @@ export function ProofWeek({ data, onNext }: { data: ProofData; onNext: () => voi
         </motion.p>
       </div>
       <NextButton onClick={onNext} />
+    </div>
+  );
+}
+
+// 2/12 (Nathan) : animation radar juste avant « Quand veux-tu ton premier
+// entretien ? ». Passe toute seule à l'écran suivant.
+export function RadarScreen({ onNext }: { onNext: () => void }) {
+  const next = useRef(onNext);
+  useEffect(() => {
+    next.current = onNext;
+  }, [onNext]);
+  useEffect(() => {
+    const timer = setTimeout(() => next.current(), 3800);
+    return () => clearTimeout(timer);
+  }, []);
+  const dots = [
+    { x: 62, y: 38, d: 0.6 },
+    { x: 30, y: 58, d: 1.2 },
+    { x: 70, y: 70, d: 1.8 },
+    { x: 42, y: 28, d: 2.4 },
+    { x: 24, y: 36, d: 3.0 },
+  ];
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center px-1 text-center" style={{ position: "relative", overflow: "hidden" }}>
+      <Glow />
+      <div aria-hidden style={{ position: "relative", width: 230, height: 230 }}>
+        {[1, 0.7, 0.4].map((r) => (
+          <div
+            key={r}
+            style={{
+              position: "absolute",
+              inset: `${((1 - r) / 2) * 100}%`,
+              borderRadius: "50%",
+              border: "1.5px solid color-mix(in srgb, var(--color-accent) 35%, transparent)",
+            }}
+          />
+        ))}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 2.2, ease: "linear" }}
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "50%",
+            background: "conic-gradient(from 0deg, color-mix(in srgb, var(--color-accent) 45%, transparent), transparent 70deg)",
+          }}
+        />
+        {dots.map((p) => (
+          <motion.span
+            key={`${p.x}-${p.y}`}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: [0, 1, 1], scale: [0, 1.4, 1] }}
+            transition={{ delay: p.d, duration: 0.5 }}
+            style={{
+              position: "absolute",
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              width: 12,
+              height: 12,
+              marginLeft: -6,
+              marginTop: -6,
+              borderRadius: "50%",
+              background: "var(--color-accent)",
+              boxShadow: "0 0 0 6px color-mix(in srgb, var(--color-accent) 20%, transparent)",
+            }}
+          />
+        ))}
+        <div style={{ position: "absolute", left: "50%", top: "50%", width: 14, height: 14, margin: -7, borderRadius: "50%", background: "var(--color-accent-800)" }} />
+      </div>
+      <motion.p
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+        style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.3, margin: "26px 0 0", maxWidth: 300 }}
+      >
+        On recherche les entreprises qui recrutent pour ton profil…
+      </motion.p>
     </div>
   );
 }

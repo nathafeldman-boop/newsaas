@@ -25,7 +25,7 @@ import {
   type HeardFromFormat,
 } from "@/lib/onboarding/options";
 import { NO_CHROME_STEPS, STEPS_A, STEPS_B, STEP_LABELS, type StepId } from "@/lib/onboarding/steps";
-import { PledgeDone, ProofCompare, ProofDemo, ProofOffers, ProofReviews, ProofWeek, type ProofData } from "@/components/onboarding/ProofScreens";
+import { PledgeDone, ProofCompare, ProofDemo, ProofOffers, ProofReviews, ProofWeek, type ProofData, RadarScreen } from "@/components/onboarding/ProofScreens";
 import { PledgeSign } from "@/components/pledge/PledgeSign";
 import { UrgencyScreen } from "@/components/onboarding/UrgencyScreen";
 import { logButtonClick } from "@/lib/analytics/logButtonClick";
@@ -609,7 +609,7 @@ export function OnboardingWizard({
     if (schoolMode && STEP_IDS[j] === "level") j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
     // Objectif d'entretien et potentiel (28/11) : pas pour les stages
     // scolaires (pas d'entretien d'embauche).
-    while (schoolMode && (STEP_IDS[j] === "goal" || STEP_IDS[j] === "potential")) j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
+    while (schoolMode && (STEP_IDS[j] === "radar" || STEP_IDS[j] === "goal" || STEP_IDS[j] === "potential")) j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
     return j;
   }
 
@@ -1350,6 +1350,7 @@ export function OnboardingWizard({
             {stepId === "proof_reviews" && <ProofReviews data={proof} onNext={goNext} />}
             {stepId === "proof_demo" && <ProofDemo data={proof} onNext={goNext} />}
             {stepId === "urgency" && <UrgencyScreen lookingFor={lookingFor} onNext={goNext} />}
+            {stepId === "radar" && <RadarScreen onNext={goNext} />}
             {stepId === "goal" && (
               <GoalScreen
                 value={interviewGoal}

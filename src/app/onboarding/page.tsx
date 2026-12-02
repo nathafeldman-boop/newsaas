@@ -1,3 +1,4 @@
+import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { after } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -37,7 +38,9 @@ async function loadProof(): Promise<ProofData> {
     const n = byContract[i];
     if (typeof n === "number") offersByContract[c] = n;
   });
-  return { testimonials, reviewStats, weeklySignups, activeOffers, offersByContract, totalUsers };
+  // 2/12 (Nathan : « un maximum de satisfaction client ») : les messages reçus
+  // d'abord, puis les avis laissés sur Stageio.
+  return { testimonials: [...FEATURED_REVIEWS, ...testimonials], reviewStats, weeklySignups, activeOffers, offersByContract, totalUsers };
 }
 
 export default async function OnboardingPage() {

@@ -20,7 +20,7 @@ export async function getPublicReviewStats(): Promise<{ count: number; average: 
   return { count: ratings.length, average: Math.round(average * 10) / 10 };
 }
 
-export type PublicTestimonial = { quote: string; author: string; rating: number };
+export type PublicTestimonial = { quote: string; author: string; rating: number; /** Origine affichée (défaut : avis laissé sur Stageio). */ via?: string };
 
 export async function getPublicTestimonials(limit: number): Promise<PublicTestimonial[]> {
   const admin = createAdminClient();
