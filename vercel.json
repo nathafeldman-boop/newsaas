@@ -85,8 +85,8 @@
       "schedule": "17 * * * *"
     },
     {
-      "path": "/api/cron/tiktok-views",
-      "schedule": "*/30 * * * *"
+      "path": "/api/cron/sync-france-travail-emplois?mode=seo",
+      "schedule": "23 1,5,9,13,17,21 * * *"
     }
   ]
 }

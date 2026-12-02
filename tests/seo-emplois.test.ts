@@ -3,7 +3,7 @@
 // écrit seo_only = false.
 // Lancer : npx tsx --tsconfig tsconfig.json tests/seo-emplois.test.ts
 import assert from "node:assert/strict";
-import { emploisQueries, seoDayIndex, SEO_DAYS } from "../src/lib/franceTravail/emploisSync";
+import { emploisQueries, seoDayIndex, seoSliceIndex, SEO_DAYS, SEO_PERIOD_MS, SEO_SLICES } from "../src/lib/franceTravail/emploisSync";
 import { toOfferRows } from "../src/lib/franceTravail/sync";
 import { DEPARTEMENTS } from "../src/lib/seo/departements";
 import { SEO_SITEMAP_BUCKETS } from "../src/lib/offers/sitemapOffers";
@@ -14,15 +14,16 @@ const now = Date.parse("2026-11-28T10:37:00Z");
 const day = seoDayIndex(now);
 assert.ok(day >= 0 && day < SEO_DAYS);
 const queries = emploisQueries("seo", now);
-assert.equal(queries.length, DEPARTEMENTS.length * 2);
+assert.equal(queries.length, DEPARTEMENTS.filter((_, i) => i % SEO_SLICES === seoSliceIndex(now)).length * 2);
 for (const q of queries) {
   assert.equal(q.experience, undefined, "pas de filtre d'expérience");
   assert.ok(q.departement);
   assert.equal(Date.parse(q.maxCreationDate!) - Date.parse(q.minCreationDate!), 86_400_000);
 }
-// Les passages horaires parcourent tous les jours.
-const seen = new Set(Array.from({ length: 48 }, (_, h) => seoDayIndex(now + h * 3_600_000)));
-assert.equal(seen.size, SEO_DAYS);
+// Les passages (toutes les 4 h) parcourent tous les jours et toutes les tranches.
+const ticks = Array.from({ length: SEO_DAYS * SEO_SLICES }, (_, k) => now + k * SEO_PERIOD_MS);
+assert.equal(new Set(ticks.map((t) => seoDayIndex(t))).size, SEO_DAYS);
+assert.equal(new Set(ticks.map((t) => `${seoDayIndex(t)}-${seoSliceIndex(t)}`)).size, SEO_DAYS * SEO_SLICES);
 // Le flux débutants garde son filtre.
 assert.ok(emploisQueries("full", now).every((q) => q.experience === "1"));
 

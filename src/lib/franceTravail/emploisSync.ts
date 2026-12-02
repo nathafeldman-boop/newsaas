@@ -50,10 +50,25 @@ function ftDate(ms: number): string {
 
 export const SEO_DAYS = 30;
 
-// Jour relu par un passage « seo » : change à chaque heure, si bien que les
-// passages horaires parcourent les SEO_DAYS jours en un peu plus d'une journée.
+// 2/12 (Nathan : relancer l'import SEO doucement après la saturation du 28/11) :
+// un passage toutes les 4 h, sur un jour ET un cinquième des départements
+// (~2 000 offres au lieu de ~10 000). Le cycle complet (30 jours × 5 tranches)
+// prend 25 jours, ce qui suit le retrait des offres de plus de 31 jours.
+export const SEO_PERIOD_MS = 4 * 3_600_000;
+export const SEO_SLICES = 5;
+
+function seoTick(now: number): number {
+  return Math.floor(now / SEO_PERIOD_MS);
+}
+
+// Jour relu par un passage « seo ».
 export function seoDayIndex(now: number = Date.now()): number {
-  return Math.floor(now / 3_600_000) % SEO_DAYS;
+  return seoTick(now) % SEO_DAYS;
+}
+
+// Tranche de départements relue : change quand les SEO_DAYS jours ont été vus.
+export function seoSliceIndex(now: number = Date.now()): number {
+  return Math.floor(seoTick(now) / SEO_DAYS) % SEO_SLICES;
 }
 
 export function emploisQueries(mode: EmploisMode, now: number = Date.now()): FranceTravailQuery[] {
@@ -63,7 +78,10 @@ export function emploisQueries(mode: EmploisMode, now: number = Date.now()): Fra
       minCreationDate: ftDate(now - (day + 1) * 86_400_000),
       maxCreationDate: ftDate(now - day * 86_400_000),
     };
-    return DEPARTEMENTS.flatMap((d) => TYPES.map((typeContrat) => ({ typeContrat, departement: d.code, ...window })));
+    const slice = seoSliceIndex(now);
+    return DEPARTEMENTS.filter((_, i) => i % SEO_SLICES === slice).flatMap((d) =>
+      TYPES.map((typeContrat) => ({ typeContrat, departement: d.code, ...window })),
+    );
   }
   if (mode === "fresh") {
     const window = { minCreationDate: ftDate(now - FRESH_WINDOW_HOURS * 3_600_000), maxCreationDate: ftDate(now) };
@@ -190,7 +208,7 @@ export async function handleEmploisSync(request: NextRequest, mode: EmploisMode)
 
   const summary = {
     mode,
-    ...(mode === "seo" ? { seoDay: seoDayIndex(startedAt) } : {}),
+    ...(mode === "seo" ? { seoDay: seoDayIndex(startedAt), seoSlice: seoSliceIndex(startedAt) } : {}),
     queries: results.length,
     fetched: results.reduce((sum, r) => sum + r.fetched, 0),
     mapped: results.reduce((sum, r) => sum + r.mapped, 0),
