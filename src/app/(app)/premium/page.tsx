@@ -440,6 +440,13 @@ export default async function PremiumPage({
               Débloque toutes les opportunités et les outils pour maximiser tes chances.
             </p>
 
+            {/* 3/12 (Nathan : « mettre le prix plus en avant ») : les formules
+                juste sous le titre, avant « Le temps presse ». */}
+            <h2 id="formules" style={{ fontSize: 19, margin: "20px 0 0" }}>
+              Choisis ta formule
+            </h2>
+            {under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
+
             {/* Le temps presse : faits vrais (règle des 3 mois, places, salaire perdu). */}
             <div
               className="animate-in"
@@ -450,11 +457,6 @@ export default async function PremiumPage({
               <p style={{ margin: "5px 0 0", fontSize: 13.5, lineHeight: 1.45, fontWeight: 700 }}>{pain.deadline}</p>
               <p style={{ margin: "5px 0 0", fontSize: 13, lineHeight: 1.45, color: "#8a3410" }}>{pain.pain}</p>
             </div>
-
-            <h2 id="formules" style={{ fontSize: 19, margin: "20px 0 0" }}>
-              Choisis ta formule
-            </h2>
-            {under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
 
             <PaywallFaq />
             <PaywallReviews reviews={testimonials} average={reviewStats.average} count={reviewStats.count} />

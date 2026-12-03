@@ -7,6 +7,7 @@ import { createCheckoutSessionAction } from "@/app/(app)/premium/actions";
 import { AccessCodeForm } from "@/components/premium/AccessCodeForm";
 import { AutoComparison, AutoHelpButton } from "@/components/premium/AutoExplainer";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
+import { GUARANTEE_48H } from "@/lib/premium/guaranteeTerms";
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
 type Plan = "monthly" | "lifetime";
@@ -390,6 +391,19 @@ function OfferTabs({
         <input type="hidden" name="plan" value={CHECKOUT_PLAN[plan][chosen]} />
         <CheckoutButton label={ctaLabel} />
       </form>
+
+      {/* 3/12 (Nathan : « mettre le prix et la garantie plus en avant ») : la
+          garantie rappelée juste sous le bouton de paiement. */}
+      <Link
+        href={GUARANTEE_48H.link}
+        target="_blank"
+        className="flex items-center justify-center gap-1.5"
+        style={{ marginTop: 10, fontSize: 13, fontWeight: 800, color: "var(--color-accent-800)", textDecoration: "none" }}
+      >
+        <span aria-hidden>🛡️</span>
+        <span>{GUARANTEE_48H.title}</span>
+        <span style={{ fontWeight: 600, fontSize: 11.5, textDecoration: "underline" }}>({GUARANTEE_48H.mention.toLowerCase()})</span>
+      </Link>
 
       <div
         className="flex flex-wrap items-center justify-center gap-2"
