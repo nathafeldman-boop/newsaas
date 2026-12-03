@@ -180,7 +180,7 @@ export async function startCheckout(
   // Promo accès à vie (30 € au lieu de 39,99 €) : pendant le prix de
   // bienvenue seulement, tant que la promo dure (même minute de marge).
   const promo = isLifetime && (flash || (welcome && now <= LIFETIME_PROMO.endsAt + 60_000));
-  // Trimestriel (26/11) : 22 € les 3 mois pendant le chrono, 35,20 € ensuite.
+  // Trimestriel (26/11, 25 € depuis le 3/12) : 25 € les 3 mois pendant le chrono, 35,20 € ensuite.
   const isQuarterly = plan === "quarterly";
   const rawPriceId = promo
     ? LIFETIME_PROMO.priceId

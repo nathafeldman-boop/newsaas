@@ -48,8 +48,8 @@ export default function CGVPage() {
         </p>
         <p style={{ marginTop: 8 }}>
           <strong>Prix de bienvenue :</strong> pendant 10 minutes à compter du premier affichage de la page Premium
-          sur son compte, l&apos;utilisateur peut souscrire au prix de 12,99&nbsp;€ / mois, de 22&nbsp;€ pour
-          3 mois ou de 50&nbsp;€ pour l&apos;accès à vie (7,99&nbsp;€ / mois pour un délai ouvert avant le 29 octobre 2026). Le prix de bienvenue souscrit pendant ce délai reste celui de l&apos;abonnement (pas
+          sur son compte, l&apos;utilisateur peut souscrire au prix de 12,99&nbsp;€ / mois, de 25&nbsp;€ pour
+          3 mois (22&nbsp;€ du 26 novembre au 2 décembre 2026) ou de 50&nbsp;€ pour l&apos;accès à vie (7,99&nbsp;€ / mois pour un délai ouvert avant le 29 octobre 2026). Le prix de bienvenue souscrit pendant ce délai reste celui de l&apos;abonnement (pas
           d&apos;augmentation au renouvellement). Le délai restant est affiché sur la page Premium ; passé ce
           délai, les prix ci-dessus s&apos;appliquent. Les destinataires de l&apos;email « nouveautés » envoyé à
           partir du 23 octobre 2026 bénéficient d&apos;un nouveau délai de 10 minutes, à compter de leur première

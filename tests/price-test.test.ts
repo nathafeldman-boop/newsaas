@@ -27,7 +27,7 @@ const cents = (price: string) => Math.round(Number(price.replace(/[^\d,]/g, "").
 // Prix demandés : 9,99 € de bienvenue, puis au moins +60 % ; Auto 17,99 € / 80 € puis +60 %.
 assert.equal(PLAN_PRICES.monthly.welcome, "12,99 €");
 assert.equal(PLAN_PRICES.monthly.regular, "20,79 €");
-assert.deepEqual(PLAN_PRICES.quarterly, { welcome: "22 €", regular: "35,20 €" });
+assert.deepEqual(PLAN_PRICES.quarterly, { welcome: "25 €", regular: "35,20 €" });
 assert.deepEqual(AUTO_PRICES, { monthly: { welcome: "23,39 €", regular: "39,77 €" }, lifetime: { welcome: "104 €", regular: "176,80 €" } });
 for (const [w, r] of [
   [PLAN_PRICES.monthly.welcome, PLAN_PRICES.monthly.regular],
@@ -43,7 +43,7 @@ assert.equal(PLAN_PRICES.lifetime.welcome, "50 €");
 assert.equal(PLAN_PRICES.lifetime.regular, "80 €");
 assert.equal(cents(PLAN_PRICES.lifetime.welcome), 5000);
 assert.equal(WELCOME_PRICE_IDS.lifetime, "price_1UWeVYRd6r34OMU6dpfEj5Nz");
-assert.equal(WELCOME_PRICE_IDS.quarterly, "price_1Ug40kRd6r34OMU6hHufgQji");
+assert.equal(WELCOME_PRICE_IDS.quarterly, "price_1UiiMkRd6r34OMU6Kbmo4iTf");
 assert.notEqual(WELCOME_PRICE_IDS.lifetime, REGULAR_PRICE_IDS.lifetime);
 assert.equal(priceSheet().lifetime.welcome, "50 €");
 assert.equal(priceSheet(true).lifetime.welcome, "50 €", "une offre ouverte avant le test garde 7,99 € au mensuel, pas à vie");
