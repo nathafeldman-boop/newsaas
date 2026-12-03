@@ -19,6 +19,8 @@ import { lifetimeOfferFor, priceSheet } from "@/lib/pricing/plans";
 import { PaywallPledge } from "@/components/premium/PaywallPledge";
 import { PaywallExitGuard } from "@/components/premium/PaywallExitGuard";
 import { GuaranteeBlock, PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
+import { ChristmasBanner } from "@/components/premium/ChristmasBanner";
+import { requestNow } from "@/lib/applications/status";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
 import { GuaranteeCard, type GuaranteePhase } from "@/components/premium/GuaranteeCard";
@@ -416,6 +418,7 @@ export default async function PremiumPage({
                 « Offre spéciale rentrée » (tarifs garantis 1 mois puis hausse,
                 22/09) laisse la place au prix de bienvenue de 10 minutes. Voir
                 lib/pricing/plans.ts : jamais de « −X % » ni de prix barré. */}
+            <ChristmasBanner now={requestNow()} />
             <WelcomePriceBanner endsAt={welcome?.endsAt ?? null} initialActive={welcome?.active ?? false} flash={lifetimeOffer?.kind === "flash"} prices={prices} />
 
             {/* Garantie 48 h bien visible au-dessus des formules (26/11, façon TrendSaaS). */}
