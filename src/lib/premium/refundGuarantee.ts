@@ -4,7 +4,9 @@ import {
   GUARANTEE_REQUESTED_EVENT,
   guaranteeCoversPurchase,
   guaranteeWindow,
+  guarantee48Window,
   isNewGuaranteePurchase,
+  SENT_APPLICATION_STATUSES,
 } from "@/lib/premium/guaranteeTerms";
 
 // Côté serveur de la garantie (conditions et constantes dans guaranteeTerms).
@@ -61,4 +63,65 @@ export async function getGuaranteeStatus(
   if (likesError) throw new Error(likesError.message);
   if (requestedError) throw new Error(requestedError.message);
   return { opensAt, closesAt, likes: likes ?? 0, requestedAt: requested?.[0]?.created_at ?? null };
+}
+
+export type Guarantee48Status = {
+  paidAt: Date;
+  /** Fin des 48 h pour envoyer les candidatures. */
+  deadline: Date;
+  opensAt: Date;
+  closesAt: Date;
+  applications: number;
+  cvDone: boolean;
+  profileDone: boolean;
+  requestedAt: string | null;
+};
+
+// Garantie 48 h (achats à partir du 26/11) : candidatures envoyées dans les
+// 48 h, CV et profil, fenêtre de demande. null = pas couvert (accès offert,
+// rien payé, accès à vie récent, achat d'avant le 26/11).
+export async function getGuarantee48Status(
+  userId: string,
+  profile: {
+    subscription_status: string | null;
+    premium_activated_at: string | null;
+    total_paid_cents: number | null;
+    cv_path?: string | null;
+    onboarding_completed?: boolean | null;
+  },
+): Promise<Guarantee48Status | null> {
+  const activatedAt = profile.premium_activated_at;
+  if (!activatedAt || !PAID_STATUSES.includes(profile.subscription_status ?? "") || !(profile.total_paid_cents ?? 0)) return null;
+  if (!isNewGuaranteePurchase(activatedAt)) return null;
+  if (!guaranteeCoversPurchase(profile.subscription_status, activatedAt)) return null;
+  const { deadline, opensAt, closesAt } = guarantee48Window(activatedAt);
+  const admin = createAdminClient();
+  const [{ count, error }, { data: requested, error: requestedError }] = await Promise.all([
+    admin
+      .from("applications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .in("status", SENT_APPLICATION_STATUSES)
+      .gte("applied_at", activatedAt)
+      .lte("applied_at", deadline.toISOString()),
+    admin
+      .from("user_events")
+      .select("created_at")
+      .eq("user_id", userId)
+      .eq("event_type", GUARANTEE_REQUESTED_EVENT)
+      .gte("created_at", activatedAt)
+      .limit(1),
+  ]);
+  if (error) throw new Error(error.message);
+  if (requestedError) throw new Error(requestedError.message);
+  return {
+    paidAt: new Date(activatedAt),
+    deadline,
+    opensAt,
+    closesAt,
+    applications: count ?? 0,
+    cvDone: !!profile.cv_path,
+    profileDone: !!profile.onboarding_completed,
+    requestedAt: requested?.[0]?.created_at ?? null,
+  };
 }

@@ -175,8 +175,12 @@ export default function CGVPage() {
               l&apos;honneur ; une fausse déclaration entraîne le refus ou la restitution du remboursement ;
             </li>
             <li>
-              faire la demande par email à <a href="mailto:contact@stageio.fr">contact@stageio.fr</a>, depuis
-              l&apos;adresse du compte, <strong>dans les 3 jours qui suivent le premier paiement</strong> ;
+              faire la demande avec le bouton &laquo; Demander mon remboursement &raquo; de la page Premium,{" "}
+              <strong>dans les 12 heures qui suivent la fin de ces 48 heures</strong> (soit entre la 48e et la 60e heure
+              après le premier paiement) ; la page Premium affiche les critères remplis, ceux qui manquent et la
+              période exacte de demande. Pour les achats faits avant le 4 décembre 2026 à 15 h (heure de Paris) : demande
+              par email à <a href="mailto:contact@stageio.fr">contact@stageio.fr</a>, depuis l&apos;adresse du compte,
+              dans les 3 jours qui suivent le premier paiement ;
             </li>
             <li>ne pas avoir résilié son abonnement avant la demande.</li>
           </ul>

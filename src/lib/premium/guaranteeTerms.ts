@@ -21,6 +21,25 @@ export const NEW_GUARANTEE_START = Date.parse("2026-11-26T15:29:00Z");
 export const GUARANTEE_48H_HOURS = 48;
 export const GUARANTEE_48H_APPLICATIONS = 40;
 export const GUARANTEE_48H_REQUEST_DAYS = 3;
+// 4/12 (Nathan : « après les 48 h, ils ont 12 h pour faire leur demande ») :
+// pour les achats à partir de cette date, demande depuis la page Premium
+// (jauge + bouton) entre la 48e et la 60e heure après le premier paiement.
+// Les achats d'avant gardent leurs 3 jours (CGV acceptées au paiement).
+export const GUARANTEE_48H_V2_START = Date.parse("2026-12-04T14:00:00Z");
+export const GUARANTEE_48H_REQUEST_HOURS = 12;
+/** Statuts d'une candidature réellement envoyée. */
+export const SENT_APPLICATION_STATUSES = ["envoyee", "en_cours", "entretien", "acceptee", "refusee"] as const;
+
+/** Fenêtre de demande de la garantie 48 h : de la 48e heure à la 60e (ou au 3e jour avant le 4/12). */
+export function guarantee48Window(paidAt: string): { deadline: Date; opensAt: Date; closesAt: Date } {
+  const paid = Date.parse(paidAt);
+  const deadline = new Date(paid + GUARANTEE_48H_HOURS * 3_600_000);
+  const closesAt =
+    paid >= GUARANTEE_48H_V2_START
+      ? new Date(deadline.getTime() + GUARANTEE_48H_REQUEST_HOURS * 3_600_000)
+      : new Date(paid + GUARANTEE_48H_REQUEST_DAYS * 86_400_000);
+  return { deadline, opensAt: deadline, closesAt };
+}
 export const GUARANTEE_48H = {
   title: "Pas d'entretien en 48 h ? On te rembourse intégralement.",
   subtitle: "Garantie 48 h",
@@ -31,7 +50,7 @@ export const GUARANTEE_48H = {
 export const GUARANTEE_48H_CONDITIONS =
   `au moins ${GUARANTEE_48H_APPLICATIONS} candidatures envoyées avec Stageio dans les ${GUARANTEE_48H_HOURS} h qui suivent ton premier paiement ` +
   `(avec une capture de l'envoi pour celles faites sur le site du recruteur), profil et CV complétés, aucun entretien obtenu, ` +
-  `demande par email dans les ${GUARANTEE_48H_REQUEST_DAYS} jours suivant le paiement, sans avoir résilié avant.`;
+  `demande depuis la page Premium dans les ${GUARANTEE_48H_REQUEST_HOURS} h qui suivent ces 48 h, sans avoir résilié avant.`;
 
 /** L'achat relève-t-il de la garantie 48 h (achats à partir du 26/11) ? */
 export function isNewGuaranteePurchase(activatedAt: string | null): boolean {

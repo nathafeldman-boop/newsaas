@@ -2,8 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
-import { getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
+import { getGuarantee48Status, getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
 import {
+  GUARANTEE_48H_APPLICATIONS,
   GUARANTEE_MIN_LIKES,
   GUARANTEE_MONTHS,
   GUARANTEE_OFFERED_EVENT,
@@ -107,6 +108,64 @@ export async function requestRefundAction(formData: FormData) {
     }
   } catch (err) {
     console.error("requestRefundAction: email failed", err, { userId: user.id });
+  }
+  redirect("/premium?refund=requested");
+}
+
+// Garantie 48 h (4/12) : critères revérifiés ici. Nathan reçoit la demande
+// et vérifie les captures avant de rembourser à la main dans Stripe.
+export async function requestRefund48Action(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/premium");
+  if (formData.get("no_interview") !== "on") redirect("/premium?refund=confirm_required");
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("email, full_name, subscription_status, premium_activated_at, total_paid_cents, stripe_customer_id, cv_path, onboarding_completed")
+    .eq("id", user.id)
+    .single();
+  if (!profile) redirect("/premium?refund=error");
+  let status: Awaited<ReturnType<typeof getGuarantee48Status>>;
+  try {
+    status = await getGuarantee48Status(user.id, profile);
+  } catch (err) {
+    console.error("requestRefund48Action: status failed", err, { userId: user.id });
+    redirect("/premium?refund=error");
+  }
+  if (!status) redirect("/premium?refund=unavailable");
+  if (status.requestedAt) redirect("/premium?refund=requested");
+  const now = Date.now();
+  if (now < status.opensAt.getTime() || now > status.closesAt.getTime()) redirect("/premium?refund=outside_window");
+  if (status.applications < GUARANTEE_48H_APPLICATIONS || !status.cvDone || !status.profileDone) redirect("/premium?refund=not_eligible");
+
+  await logServerEvent(admin, user.id, GUARANTEE_REQUESTED_EVENT, {
+    guarantee: "48h",
+    applications: status.applications,
+    premium_activated_at: profile.premium_activated_at,
+    total_paid_cents: profile.total_paid_cents,
+  });
+  const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+  try {
+    const resend = getResendClient();
+    await resend.emails.send({
+      from: `Stageio <${fromEmail}>`,
+      to: SUPPORT_EMAIL,
+      subject: `Garantie 48 h : demande de remboursement de ${profile.email ?? user.id}`,
+      html: `<p>Demande (garantie 48 h) le ${formatParis(new Date(now))}.</p>
+<ul>
+<li>Compte : ${profile.full_name ?? "—"} — ${profile.email ?? "—"} (id ${user.id})</li>
+<li>Premier paiement : ${formatParis(status.paidAt)}</li>
+<li>Candidatures envoyées dans les 48 h : ${status.applications}</li>
+<li>Client Stripe : ${profile.stripe_customer_id ?? "—"}</li>
+<li>Aucun entretien : certifié sur l'honneur</li>
+</ul>
+<p>Vérifier les captures des candidatures faites sur le site du recruteur (CGV), puis rembourser le premier paiement dans Stripe sous ${GUARANTEE_REFUND_DAYS} jours.</p>`,
+    });
+  } catch (err) {
+    console.error("requestRefund48Action: email failed", err, { userId: user.id });
   }
   redirect("/premium?refund=requested");
 }

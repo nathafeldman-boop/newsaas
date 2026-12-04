@@ -24,7 +24,8 @@ import { requestNow } from "@/lib/applications/status";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
 import { GuaranteeCard, type GuaranteePhase } from "@/components/premium/GuaranteeCard";
-import { getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
+import { getGuarantee48Status, getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
+import { Guarantee48Card } from "@/components/premium/Guarantee48Card";
 import { getTrustCount } from "@/lib/premium/trustCount";
 
 import { painCopy, primaryContract } from "@/lib/premium/painCopy";
@@ -147,6 +148,13 @@ export default async function PremiumPage({
   const prices = priceSheet(welcome?.legacy ?? false);
 
   const guarantee = premium && profile ? await loadGuarantee(user.id, profile) : null;
+  const guarantee48 =
+    premium && profile
+      ? await getGuarantee48Status(user.id, profile).catch((err: unknown) => {
+          console.error("PremiumPage: guarantee 48h status failed", err, { userId: user.id });
+          return null;
+        })
+      : null;
 
   // Avant le paywall, à chaque arrivée (Nathan, 22/10) : vrai nombre
   // d'inscrits, garantie, chrono (l'engagement à l'empreinte est à la fin de
@@ -245,6 +253,7 @@ export default async function PremiumPage({
             Like, favoris, candidatures illimitées et audit CV sont débloqués.
           </p>
           {guarantee && <GuaranteeCard status={guarantee.status} phase={guarantee.phase} refund={refund ?? null} />}
+          {guarantee48 && <Guarantee48Card status={guarantee48} refund={refund ?? null} now={requestNow()} />}
           {error && ERROR_MESSAGES[error] && (
             <p className="tag tag-accent-2" style={{ marginTop: 16, padding: "10px 14px", fontSize: 13, display: "block", lineHeight: 1.5 }}>
               {ERROR_MESSAGES[error]}
