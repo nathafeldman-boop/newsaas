@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AppShell } from "@/components/nav/AppShell";
 import { BottomNav } from "@/components/nav/BottomNav";
 import { PageTransition } from "@/components/nav/PageTransition";
@@ -44,6 +45,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let inboxBadge: number | null = null;
   // Compteur de candidatures automatiques en haut à droite (11/11), Premium seulement.
   let counter: ApplicationsCounterData | null = null;
+  // 4/12 (Nathan : « un paywall direct, ils ne peuvent pas le quitter ») :
+  // sans Premium, toute l'appli renvoie sur /premium. /profil reste ouvert
+  // (déconnexion, suppression du compte, résiliation).
+  let paywalled = false;
 
   try {
     const supabase = await createClient();
@@ -61,6 +66,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         // À part : colonne du SQL du 24/10, une erreur ici ne doit rien casser.
         supabase.from("profiles").select("premium_tier").eq("id", user.id).maybeSingle(),
       ]);
+      if (plan && !isPremium(plan)) paywalled = true;
       const auto = !!plan && isAutoTier({ ...plan, premium_tier: tier?.premium_tier ?? null });
       if (plan && isPremium(plan)) {
         counter = await loadCounter(supabase, user.id, auto);
@@ -87,6 +93,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     // faire planter toute la page -- on laisse passer plutôt que
     // d'afficher un écran blanc.
     console.error("AppLayout favorites badge check failed", err);
+  }
+
+  if (paywalled) {
+    const pathname = (await headers()).get("x-pathname") ?? "";
+    if (!/^\/(premium|profil)(\/|$)/.test(pathname)) redirect("/premium?source=hard_paywall");
+    // Sur le paywall : ni barre de navigation ni menu, rien d'autre à faire que payer.
+    return (
+      <div className="flex min-h-full flex-1 flex-col">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">{children}</main>
+      </div>
+    );
   }
 
   return (
