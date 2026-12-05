@@ -8,6 +8,7 @@ import { AccessCodeForm } from "@/components/premium/AccessCodeForm";
 import { AutoComparison, AutoHelpButton } from "@/components/premium/AutoExplainer";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
 import { GUARANTEE_48H } from "@/lib/premium/guaranteeTerms";
+import { ChristmasReminder } from "@/components/premium/ChristmasBanner";
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
 type Plan = "monthly" | "lifetime";
@@ -243,6 +244,7 @@ function OfferTabs({
     />
   );
 
+  const [openedAt] = useState(() => Date.now());
   const ctaLabel = auto
     ? plan === "lifetime"
       ? `Stageio Auto à vie · ${autoLifetime}`
@@ -387,6 +389,7 @@ function OfferTabs({
         </p>
       )}
 
+      <ChristmasReminder now={openedAt} />
       <form action={createCheckoutSessionAction} style={{ marginTop: 14 }}>
         <input type="hidden" name="plan" value={CHECKOUT_PLAN[plan][chosen]} />
         <CheckoutButton label={ctaLabel} />
