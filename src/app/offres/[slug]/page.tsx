@@ -28,7 +28,10 @@ import { StickySignupBar } from "@/components/signup/StickySignupBar";
 // Vercel pendant 1 h, au lieu d'un rendu + requête Supabase à chaque passage
 // de Googlebot (TTFB = signal Core Web Vitals). Une offre désactivée par le
 // cron disparaît donc au plus 1 h après -- largement suffisant.
-export const revalidate = 3600;
+// 5/12 (facture Vercel) : 24 h au lieu de 1 h, chaque fiche n'est plus
+// recalculée à chaque passage de Googlebot. Une offre retirée reste visible au
+// plus 24 h (validThrough du JobPosting inchangé).
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return [];

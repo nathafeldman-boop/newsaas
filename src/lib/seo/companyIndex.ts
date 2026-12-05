@@ -204,7 +204,7 @@ async function computeCompactCompanyIndex(): Promise<CompactCompanyIndex> {
   }, `company index: ${Object.keys(index.companies).length} entreprises`);
 }
 
-const cachedCompanyIndex = unstable_cache(computeCompactCompanyIndex, ["company-index-v9"], { revalidate: 3600 });
+const cachedCompanyIndex = unstable_cache(computeCompactCompanyIndex, ["company-index-v9"], { revalidate: 21_600 });
 
 // Réutilisé quelques minutes par instance sans relire le cache de données
 // (même raison que l'index des pages métier / ville, voir programmaticIndex.ts).
