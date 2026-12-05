@@ -1,7 +1,7 @@
 # Stageio
 
 > Stageio (stageio.fr) est une plateforme française qui aide les étudiant·e·s
-> à trouver une alternance ou un stage : les offres se consultent sous forme
+> à trouver une alternance, un stage, un CDI ou un CDD : les offres se consultent sous forme
 > de cartes façon "swipe" (à droite pour aimer, à gauche pour passer), triées
 > par pertinence selon le profil de l'utilisateur (secteur, métier visé,
 > ville/mobilité, compétences, niveau d'études).
@@ -14,14 +14,16 @@
 - Inscription gratuite, onboarding en quelques étapes (secteurs visés,
   métiers recherchés, ville et mobilité, compétences, niveau d'études,
   disponibilité, type de contrat recherché — alternance et/ou stage).
-- Le compte gratuit permet de parcourir le catalogue d'offres sans limite et
-  inclut 3 swipes gratuits ("liker" une offre) à vie pour essayer ; au-delà,
-  liker, candidater, générer une lettre de motivation par IA et l'audit de
-  CV sont réservés aux membres Premium.
-- L'abonnement Premium (7,99 €/mois sans engagement, ou 39,99 € en paiement
-  unique pour un accès à vie) débloque : liker/mettre en favori, candidater
-  sans limite, génération de lettre de motivation par intelligence
-  artificielle, et audit de CV noté sur 100.
+- Les fiches offres publiques du site (stageio.fr/offres, pages par métier,
+  ville et entreprise) se consultent gratuitement, sans compte. Dans l'appli,
+  liker, candidater, avoir une lettre de motivation prête pour chaque offre
+  (à partir de modèles écrits à la main, sans IA) et l'audit de CV sont
+  réservés aux membres Premium.
+- Premium : 20,79 €/mois sans engagement, 35,20 € les 3 mois ou 80 € en
+  paiement unique pour un accès à vie ; prix de bienvenue pendant 10 minutes
+  à la première visite de la page Premium : 12,99 €/mois, 25 € les 3 mois ou
+  50 € à vie. Garantie « pas d'entretien en 48 h, remboursé » sous conditions
+  (CGV : https://www.stageio.fr/legal/cgv#garantie).
 - Un programme de parrainage permet aux utilisateurs de recommander Stageio
   à d'autres étudiants.
 - Les offres proviennent de recruteurs, d'agrégateurs publics (Adzuna,
@@ -64,10 +66,10 @@
 
 ## Questions fréquentes
 
-- Stageio est-il gratuit ? Oui pour l'inscription et la consultation de
-  toutes les offres. Premium (7,99 €/mois sans engagement ou 39,99 € à vie)
-  pour liker, candidater, générer une lettre de motivation par IA et faire
-  auditer son CV.
+- Stageio est-il gratuit ? L'inscription et les fiches offres publiques
+  du site sont gratuites. Premium (dès 12,99 €/mois en prix de bienvenue,
+  20,79 €/mois ensuite) pour liker, candidater, avoir une lettre de
+  motivation prête pour chaque offre et faire auditer son CV.
 - D'où viennent les offres ? France Travail (API officielle), Adzuna, sites
   carrières des entreprises ; retirées quand elles ne sont plus en ligne ;
   la candidature se fait sur l'annonce d'origine.
