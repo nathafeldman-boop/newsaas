@@ -17,7 +17,7 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const PUBLISH_URL = "https://indexing.googleapis.com/v3/urlNotifications:publish";
 const SCOPE = "https://www.googleapis.com/auth/indexing";
 
-type ServiceAccount = { client_email: string; private_key: string };
+export type ServiceAccount = { client_email: string; private_key: string };
 
 export function readServiceAccount(raw = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT): ServiceAccount | null {
   if (!raw?.trim()) return null;
@@ -34,18 +34,18 @@ export function readServiceAccount(raw = process.env.GOOGLE_INDEXING_SERVICE_ACC
 const base64url = (input: Buffer | string) =>
   Buffer.from(input).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 
-export function signedJwt(account: ServiceAccount, now = Math.floor(Date.now() / 1000)): string {
+export function signedJwt(account: ServiceAccount, now = Math.floor(Date.now() / 1000), scope = SCOPE): string {
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = base64url(JSON.stringify({ iss: account.client_email, scope: SCOPE, aud: TOKEN_URL, iat: now, exp: now + 3600 }));
+  const claims = base64url(JSON.stringify({ iss: account.client_email, scope, aud: TOKEN_URL, iat: now, exp: now + 3600 }));
   const signature = base64url(createSign("RSA-SHA256").update(`${header}.${claims}`).sign(account.private_key));
   return `${header}.${claims}.${signature}`;
 }
 
-async function accessToken(account: ServiceAccount): Promise<string> {
+export async function accessToken(account: ServiceAccount, scope = SCOPE): Promise<string> {
   const response = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: signedJwt(account) }),
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: signedJwt(account, undefined, scope) }),
   });
   if (!response.ok) throw new Error(`Google OAuth HTTP ${response.status} : ${(await response.text()).slice(0, 300)}`);
   return ((await response.json()) as { access_token: string }).access_token;
