@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { CITY_COORDINATES } from "@/lib/seo/cityCoordinates";
+import { SCHOOL_COORDINATES as CITY_COORDINATES } from "@/lib/schoolStage/extraCities";
 import { normalizeCityKey, slugify, titleCase } from "@/lib/offers/segments";
 import { profileDepartement } from "@/lib/matching/score";
 import { isDepartmentLocation } from "@/lib/onboarding/options";

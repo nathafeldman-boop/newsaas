@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { CITY_COORDINATES } from "@/lib/seo/cityCoordinates";
+import { SCHOOL_COORDINATES as CITY_COORDINATES } from "@/lib/schoolStage/extraCities";
 import { titleCase } from "@/lib/offers/segments";
 import { fetchE1S, type E1SOffer } from "@/lib/schoolStage/schoolOffers";
 import { loadSchoolCompanies, SCHOOL_SECTORS, type SchoolCompany } from "@/lib/schoolStage/companies";
