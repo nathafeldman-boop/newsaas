@@ -72,7 +72,7 @@ export async function runFranceTravailStream(
   admin: ReturnType<typeof createAdminClient>,
   syncStartedAt: string,
   what: string | FranceTravailQuery,
-  options: { departement?: string; deadline?: number; expectAlternance?: boolean; emploi?: boolean; seoOnly?: boolean } = {},
+  options: { departement?: string; deadline?: number; expectAlternance?: boolean; emploi?: boolean; seoOnly?: boolean; newBudget?: { remaining: number } } = {},
 ): Promise<StreamResult> {
   let fetched = 0;
   let mapped = 0;
@@ -83,6 +83,7 @@ export async function runFranceTravailStream(
 
   for (let page = 0; page < MAX_PAGES; page++) {
     if (options.deadline && Date.now() > options.deadline) return { fetched, mapped, upserted, errors, truncated: true };
+    if (options.newBudget && options.newBudget.remaining <= 0) return { fetched, mapped, upserted, errors, truncated: true };
     const rangeStart = page * PAGE_SIZE;
     const rangeEnd = Math.min(rangeStart + PAGE_SIZE - 1, MAX_RANGE_END);
 
@@ -125,9 +126,22 @@ export async function runFranceTravailStream(
       // Import pour Google : jamais d'écriture sur une offre déjà en base (une
       // offre débutants resterait sinon cachée aux inscrits).
       const upsertOptions = { onConflict: "source,external_id", ignoreDuplicates: options.seoOnly === true };
-      let { error } = await admin
-        .from("offers")
-        .upsert(contactEmailColumnMissing ? rows.map(withoutContactEmail) : rows, upsertOptions);
+      // newBudget : plafond de nouvelles fiches par passage (import SEO, voir
+      // emploisSync.ts). Avec ignoreDuplicates, select("id") ne renvoie que
+      // les lignes réellement créées.
+      let error: { message: string } | null;
+      if (options.newBudget) {
+        const res = await admin
+          .from("offers")
+          .upsert(contactEmailColumnMissing ? rows.map(withoutContactEmail) : rows, upsertOptions)
+          .select("id");
+        error = res.error;
+        if (!error) options.newBudget.remaining -= res.data?.length ?? 0;
+      } else {
+        ({ error } = await admin
+          .from("offers")
+          .upsert(contactEmailColumnMissing ? rows.map(withoutContactEmail) : rows, upsertOptions));
+      }
       // Colonne offers.contact_email pas encore créée en base : on retente
       // sans elle, et on s'en souvient pour la suite -- la synchro ne doit
       // jamais s'arrêter pour ça.

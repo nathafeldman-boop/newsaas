@@ -57,6 +57,9 @@ export const SEO_DAYS = 30;
 // 6/12 : toutes les 6 h (131 000 offres actives, base saturée par les relectures complètes).
 export const SEO_PERIOD_MS = 6 * 3_600_000;
 export const SEO_SLICES = 5;
+// 6/12 (Nathan) : 5 000 nouvelles fiches SEO par jour au plus, soit 1 250
+// par passage (4 passages/jour, SEO_PERIOD_MS).
+export const SEO_MAX_NEW_PER_RUN = 1_250;
 
 function seoTick(now: number): number {
   return Math.floor(now / SEO_PERIOD_MS);
@@ -184,8 +187,9 @@ export async function handleEmploisSync(request: NextRequest, mode: EmploisMode)
   const deadline = startedAt + TIME_BUDGET_MS;
   const admin = createAdminClient();
 
+  const newBudget = mode === "seo" ? { remaining: SEO_MAX_NEW_PER_RUN } : undefined;
   const run = (query: FranceTravailQuery) =>
-    runFranceTravailStream(admin, syncStartedAt, query, { deadline, emploi: true, seoOnly: mode === "seo" });
+    runFranceTravailStream(admin, syncStartedAt, query, { deadline, emploi: true, seoOnly: mode === "seo", newBudget });
   const results: StreamResult[] = (
     await runPool(emploisQueries(mode), CONCURRENCY, (query) => (mode === "seo" ? runSplitting(run, query, 0) : run(query).then((r) => [r])))
   ).flat();
@@ -217,6 +221,7 @@ export async function handleEmploisSync(request: NextRequest, mode: EmploisMode)
     capped: results.filter((r) => r.capped).length,
     truncated,
     deactivated,
+    ...(newBudget ? { created: SEO_MAX_NEW_PER_RUN - newBudget.remaining } : {}),
   };
   console.log(`sync-france-travail-emplois: ${JSON.stringify(summary)}`);
   if (errors.length > 0) console.error(`sync-france-travail-emplois errors: ${errors.slice(0, 10).join(" | ")}`);
