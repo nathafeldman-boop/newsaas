@@ -4539,4 +4539,228 @@ export const MORE_GUIDES: Guide[] = [
       { label: "Durée et dates du contrat d'apprentissage (Code du travail, L6222-7 à L6222-14, Légifrance)", url: "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006195910" },
     ],
   },
+  {
+    slug: "demande-de-stage",
+    title: "Demande de stage : modèles de mail et de lettre (et quand relancer)",
+    metaDescription:
+      "Comment faire une demande de stage qui obtient une réponse : modèles de mail et de lettre à copier, objet, à qui écrire, pièces jointes, relance après 7 jours. Pour le collège, le lycée et les études supérieures.",
+    publishedAt: "2026-12-06",
+    updatedAt: "2026-12-06",
+    related: ["mail-candidature-stage-alternance", "lettre-de-motivation-stage", "relancer-candidature", "cv-stage"],
+    intro: [
+      "Une demande de stage, c'est un message court qui dit qui tu es, ce que tu cherches (dates, durée, métier) et pourquoi cette entreprise. La plupart des demandes restent sans réponse parce qu'elles sont trop vagues ou envoyées à la mauvaise personne. Voici comment écrire la tienne, avec des modèles à adapter.",
+    ],
+    sections: [
+      {
+        heading: "Les 4 informations à donner tout de suite",
+        list: [
+          "Ton niveau et ta formation : « élève de 3e », « étudiant(e) en BTS MCO 1re année », « en Master 1 RH ».",
+          "Les dates exactes et la durée : « du 12 au 16 janvier », « 8 semaines à partir d'avril ».",
+          "Le type de stage : observation, stage obligatoire de ta formation, stage de fin d'études.",
+          "Le métier ou le service visé : un recruteur qui ne sait pas où te placer ne répond pas.",
+        ],
+      },
+      {
+        heading: "À qui l'envoyer",
+        list: [
+          "Petite structure (commerce, cabinet, agence) : au gérant, de préférence en passant en personne avec ton CV.",
+          "PME : au responsable du service qui t'intéresse, ou à l'adresse de contact si tu n'as pas de nom.",
+          "Grande entreprise : d'abord les offres de stage sur son site carrières ; une candidature spontanée y passe souvent par un formulaire.",
+          "Service public (mairie, hôpital, collectivité) : au service des ressources humaines, en précisant le service souhaité.",
+        ],
+      },
+      {
+        heading: "Modèle de mail de demande de stage (études supérieures)",
+        paragraphs: [
+          "Objet : Demande de stage – [formation] – [durée] à partir du [date]",
+          "Bonjour Madame, Monsieur,",
+          "Étudiant(e) en [formation] à [école], je recherche un stage de [durée] à partir du [date] dans le domaine [domaine]. [Entreprise] m'intéresse particulièrement pour [une raison précise : un produit, un projet, une valeur, un avis client].",
+          "Au cours de ma formation, j'ai [une expérience ou un projet concret, avec un résultat]. Je souhaite mettre ces compétences au service de votre équipe [nom du service].",
+          "Vous trouverez mon CV en pièce jointe. Je suis disponible pour un échange à votre convenance.",
+          "Bien cordialement,",
+          "[Prénom Nom] – [téléphone] – [lien LinkedIn]",
+        ],
+      },
+      {
+        heading: "Modèle court pour un stage d'observation (collège, lycée)",
+        paragraphs: [
+          "Objet : Demande de stage d'observation – du [date] au [date]",
+          "Bonjour Madame, Monsieur,",
+          "Je suis élève de [classe] au [collège/lycée] à [ville]. Je dois faire un stage d'observation du [date] au [date] et j'aimerais découvrir le métier de [métier] dans votre [entreprise, magasin, service]. Mon établissement fournit la convention de stage.",
+          "Je vous remercie de votre attention et je peux passer vous rencontrer.",
+          "[Prénom Nom] – [téléphone d'un parent] – [mail]",
+        ],
+      },
+      {
+        heading: "Les erreurs qui font perdre la réponse",
+        list: [
+          "Un objet vide ou « Candidature » sans précision.",
+          "Le même mail envoyé à 50 entreprises avec leurs adresses visibles : utilise un envoi par entreprise.",
+          "Pas de dates : le recruteur ne peut pas savoir si ça colle avec son planning.",
+          "Un CV au format Word nommé « CV(3).docx » : envoie un PDF nommé « CV-Prenom-Nom.pdf ».",
+          "Une adresse mail fantaisiste : crée une adresse prénom.nom.",
+        ],
+      },
+      {
+        heading: "Relancer : quand et comment",
+        paragraphs: [
+          "Sans réponse après 7 jours ouvrés, une relance courte est normale et souvent efficace : rappelle ta demande (dates, poste) en deux phrases et redis ta motivation. Une seule relance par mail suffit ; un appel ou un passage sur place peut ensuite débloquer la situation.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Faut-il une lettre de motivation pour une demande de stage ?",
+        a: "Pour un stage d'observation, un mail clair suffit. Pour un stage en études supérieures, un mail de motivation avec le CV suffit souvent ; certaines entreprises demandent une lettre en plus, surtout via leur formulaire en ligne.",
+      },
+      {
+        q: "Combien de demandes de stage envoyer ?",
+        a: "Vise des demandes personnalisées plutôt qu'un envoi massif : une dizaine bien ciblées par semaine, avec relance, donne en général plus de réponses que cinquante mails identiques.",
+      },
+      {
+        q: "Quand faire sa demande de stage ?",
+        a: "Dès que tu connais tes dates. Pour un stage de 2 à 6 mois en études supérieures, compte 2 à 4 mois à l'avance ; pour les grandes entreprises, parfois plus.",
+      },
+      {
+        q: "Peut-on faire une demande de stage par téléphone ?",
+        a: "Oui, surtout dans les petites structures. Prépare ce que tu vas dire (niveau, dates, métier visé) et propose d'envoyer ton CV par mail juste après.",
+      },
+    ],
+  },
+  {
+    slug: "stage-decouverte",
+    title: "Stage découverte : 4e, mini-stage en lycée pro, stage d'immersion",
+    metaDescription:
+      "Stage découverte : à quoi il sert, qui peut le faire (4e, 3e, lycée, adultes en reconversion), combien de temps il dure, comment le trouver et la convention à signer.",
+    publishedAt: "2026-12-06",
+    updatedAt: "2026-12-06",
+    related: ["stage-de-3e", "stage-de-seconde", "demande-de-stage", "convention-de-stage"],
+    intro: [
+      "Un stage découverte sert à voir un métier de l'intérieur avant de choisir une orientation. Selon ton âge et ta situation, il porte un nom différent : séquence d'observation au collège, mini-stage en lycée professionnel, période d'immersion pour les adultes. Dans tous les cas, il faut une convention signée avant le premier jour.",
+    ],
+    sections: [
+      {
+        heading: "Les différents stages découverte",
+        table: {
+          headers: ["Pour qui", "Nom", "Durée habituelle", "Qui organise"],
+          rows: [
+            ["Élèves de 4e (facultatif) et de 3e (obligatoire)", "Séquence d'observation en milieu professionnel", "Jusqu'à 5 jours", "Le collège"],
+            ["Collégiens qui hésitent sur une voie pro", "Mini-stage en lycée professionnel", "1 à quelques jours", "Le collège et le lycée d'accueil"],
+            ["Élèves de seconde générale et technologique", "Stage de seconde", "2 semaines en juin", "Le lycée"],
+            ["Demandeurs d'emploi, salariés en reconversion", "Période de mise en situation en milieu professionnel (PMSMP)", "Jusqu'à 1 mois", "France Travail, Mission locale, Cap emploi"],
+          ],
+        },
+      },
+      {
+        heading: "Ce que tu peux faire (et ne pas faire) pendant le stage",
+        list: [
+          "Observer les salariés, poser des questions, suivre une journée type.",
+          "Aider à de petites tâches simples si ton tuteur est d'accord.",
+          "Pas de travail dangereux, pas de machines réservées aux adultes, pas de travail de nuit pour les mineurs.",
+          "Ce n'est pas un emploi : pas de salaire pour un stage d'observation.",
+        ],
+      },
+      {
+        heading: "Comment trouver un stage découverte",
+        list: [
+          "Pour les collégiens et les lycéens : la plateforme officielle 1élève1stage, ton entourage, les commerces et services publics près de chez toi.",
+          "Pour un mini-stage en lycée pro : demande au professeur principal ou au psychologue de l'Éducation nationale de ton collège.",
+          "Pour une PMSMP : parles-en à ton conseiller France Travail ou Mission locale, puis propose une entreprise que tu as repérée.",
+          "Dans tous les cas, présente-toi avec tes dates, ce qui t'attire dans le métier et la convention à faire signer.",
+        ],
+      },
+      {
+        heading: "Bien préparer ta semaine",
+        list: [
+          "Note trois questions à poser : ce qu'on aime dans ce métier, ce qui est difficile, quelle formation suivre.",
+          "Garde un carnet : ce que tu as vu chaque jour te servira pour ton rapport ou ton choix d'orientation.",
+          "Demande à la fin si tu peux revenir pour un stage plus long ou une alternance plus tard.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Un stage découverte est-il payé ?",
+        a: "Non. Un stage d'observation ou un mini-stage n'est pas rémunéré. Pour une PMSMP, le demandeur d'emploi garde ses droits habituels (allocation, statut), sans salaire de l'entreprise.",
+      },
+      {
+        q: "Peut-on faire un stage découverte pendant les vacances ?",
+        a: "Pour un élève, le stage se fait en général pendant le temps scolaire, aux dates fixées par l'établissement. Pendant les vacances, il faut l'accord de l'établissement, qui doit signer la convention.",
+      },
+      {
+        q: "Quelle différence entre stage découverte et stage d'observation ?",
+        a: "Au collège, c'est la même chose : le terme officiel est « séquence d'observation en milieu professionnel ». « Stage découverte » est le nom courant.",
+      },
+    ],
+    sources: [
+      { label: "Stages des élèves de collège (service-public.fr)", url: "https://www.service-public.fr/particuliers/vosdroits/F31409" },
+      { label: "Période de mise en situation en milieu professionnel (service-public.fr)", url: "https://www.service-public.fr/particuliers/vosdroits/F34436" },
+    ],
+  },
+  {
+    slug: "stage-infirmier",
+    title: "Stage infirmier en IFSI : durée, types de stages, indemnités et conseils",
+    metaDescription:
+      "Les stages de la formation d'infirmier (IFSI) : 60 semaines sur 3 ans, 4 familles de stages, indemnités et frais de transport, portfolio, évaluation. Ce qu'il faut savoir pour réussir chaque stage.",
+    publishedAt: "2026-12-06",
+    updatedAt: "2026-12-06",
+    related: ["aide-soignant-alternance", "premier-jour-en-entreprise", "rapport-de-stage"],
+    intro: [
+      "La formation en soins infirmiers dure 3 ans et la moitié environ se passe en stage : environ 60 semaines au total, réparties sur les 6 semestres. Les terrains de stage sont choisis par ton IFSI pour que tu voies des situations de soins variées avant ton diplôme d'État.",
+    ],
+    sections: [
+      {
+        heading: "Les 4 familles de stages",
+        list: [
+          "Soins de courte durée : services de médecine, chirurgie, urgences, à l'hôpital ou en clinique.",
+          "Soins en santé mentale et en psychiatrie.",
+          "Soins de longue durée et soins de suite et de réadaptation : EHPAD, SSR, unités de soins longue durée.",
+          "Soins individuels ou collectifs sur des lieux de vie : soins à domicile, santé scolaire, santé au travail, centres de santé.",
+        ],
+        paragraphs: [
+          "Sur les 3 ans, tu dois passer au moins une fois par chacune de ces familles. Ton IFSI fixe le planning et les lieux ; tu peux parfois exprimer des souhaits, surtout pour le dernier stage.",
+        ],
+      },
+      {
+        heading: "Indemnités et frais",
+        paragraphs: [
+          "Les étudiants infirmiers perçoivent une indemnité de stage hebdomadaire, dont le montant augmente avec l'année de formation, et peuvent être remboursés d'une partie de leurs frais de transport vers le lieu de stage. Les montants sont fixés par arrêté et ont été revalorisés récemment : vérifie le barème en vigueur auprès de ton IFSI ou sur service-public.fr.",
+        ],
+      },
+      {
+        heading: "Comment tu es évalué",
+        list: [
+          "Le portfolio : il suit l'acquisition de tes compétences et de tes actes de soins tout au long de la formation.",
+          "Le bilan de mi-stage et de fin de stage avec ton tuteur, qui valide les compétences observées.",
+          "Les analyses de situations : ton formateur IFSI te demande souvent d'en rédiger pendant ou après le stage.",
+        ],
+      },
+      {
+        heading: "Réussir ton stage",
+        list: [
+          "Avant le premier jour : renseigne-toi sur le service (pathologies fréquentes, traitements courants) et révise les soins que tu risques de faire.",
+          "Fixe tes objectifs de stage par écrit et présente-les à ton tuteur dès la première semaine.",
+          "Pose des questions, demande à faire les soins sous supervision, et note ce que tu fais chaque jour pour ton portfolio.",
+          "En cas de difficulté (encadrement, charge, conflit), parles-en tôt à ton formateur référent à l'IFSI.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Combien de temps durent les stages en IFSI ?",
+        a: "Environ 60 semaines sur les 3 ans de formation, soit à peu près la moitié du temps. La durée de chaque stage varie selon le semestre, de quelques semaines à 10 semaines pour les plus longs.",
+      },
+      {
+        q: "Peut-on choisir ses stages infirmiers ?",
+        a: "C'est l'IFSI qui attribue les terrains de stage, pour que chaque étudiant passe par les 4 familles. Beaucoup d'instituts laissent exprimer des vœux, surtout pour le stage de fin de formation.",
+      },
+      {
+        q: "Peut-on faire un stage infirmier à l'étranger ?",
+        a: "Oui, certains IFSI le permettent dans le cadre d'Erasmus+ ou de partenariats, en général en 2e ou 3e année. Renseigne-toi auprès du référent mobilité internationale de ton institut.",
+      },
+    ],
+    sources: [
+      { label: "Arrêté du 31 juillet 2009 relatif au diplôme d'État d'infirmier (Légifrance)", url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000020961044" },
+    ],
+  },
 ];
