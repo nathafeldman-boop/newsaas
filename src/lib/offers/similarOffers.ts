@@ -152,7 +152,28 @@ async function buildMarket(offer: Offer, segment: MarketSegment | null): Promise
 // uniquement via le sitemap et les pages ville/secteur ne reçoivent aucun
 // lien depuis les ~5 000 fiches. Best-effort : une erreur ici ne doit
 // jamais empêcher l'affichage de la fiche elle-même.
+const EMPTY_CONTEXT_LINKS: OfferContextLinks = { city: null, sector: null, similar: [], programmatic: { metier: null, city: null, metierCity: null, departement: null, formations: [] }, company: null, market: null };
+// 6/12 : les segments ville/secteur (scan des 131k offres) ratent à froid et
+// bloquaient la fiche jusqu'au timeout Vercel de 30 s (502 pour Google). La
+// fiche n'attend plus le maillage plus de 5 s : sans liens, elle reste en 200.
+const CONTEXT_LINKS_BUDGET_MS = 5_000;
+
 export async function getOfferContextLinks(offer: Offer): Promise<OfferContextLinks> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<OfferContextLinks>((resolve) => {
+    timer = setTimeout(() => {
+      console.error("getOfferContextLinks timeout", offer.id);
+      resolve(EMPTY_CONTEXT_LINKS);
+    }, CONTEXT_LINKS_BUDGET_MS);
+  });
+  try {
+    return await Promise.race([computeOfferContextLinks(offer), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function computeOfferContextLinks(offer: Offer): Promise<OfferContextLinks> {
   try {
     const [citySegments, sectorSegments, { links: programmatic, similarIds, market: marketSegment }, company] = await Promise.all([
       getCitySegments(),
@@ -195,6 +216,6 @@ export async function getOfferContextLinks(offer: Offer): Promise<OfferContextLi
     return { city, sector, similar, programmatic, company, market };
   } catch (err) {
     console.error("getOfferContextLinks failed", err);
-    return { city: null, sector: null, similar: [], programmatic: { metier: null, city: null, metierCity: null, departement: null, formations: [] }, company: null, market: null };
+    return EMPTY_CONTEXT_LINKS;
   }
 }
