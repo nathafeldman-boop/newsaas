@@ -1,7 +1,7 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { isPlacementType } from "@/lib/offers/contractLabels";
 import { PUBLIC_OFFER_COLUMNS, type PublicOfferRow } from "@/lib/offers/fetchPublicOffers";
-import { getCitySegments, getSectorSegments, normalizeCityKey, slugify, type CitySegment, type Segment } from "@/lib/offers/segments";
+import { normalizeCityKey, slugify, type CitySegment, type Segment } from "@/lib/offers/segments";
 import { classifyFormations, classifyMetier, classifySpecialites } from "@/lib/seo/metiers";
 import { cityPhrase, getProgrammaticIndex, type SegmentStats } from "@/lib/seo/programmaticIndex";
 import { departementFromLocation, getDepartement, regionOfDepartement } from "@/lib/seo/departements";
@@ -193,9 +193,12 @@ async function computeOfferContextLinks(offer: Offer): Promise<OfferContextLinks
   try {
     // Chaque source a son propre délai : celle qui n'est pas en cache (scan
     // trop long) ne prive plus la fiche des autres liens.
-    const [citySegments, sectorSegments, programmaticResult, company] = await Promise.all([
-      withinBudget("city-segments", getCitySegments(), [] as CitySegment[]),
-      withinBudget("sector-segments", getSectorSegments(), [] as Segment[]),
+    // 6/12 : plus de segments ville/secteur ici (scan des 131k offres qui ne
+    // finit plus en 30 s : chaque fiche attendait puis relançait le scan). Le
+    // lien ville vient de l'index programmatique.
+    const citySegments: CitySegment[] = [];
+    const sectorSegments: Segment[] = [];
+    const [programmaticResult, company] = await Promise.all([
       withinBudget("programmatic", getProgrammaticLinks(offer), null),
       withinBudget("company", getCompanyLink(offer), null),
     ]);
