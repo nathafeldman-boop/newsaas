@@ -54,7 +54,8 @@ export const SEO_DAYS = 30;
 // un passage toutes les 2 h (Nathan, 2/12), sur un jour ET un cinquième des
 // départements (~2 000 offres au lieu de ~10 000). Le cycle complet
 // (30 jours × 5 tranches) prend 12,5 jours.
-export const SEO_PERIOD_MS = 2 * 3_600_000;
+// 6/12 : toutes les 6 h (131 000 offres actives, base saturée par les relectures complètes).
+export const SEO_PERIOD_MS = 6 * 3_600_000;
 export const SEO_SLICES = 5;
 
 function seoTick(now: number): number {

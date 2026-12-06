@@ -59,7 +59,8 @@ async function computeContractCitySegments(type: JobContract): Promise<CitySegme
 }
 
 const cachedSegments = unstable_cache(computeContractCitySegments, ["contract-city-segments-v1"], {
-  revalidate: REVALIDATE_SECONDS,
+  // 6/12 : index complet recalculé une fois par jour (base saturée la nuit).
+  revalidate: 86_400,
 });
 
 export async function getContractCitySegments(type: JobContract): Promise<CitySegment[]> {

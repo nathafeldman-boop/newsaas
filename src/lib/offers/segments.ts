@@ -16,6 +16,9 @@ export const MIN_OFFERS_FOR_SEGMENT_PAGE = 5;
 // Les agrégats ne bougent qu'au rythme des crons d'import (1 fois/jour) :
 // inutile de relire ~5 000 lignes à chaque visite de /offres.
 const SEGMENTS_REVALIDATE_SECONDS = 3600;
+// 6/12 (base saturée la nuit) : les index qui relisent toutes les offres
+// actives (131 000) ne sont recalculés qu'une fois par jour.
+const FULL_SCAN_REVALIDATE_SECONDS = 86_400;
 
 export function slugify(text: string): string {
   return text
@@ -70,7 +73,7 @@ async function computeSectorSegments(): Promise<Segment[]> {
 }
 
 const cachedSectorSegments = unstable_cache(computeSectorSegments, ["offers-sector-segments-v2"], {
-  revalidate: SEGMENTS_REVALIDATE_SECONDS,
+  revalidate: FULL_SCAN_REVALIDATE_SECONDS,
 });
 
 // Pour les blocs de liens (chips) : une panne Supabase ne doit pas faire
@@ -245,7 +248,7 @@ async function computeCitySegments(): Promise<CitySegment[]> {
 }
 
 const cachedCitySegments = unstable_cache(computeCitySegments, ["offers-city-segments-v3"], {
-  revalidate: SEGMENTS_REVALIDATE_SECONDS,
+  revalidate: FULL_SCAN_REVALIDATE_SECONDS,
 });
 
 export async function getCitySegments(): Promise<CitySegment[]> {

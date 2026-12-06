@@ -12,7 +12,7 @@ import type { JobContract } from "@/lib/offers/contractCitySegments";
 
 export const CONTRACT_METIER_PAGE_MIN = 5;
 export const CONTRACT_METIER_INDEXABLE_MIN = 10;
-const REVALIDATE_SECONDS = 6 * 3600;
+const REVALIDATE_SECONDS = 24 * 3600; // 6/12 : 24 h (base saturée la nuit)
 
 export type ContractMetierSegment = {
   metier: string;
