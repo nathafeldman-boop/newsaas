@@ -158,6 +158,22 @@ const EMPTY_CONTEXT_LINKS: OfferContextLinks = { city: null, sector: null, simil
 // fiche n'attend plus le maillage plus de 5 s : sans liens, elle reste en 200.
 const CONTEXT_LINKS_BUDGET_MS = 5_000;
 
+const SOURCE_BUDGET_MS = 2_500;
+async function withinBudget<T>(name: string, promise: Promise<T>, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => {
+      console.warn(`offer context: ${name} > ${SOURCE_BUDGET_MS} ms`);
+      resolve(fallback);
+    }, SOURCE_BUDGET_MS);
+  });
+  try {
+    return await Promise.race([promise.catch(() => fallback), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function getOfferContextLinks(offer: Offer): Promise<OfferContextLinks> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<OfferContextLinks>((resolve) => {
@@ -175,13 +191,20 @@ export async function getOfferContextLinks(offer: Offer): Promise<OfferContextLi
 
 async function computeOfferContextLinks(offer: Offer): Promise<OfferContextLinks> {
   try {
-    const [citySegments, sectorSegments, { links: programmatic, similarIds, market: marketSegment }, company] = await Promise.all([
-      getCitySegments(),
-      getSectorSegments(),
-      getProgrammaticLinks(offer),
-      getCompanyLink(offer),
+    // Chaque source a son propre délai : celle qui n'est pas en cache (scan
+    // trop long) ne prive plus la fiche des autres liens.
+    const [citySegments, sectorSegments, programmaticResult, company] = await Promise.all([
+      withinBudget("city-segments", getCitySegments(), [] as CitySegment[]),
+      withinBudget("sector-segments", getSectorSegments(), [] as Segment[]),
+      withinBudget("programmatic", getProgrammaticLinks(offer), null),
+      withinBudget("company", getCompanyLink(offer), null),
     ]);
-    const market = await buildMarket(offer, marketSegment);
+    const { links: programmatic, similarIds, market: marketSegment } = programmaticResult ?? {
+      links: EMPTY_CONTEXT_LINKS.programmatic,
+      similarIds: [] as string[],
+      market: null,
+    };
+    const market = await withinBudget("market", buildMarket(offer, marketSegment), null);
     const city = citySegments.find((segment) => segment.locations.includes(offer.location)) ?? null;
     const sector = offer.sector ? (sectorSegments.find((segment) => segment.label === offer.sector) ?? null) : null;
 
