@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 
@@ -30,7 +30,11 @@ function FingerprintIcon({ size }: { size: number }) {
   );
 }
 
-export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string; contractLabel: string; onSigned: () => void }) {
+// Textes changeables (9/12) : le même contrat sert aussi juste avant le
+// paiement (PricingSelector), avec ses propres mots.
+export type PledgeCopy = { kicker: string; title: string; body: ReactNode; footnote: string; where: string };
+
+export function PledgeSign({ userId, contractLabel, onSigned, copy }: { userId: string; contractLabel: string; onSigned: () => void; copy?: PledgeCopy }) {
   const [progress, setProgress] = useState(0);
   const [signed, setSigned] = useState(false);
   const holdStart = useRef<number | null>(null);
@@ -45,7 +49,7 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
     navigator.vibrate?.(60);
     void createClient()
       .from("user_events")
-      .insert({ user_id: userId, event_type: "pledge_signed", metadata: { where: "onboarding" } })
+      .insert({ user_id: userId, event_type: "pledge_signed", metadata: { where: copy?.where ?? "onboarding" } })
       .then(({ error }) => {
         if (error) console.error("pledge_signed event failed", error);
       });
@@ -80,9 +84,9 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
         animate={{ opacity: 1, y: 0 }}
         style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", margin: 0, color: "var(--color-accent-700)" }}
       >
-        Avant de commencer
+        {copy?.kicker ?? "Avant de commencer"}
       </motion.p>
-      <h1 style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "6px 0 0" }}>Notre contrat</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "6px 0 0" }}>{copy?.title ?? "Notre contrat"}</h1>
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -90,6 +94,10 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
         className="card"
         style={{ marginTop: 18, padding: "18px 18px", textAlign: "left", fontSize: 14.5, lineHeight: 1.55, display: "flex", flexDirection: "column", gap: 12 }}
       >
+        {copy ? (
+          copy.body
+        ) : (
+          <>
         <p style={{ margin: 0 }}>
           <strong>Stageio s&apos;engage</strong> à tout faire pour que tu décroches {contractLabel} : de nouvelles offres chaque jour, une
           lettre de motivation pour chaque candidature, ton CV passé au crible.
@@ -98,6 +106,8 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
           <strong>Toi, tu t&apos;engages à ne rien lâcher</strong> : continuer à postuler, même après un refus. C&apos;est comme ça que tu
           vas y arriver.
         </p>
+          </>
+        )}
       </motion.div>
 
       <button
@@ -183,7 +193,7 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
         {signed ? "C'est signé" : progress > 0 ? "Garde ton doigt dessus…" : "Maintiens ton doigt sur l'empreinte pour signer"}
       </p>
       <p style={{ fontSize: 11.5, margin: "10px 0 0", color: "color-mix(in srgb, var(--color-text) 50%, transparent)" }}>
-        Engagement symbolique : il ne te fait rien payer et aucune empreinte n&apos;est enregistrée.
+        {copy?.footnote ?? "Engagement symbolique : il ne te fait rien payer et aucune empreinte n'est enregistrée."}
       </p>
     </div>
   );
