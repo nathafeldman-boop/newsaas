@@ -9,6 +9,7 @@ import { AccentPicker } from "@/components/creators/AccentPicker";
 import { addCreatorVideoAction, declareFaceAction, removeCreatorVideoAction } from "./actions";
 import type { CreatorVideo } from "@/types/database";
 import { requestNow } from "@/lib/applications/status";
+import { CONTEST, loadLeaderboards, publicName } from "@/lib/creators/leaderboard";
 
 // Dashboard d'un créateur (18/11, Nathan) : ses vidéos, ses vues relevées
 // toutes les 30 min, ses gains (semaine, mois, année, total), sa courbe, le
@@ -96,6 +97,10 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
     .sort((a, b) => b.gained * rpmOf(ev.find((e) => e.id === b.v.id)!, rates) - a.gained * rpmOf(ev.find((e) => e.id === a.v.id)!, rates))
     .slice(0, 3);
   const toDeclare = videos.filter((v) => v.kind === "video" && !v.declared_face);
+  // Classement du concours (9/12) : tous les créateurs qui ont posté au moins une vidéo.
+  const ranking = (await loadLeaderboards().catch(() => null))?.contest ?? [];
+  const myRank = ranking.findIndex((r) => r.creatorId === creator.id);
+  const contestOver = now > CONTEST.end;
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 py-8">
@@ -181,6 +186,36 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
         <div className="cockpit-card" style={{ padding: 18 }}>
           <p style={{ margin: "0 0 8px", fontWeight: 700 }}>Vues par jour, 30 derniers jours</p>
           <LineChart times={series.times} series={[{ name: "Vues", color: "var(--chart-2, #2ecc71)", values: series.views }]} unit="count" caption="Vues gagnées chaque jour" />
+        </div>
+      </section>
+
+      <section id="classement" style={{ marginTop: 24 }}>
+        <div className="cockpit-card cockpit-hero" style={{ padding: 18 }}>
+          <p style={{ margin: 0, fontWeight: 700 }}>Classement du concours {contestOver ? "(terminé)" : `(${CONTEST.label})`}</p>
+          <p style={{ margin: "2px 0 10px", fontSize: 12.5, lineHeight: 1.45, ...muted }}>
+            Classé par vues faites pendant le concours, du 9 au 26 décembre.{" "}
+            {myRank >= 0 ? `Tu es ${myRank + 1}${myRank === 0 ? "er" : "e"} sur ${ranking.length}.` : "Tu n'apparais pas encore dans le classement : c'est que tu n'as pas encore posté de vidéo."}
+          </p>
+          {ranking.length === 0 && <p style={{ fontSize: 13.5, ...muted }}>Personne n&apos;a encore posté de vidéo.</p>}
+          {ranking.map((r, i) => {
+            const me = r.creatorId === creator.id;
+            return (
+              <div
+                key={r.creatorId}
+                className="creator-rank"
+                style={me ? { background: "var(--color-accent-100, #e6f6ee)" } : undefined}
+              >
+                <span style={{ width: 28, fontWeight: 800, fontSize: 16, color: i < 3 ? "var(--color-accent-700)" : "var(--color-neutral-500)" }}>{i + 1}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: 13.5, fontWeight: me ? 800 : 600 }}>{me ? `${publicName(r.name)} (toi)` : publicName(r.name)}</span>
+                  <span style={{ fontSize: 12, ...muted }}>
+                    {r.videos} vidéo{r.videos > 1 ? "s" : ""}
+                  </span>
+                </span>
+                <span style={{ fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{num(r.views)} vues</span>
+              </div>
+            );
+          })}
         </div>
       </section>
 

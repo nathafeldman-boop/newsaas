@@ -5,6 +5,7 @@ import { earningsEur, rpmOf, type RpmRates } from "@/lib/creators/earnings";
 import { hasOwnRates, loadRpmDefaults, ratesFor } from "@/lib/creators/rates";
 import { reviewCreatorVideoAction, saveCreatorRpmAction, saveRpmDefaultsAction } from "@/app/admin/creators-actions";
 import type { Creator, CreatorVideo } from "@/types/database";
+import { CONTEST, loadLeaderboards, type LeaderRow } from "@/lib/creators/leaderboard";
 
 // Créateurs (18/11) : lien d'invitation à donner, vidéos à valider (face ou
 // faceless : la 1re puis une sur cinq), et liste des créateurs avec leurs
@@ -26,7 +27,8 @@ const fr = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, 
 export default async function AdminCreatorsPage({ searchParams }: { searchParams: Promise<{ rpm?: string }> }) {
   const { rpm } = await searchParams;
   const admin = createAdminClient();
-  const [defaults, { data: creators, error }, { data: videos }] = await Promise.all([
+  const [boards, defaults, { data: creators, error }, { data: videos }] = await Promise.all([
+    loadLeaderboards().catch(() => ({ allTime: [], contest: [] })),
     loadRpmDefaults(),
     admin.from("creators").select("*").order("created_at", { ascending: false }).limit(500),
     admin.from("creator_videos").select("*").not("creator_id", "is", null).order("added_at", { ascending: false }).limit(5000),
@@ -54,6 +56,12 @@ export default async function AdminCreatorsPage({ searchParams }: { searchParams
         <p style={{ margin: "6px 0 0", fontSize: 12.5, ...muted }}>
           Le même lien pour tous.
         </p>
+      </div>
+
+      {/* Classements (9/12, Nathan) : général (depuis le début) et concours (du 9 au 26/12), par vues. */}
+      <div id="classements" className="grid gap-4 lg:grid-cols-2" style={{ marginTop: 14 }}>
+        <RankingCard title="Classement général" sub="Toutes les vues depuis le début." rows={boards.allTime} />
+        <RankingCard title="Classement concours" sub={`Vues faites du 9 décembre ${CONTEST.label}. C'est celui que voient les créateurs.`} rows={boards.contest} />
       </div>
 
       <div id="rpm" className="cockpit-card" style={{ padding: 16, marginTop: 14 }}>
@@ -178,6 +186,30 @@ export default async function AdminCreatorsPage({ searchParams }: { searchParams
           </table>
         </div>
       </section>
+    </div>
+  );
+}
+
+function RankingCard({ title, sub, rows }: { title: string; sub: string; rows: LeaderRow[] }) {
+  return (
+    <div className="cockpit-card" style={{ padding: 16 }}>
+      <p style={{ margin: 0, fontWeight: 700 }}>{title}</p>
+      <p style={{ margin: "2px 0 8px", fontSize: 12.5, color: "var(--color-neutral-600)" }}>{sub}</p>
+      {rows.length === 0 && <p style={{ fontSize: 13 }}>Aucun créateur n&apos;a encore posté de vidéo.</p>}
+      <table style={{ width: "100%", fontSize: 13, borderCollapse: "collapse" }}>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.creatorId} style={{ borderTop: "1px solid var(--color-divider)" }}>
+              <td style={{ padding: "6px 8px 6px 0", width: 28, fontWeight: 800 }}>{i + 1}</td>
+              <td style={{ padding: "6px 8px 6px 0" }}>{r.name}</td>
+              <td style={{ padding: "6px 8px 6px 0", color: "var(--color-neutral-600)" }}>
+                {r.videos} vidéo{r.videos > 1 ? "s" : ""}
+              </td>
+              <td style={{ padding: "6px 0", textAlign: "right", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{r.views.toLocaleString("fr-FR")} vues</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
