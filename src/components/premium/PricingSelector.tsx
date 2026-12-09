@@ -7,7 +7,6 @@ import { createCheckoutSessionAction } from "@/app/(app)/premium/actions";
 import { AccessCodeForm } from "@/components/premium/AccessCodeForm";
 import { AutoComparison, AutoHelpButton } from "@/components/premium/AutoExplainer";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
-import { GUARANTEE_48H } from "@/lib/premium/guaranteeTerms";
 import { ChristmasReminder } from "@/components/premium/ChristmasBanner";
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
@@ -17,6 +16,33 @@ type ClassicPlan = "monthly" | "quarterly" | "lifetime";
 // Bouton de paiement (28/10) : la page Stripe met une ou deux secondes à
 // s'ouvrir après le clic ; sans retour visible, on reclique ou on part.
 // Pendant l'envoi : « Ouverture du paiement sécurisé… », bouton bloqué.
+// Sous chaque bouton de paiement (26/11, puis 9/12 : plus de garantie de
+// remboursement) : accepter les CGV et renoncer expressément au délai de
+// rétractation, l'accès étant immédiat (art. L221-28 13° du Code de la
+// consommation). Rappelé aussi sur la page Stripe et dans l'e-mail de
+// confirmation (support durable, art. L221-13).
+function CheckoutLegal({ lifetime }: { lifetime: boolean }) {
+  return (
+    <p
+      style={{
+        fontSize: 10.5,
+        textAlign: "center",
+        lineHeight: 1.45,
+        margin: "12px 0 0",
+        color: "color-mix(in srgb, var(--color-text) 55%, transparent)",
+      }}
+    >
+      En payant, tu acceptes les{" "}
+      <Link href="/legal/cgv" style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
+        conditions générales de vente
+      </Link>{" "}
+      et tu demandes l&apos;accès immédiat à ton abonnement : tu renonces expressément à ton droit de rétractation de 14 jours, et
+      aucun remboursement n&apos;est possible après le paiement.
+      {lifetime ? "" : " Tu peux résilier à tout moment pour arrêter les prochains prélèvements."}
+    </p>
+  );
+}
+
 function CheckoutButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
@@ -395,18 +421,6 @@ function OfferTabs({
         <CheckoutButton label={ctaLabel} />
       </form>
 
-      {/* 3/12 (Nathan : « mettre le prix et la garantie plus en avant ») : la
-          garantie rappelée juste sous le bouton de paiement. */}
-      <Link
-        href={GUARANTEE_48H.link}
-        target="_blank"
-        className="flex items-center justify-center gap-1.5"
-        style={{ marginTop: 10, fontSize: 13, fontWeight: 800, color: "var(--color-accent-800)", textDecoration: "none" }}
-      >
-        <span aria-hidden>🛡️</span>
-        <span>{GUARANTEE_48H.title}</span>
-        <span style={{ fontWeight: 600, fontSize: 11.5, textDecoration: "underline" }}>({GUARANTEE_48H.mention.toLowerCase()})</span>
-      </Link>
 
       <div
         className="flex flex-wrap items-center justify-center gap-2"
@@ -418,6 +432,7 @@ function OfferTabs({
         <span style={{ opacity: 0.5 }}>·</span>
         <AccessCodeForm />
       </div>
+      <CheckoutLegal lifetime={plan === "lifetime"} />
 
       <p
         style={{
@@ -552,28 +567,7 @@ function ClassicPricing({
         <AccessCodeForm />
       </div>
 
-      {/* Sous le bouton, en petit (26/11, Nathan) : accepter les CGV et
-          renoncer au délai de rétractation (accès immédiat, art. L221-28 13°). */}
-      <p
-        style={{
-          fontSize: 10.5,
-          textAlign: "center",
-          lineHeight: 1.45,
-          margin: "12px 0 0",
-          color: "color-mix(in srgb, var(--color-text) 55%, transparent)",
-        }}
-      >
-        En cliquant sur « Débloquer », tu acceptes les{" "}
-        <Link href="/legal/cgv" style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
-          conditions générales de vente
-        </Link>{" "}
-        et tu demandes l&apos;accès immédiat à Premium : tu renonces donc à ton droit de rétractation de 14 jours. La garantie 48 h
-        s&apos;applique{" "}
-        <Link href="/legal/cgv#garantie" style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
-          sous conditions
-        </Link>
-        .
-      </p>
+      <CheckoutLegal lifetime={plan === "lifetime"} />
 
       {benefits}
     </div>

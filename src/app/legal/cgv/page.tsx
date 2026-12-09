@@ -6,7 +6,7 @@ export const metadata = {
 
 export default function CGVPage() {
   return (
-    <LegalShell tag="Conditions" title="Conditions générales de vente" updated="octobre 2026">
+    <LegalShell tag="Conditions" title="Conditions générales de vente" updated="décembre 2026">
       <Section title="Objet">
         <p>
           Les présentes CGV s&apos;appliquent à l&apos;accès Premium
@@ -149,15 +149,38 @@ export default function CGVPage() {
         <p style={{ marginTop: 8 }}>
           En cliquant sur le bouton de paiement (quelle que soit la formule), tu acceptes les présentes CGV, tu
           demandes l&apos;accès immédiat à Premium et tu renonces expressément à ton droit de rétractation de 14
-          jours. Cette mention figure sous le bouton de paiement et sur la page de paiement. Cela ne retire rien à la garantie ci-dessous ni aux
-          garanties légales.
+          jours. Cette mention figure sous le bouton de paiement et sur la page de paiement, et elle t&apos;est
+          confirmée dans l&apos;email envoyé après le paiement.
         </p>
       </Section>
 
-      <div id="garantie" style={{ scrollMarginTop: 80 }}>
-        <Section title="Garantie 48 h : pas d'entretien, remboursé">
+      <div id="remboursement" style={{ scrollMarginTop: 80 }}>
+        <Section title="Pas de remboursement après le paiement">
           <p>
-            <strong>Pour les achats à partir du 26 novembre 2026</strong>, quelle que soit la formule Premium
+            <strong>Pour les achats à partir du 10 décembre 2026</strong>, quelle que soit la formule (mensuelle,
+            trimestrielle ou à vie), aucune garantie de remboursement n&apos;est proposée : l&apos;accès étant fourni
+            immédiatement et le droit de rétractation n&apos;étant pas applicable (voir ci-dessus), les sommes payées ne
+            sont pas remboursées, ni en totalité ni au prorata. Pour les formules mensuelle et trimestrielle, tu peux
+            résilier à tout moment pour arrêter les prochains prélèvements (voir &laquo;&nbsp;Résiliation&nbsp;&raquo;).
+          </p>
+          <p style={{ marginTop: 8 }}>
+            Cela ne retire rien aux garanties légales : si le service n&apos;est pas fourni ou n&apos;est pas conforme
+            (garantie légale de conformité des contenus et services numériques, articles L224-25-12 et suivants du Code
+            de la consommation), tu peux nous écrire à <a href="mailto:contact@stageio.fr">contact@stageio.fr</a> pour
+            obtenir sa mise en conformité ou, à défaut, une réduction du prix ou le remboursement prévus par la loi.
+          </p>
+          <p style={{ marginTop: 8 }}>
+            Les achats faits avant le 10 décembre 2026 gardent la garantie acceptée au moment du paiement, décrite
+            ci-dessous.
+          </p>
+        </Section>
+      </div>
+
+      <div id="garantie" style={{ scrollMarginTop: 80 }}>
+        <Section title="Garantie 48 h : pas d'entretien, remboursé (achats du 26 novembre au 9 décembre 2026)">
+          <p>
+            <strong>Pour les achats faits du 26 novembre 2026 au 9 décembre 2026 inclus</strong> (cette garantie
+            n&apos;est plus proposée pour les achats à partir du 10 décembre 2026), quelle que soit la formule Premium
             (mensuelle, trimestrielle ou à vie) : si tu n&apos;obtiens aucun entretien dans les 48 heures qui suivent
             ton premier paiement, Stageio te rembourse ce premier paiement en intégralité, aux conditions suivantes,
             toutes cumulatives :

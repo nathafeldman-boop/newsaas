@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { GUARANTEE_48H, GUARANTEE_48H_APPLICATIONS } from "@/lib/premium/guaranteeTerms";
 import type { PublicTestimonial } from "@/lib/reviews/publicStats";
 
 // Blocs du paywall (26/11, Nathan : « un paywall comme TrendSaaS, en blanc et
@@ -8,58 +6,6 @@ import type { PublicTestimonial } from "@/lib/reviews/publicStats";
 
 const muted = "color-mix(in srgb, var(--color-text) 62%, transparent)";
 
-/** Bloc garantie 48 h, au-dessus des formules. La condition et « sous conditions » restent visibles. */
-export function GuaranteeBlock() {
-  return (
-    <div
-      className="animate-in flex gap-3"
-      style={{
-        marginTop: 16,
-        padding: "14px 15px",
-        borderRadius: 18,
-        border: "1.5px solid var(--color-accent)",
-        background: "linear-gradient(160deg, var(--color-accent-100), var(--color-surface))",
-      }}
-    >
-      <span
-        aria-hidden
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: 12,
-          flexShrink: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "var(--color-accent)",
-          color: "var(--color-bg)",
-        }}
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2.6l7.4 3.2v5.6c0 4.7-3.1 8.7-7.4 9.9-4.3-1.2-7.4-5.2-7.4-9.9V5.8L12 2.6z" />
-          <path d="M8.6 12.1l2.4 2.4 4.4-4.6" />
-        </svg>
-      </span>
-      <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 15, fontWeight: 800, lineHeight: 1.3 }}>
-          {GUARANTEE_48H.title}{" "}
-          <span className="tag tag-accent" style={{ fontSize: 10.5, fontWeight: 800, padding: "2px 8px", verticalAlign: "middle" }}>
-            {GUARANTEE_48H.subtitle}
-          </span>
-        </p>
-        <p style={{ margin: "5px 0 0", fontSize: 13, lineHeight: 1.5, color: muted }}>
-          {GUARANTEE_48H.hook}{" "}
-          <span style={{ fontWeight: 700, color: "var(--color-text)" }}>
-            {GUARANTEE_48H.mention} :{" "}
-            <Link href={GUARANTEE_48H.link} target="_blank" style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
-              voir les CGV
-            </Link>
-          </span>
-        </p>
-      </div>
-    </div>
-  );
-}
 
 const FAQ = [
   {
@@ -71,8 +17,8 @@ const FAQ = [
     a: "Oui. Le mensuel et le trimestriel se résilient en deux clics depuis ton profil : tu gardes l'accès jusqu'à la fin de la période payée et rien n'est plus prélevé. L'accès à vie se paie une seule fois.",
   },
   {
-    q: "Comment marche la garantie 48 h ?",
-    a: `Si tu envoies au moins ${GUARANTEE_48H_APPLICATIONS} candidatures avec Stageio dans les 48 h qui suivent ton paiement et que tu n'obtiens aucun entretien, tu nous écris dans les 3 jours et on te rembourse intégralement. Toutes les conditions sont dans les CGV.`,
+    q: "Puis-je être remboursé ?",
+    a: "Non : ton accès s'ouvre dès le paiement, et en payant tu renonces à ton droit de rétractation (CGV). Tu peux en revanche résilier à tout moment pour arrêter les prochains prélèvements.",
   },
   {
     q: "Quelle formule choisir ?",

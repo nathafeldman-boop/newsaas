@@ -65,6 +65,9 @@ export function renderWelcomeEmail(profile: WelcomeProfile, tier: WelcomeTier) {
   const billing = lifetime
     ? "Accès à vie : paiement unique, aucun prélèvement à venir."
     : "Ton abonnement est sans engagement : tu le gères ou le résilies quand tu veux depuis ton Profil («\u00a0Gérer ou résilier mon abonnement\u00a0»).";
+  // Confirmation sur support durable (art. L221-13 C. conso, 9/12) : accord
+  // pour l'accès immédiat et renonciation au droit de rétractation.
+  const legal = `En payant, tu as accepté les CGV (${SITE_URL}/legal/cgv), demandé l'accès immédiat à ${product} et renoncé expressément à ton droit de rétractation de 14 jours.`;
 
   const subject = `${first ? `${first}, b` : "B"}ienvenue dans ${product} : tes 3 premières étapes`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
@@ -82,7 +85,7 @@ export function renderWelcomeEmail(profile: WelcomeProfile, tier: WelcomeTier) {
 <p style="font-weight:bold;margin:16px 0">🎯 Notre objectif : ${goal} en 2 mois maximum.</p>
 <p>Un souci, une question ? Réponds à cet email : je lis tout et je réponds moi-même.</p>
 <p>Nathan, fondateur de Stageio</p>
-<p style="font-size:12px;color:#888;margin-top:24px">${escapeHtml(billing)}</p>
+<p style="font-size:12px;color:#888;margin-top:24px">${escapeHtml(billing)}<br>${escapeHtml(legal)}</p>
 </div>`;
   const text = [
     first ? `Salut ${first},` : "Salut,",
@@ -101,6 +104,7 @@ export function renderWelcomeEmail(profile: WelcomeProfile, tier: WelcomeTier) {
     "Nathan, fondateur de Stageio",
     "",
     billing,
+    legal,
   ].join("\n");
   return { subject, html, text };
 }

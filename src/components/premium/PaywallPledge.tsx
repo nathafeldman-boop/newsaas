@@ -1,23 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { offerRefundGuaranteeAction } from "@/app/(app)/premium/guarantee-actions";
-import { GUARANTEE_COOKIE, setBrowserCookie } from "@/lib/premium/guaranteeTerms";
-import { GUARANTEE_EVENT } from "@/components/premium/PaywallExitGuard";
-import { GuaranteeHero } from "@/components/premium/GuaranteeHero";
 import { MonthImage } from "@/components/premium/PaywallBlocks";
 import { monthMoment } from "@/lib/premium/monthMoment";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
 import { priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
 // Avant le paywall, à chaque arrivée (Nathan, 22/10) : combien de
-// personnes nous ont fait confiance (vrai chiffre), la garantie remboursé
-// (accordée à qui la voit, CGV « Garantie »), puis le chrono du prix de
+// personnes nous ont fait confiance (vrai chiffre), puis le chrono du prix de
 // bienvenue expliqué avec les vrais prix, tant que ce prix est ouvert.
 // L'engagement signé à l'empreinte est passé à la fin de l'onboarding le
-// 28/10 (Nathan), voir components/pledge/PledgeSign.tsx.
-type Phase = "trust" | "moment" | "guarantee" | "countdown" | "done";
+// 28/10 (Nathan), voir components/pledge/PledgeSign.tsx. Écran « garantie »
+// retiré le 9/12 (plus de garantie de remboursement).
+type Phase = "trust" | "moment" | "countdown" | "done";
 
 // « 7,99 € » -> 7.99
 function euros(price: string): number {
@@ -82,17 +78,6 @@ export function PaywallPledge({
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [phase]);
-
-  // Afficher la garantie, c'est l'accorder : même événement que le message
-  // de sortie du paywall, et badge « garantie activée » sur le paywall.
-  const granted = useRef(false);
-  useEffect(() => {
-    if (phase !== "guarantee" || granted.current) return;
-    granted.current = true;
-    setBrowserCookie(GUARANTEE_COOKIE);
-    void offerRefundGuaranteeAction();
-    window.dispatchEvent(new Event(GUARANTEE_EVENT));
   }, [phase]);
 
   useEffect(() => {
@@ -165,7 +150,7 @@ export function PaywallPledge({
                   C&apos;est le moment où les entreprises recrutent.
                 </h1>
                 <p style={{ fontSize: 14.5, lineHeight: 1.5, margin: "10px 0 0", color: "color-mix(in srgb, var(--color-text) 70%, transparent)" }}>{moment.why}</p>
-                <button type="button" className="btn btn-primary" onClick={() => setPhase("guarantee")} style={{ marginTop: 24, height: 50, borderRadius: 999, padding: "0 28px", fontWeight: 700 }}>
+                <button type="button" className="btn btn-primary" onClick={() => setPhase(welcome.active ? "countdown" : "done")} style={{ marginTop: 24, height: 50, borderRadius: 999, padding: "0 28px", fontWeight: 700 }}>
                   Je postule maintenant →
                 </button>
               </motion.div>
@@ -245,37 +230,6 @@ export function PaywallPledge({
                 <button type="button" className="btn btn-primary" onClick={() => setPhase("done")} style={{ marginTop: 20, height: 50, borderRadius: 999, padding: "0 28px", fontWeight: 700 }}>
                   J&apos;en profite →
                 </button>
-              </motion.div>
-            ) : phase === "guarantee" ? (
-              <motion.div
-                key="guarantee"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                className="flex w-full flex-col items-center text-center"
-                style={{ maxWidth: 400, margin: "auto" }}
-              >
-                <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", margin: 0, color: "var(--color-accent-700)" }}>
-                  Notre garantie
-                </p>
-                <h1 style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15, margin: "8px 0 0" }}>
-                  Des résultats,
-                  <br />
-                  ou on te rembourse.
-                </h1>
-                <GuaranteeHero />
-                <p style={{ fontSize: 14.5, lineHeight: 1.5, margin: "18px 0 0", color: "color-mix(in srgb, var(--color-text) 70%, transparent)" }}>
-                  On met tout en œuvre pour que tu décroches ton alternance. Et si ça ne donne rien, tu ne perds pas ton argent.
-                </p>
-                <button type="button" className="btn btn-primary" onClick={() => setPhase(welcome.active ? "countdown" : "done")} style={{ marginTop: 22, height: 50, borderRadius: 999, padding: "0 28px", fontWeight: 700 }}>
-                  {welcome.active ? "Continuer →" : "Voir mon offre →"}
-                </button>
-                <p style={{ fontSize: 12, margin: "12px 0 0", color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}>
-                  Sous conditions.{" "}
-                  <a href="/legal/cgv#garantie" target="_blank" rel="noopener" style={{ textDecoration: "underline" }}>
-                    Voir les conditions générales
-                  </a>
-                </p>
               </motion.div>
             ) : null}
           </AnimatePresence>

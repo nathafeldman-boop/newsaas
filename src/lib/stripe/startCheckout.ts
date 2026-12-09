@@ -22,7 +22,6 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripeClient } from "@/lib/stripe/client";
 import { SITE_URL } from "@/lib/site";
-import { GUARANTEE_48H_APPLICATIONS } from "@/lib/premium/guaranteeTerms";
 
 export async function getOrCreateStripeCustomer(userId: string, email: string | null, supabase: DbClient) {
   const { data: profile } = await supabase
@@ -79,9 +78,9 @@ async function checkoutPresentation(lifetime: boolean): Promise<Pick<Stripe.Chec
   const message = [
     "🔒 Paiement sécurisé par Stripe pour Stageio. Ton accès s'ouvre dès le paiement.",
     lifetime ? "Paiement unique : aucun abonnement, rien à résilier." : "Sans engagement : tu résilies quand tu veux, depuis ton compte Stageio.",
-    // Garantie 48 h (26/11), toutes formules, sous conditions (CGV).
-    `🛡️ Garantie 48 h : pas d'entretien malgré ${GUARANTEE_48H_APPLICATIONS} candidatures envoyées avec Stageio = remboursé (sous conditions, voir les CGV).`,
-    "En payant, tu acceptes les CGV de Stageio et tu renonces au délai de rétractation, l'accès étant immédiat.",
+    // 9/12 : plus de garantie de remboursement. Renonciation expresse au délai
+    // de rétractation, l'accès étant immédiat (art. L221-28 13° C. conso).
+    "En payant, tu acceptes les CGV de Stageio et tu demandes l'accès immédiat : tu renonces expressément à ton droit de rétractation de 14 jours. Aucun remboursement après le paiement.",
   ]
     .filter(Boolean)
     .join(" ");
@@ -107,7 +106,9 @@ async function createCheckoutSession(params: Stripe.Checkout.SessionCreateParams
   } catch (err) {
     if (!(err instanceof Stripe.errors.StripeInvalidRequestError)) throw err;
     console.error("startCheckout: habillage Stageio refusé par Stripe, page standard", err.message);
-    return stripe.checkout.sessions.create(params);
+    // Le texte légal (CGV, renonciation à la rétractation) reste affiché.
+    const { custom_text } = await checkoutPresentation(lifetime);
+    return stripe.checkout.sessions.create({ ...params, custom_text });
   }
 }
 

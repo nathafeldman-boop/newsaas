@@ -17,8 +17,7 @@ import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, priceSheet } from "@/lib/pricing/plans";
 import { PaywallPledge } from "@/components/premium/PaywallPledge";
-import { PaywallExitGuard } from "@/components/premium/PaywallExitGuard";
-import { GuaranteeBlock, PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
+import { PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
 import { ChristmasBanner } from "@/components/premium/ChristmasBanner";
 import { requestNow } from "@/lib/applications/status";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
@@ -344,7 +343,6 @@ export default async function PremiumPage({
               prices={prices}
             />
           )}
-          <PaywallExitGuard />
           <div className="flex-1">
             {/* Header : marque + badge PREMIUM + fermeture -- maquette
                 fournie par Nathan ("Paywall Stageio — 1b", 26/09). Le X
@@ -412,8 +410,6 @@ export default async function PremiumPage({
             <ChristmasBanner now={requestNow()} />
             <WelcomePriceBanner endsAt={welcome?.endsAt ?? null} initialActive={welcome?.active ?? false} flash={lifetimeOffer?.kind === "flash"} prices={prices} />
 
-            {/* Garantie 48 h bien visible au-dessus des formules (26/11, façon TrendSaaS). */}
-            <GuaranteeBlock />
 
             <h1
               className="animate-in"

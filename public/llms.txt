@@ -22,8 +22,9 @@
 - Premium : 20,79 €/mois sans engagement, 35,20 € les 3 mois ou 80 € en
   paiement unique pour un accès à vie ; prix de bienvenue pendant 10 minutes
   à la première visite de la page Premium : 12,99 €/mois, 25 € les 3 mois ou
-  50 € à vie. Garantie « pas d'entretien en 48 h, remboursé » sous conditions
-  (CGV : https://www.stageio.fr/legal/cgv#garantie).
+  50 € à vie. Accès immédiat, sans remboursement après le paiement ;
+  le mensuel et le trimestriel se résilient à tout moment (CGV :
+  https://www.stageio.fr/legal/cgv).
 - Un programme de parrainage permet aux utilisateurs de recommander Stageio
   à d'autres étudiants.
 - Les offres proviennent de recruteurs, d'agrégateurs publics (Adzuna,

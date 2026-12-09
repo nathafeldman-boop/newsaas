@@ -63,9 +63,19 @@ export function isNewGuaranteePurchase(activatedAt: string | null): boolean {
  */
 export const LIFETIME_GUARANTEE_END = Date.parse("2026-10-31T00:00:00+01:00");
 
-/** Cet achat ouvre-t-il droit à la garantie (hors accès à vie récents) ? */
+/**
+ * Fin de toute garantie de remboursement (9/12, Nathan : « on enlève les
+ * conditions de remboursement »). Plus aucune garantie n'est proposée ; les
+ * achats faits avant cette date gardent celle acceptée au paiement (CGV).
+ * Minuit à Paris : au plus tard la mise en ligne, jamais avant.
+ */
+export const GUARANTEE_END = Date.parse("2026-12-10T00:00:00+01:00");
+
+/** Cet achat ouvre-t-il droit à la garantie (hors accès à vie récents et achats à partir du 10/12) ? */
 export function guaranteeCoversPurchase(subscriptionStatus: string | null, activatedAt: string): boolean {
-  return subscriptionStatus !== "lifetime" || Date.parse(activatedAt) < LIFETIME_GUARANTEE_END;
+  const paid = Date.parse(activatedAt);
+  if (paid >= GUARANTEE_END) return false;
+  return subscriptionStatus !== "lifetime" || paid < LIFETIME_GUARANTEE_END;
 }
 export const GUARANTEE_WINDOW_HOURS = 12;
 export const GUARANTEE_MIN_LIKES = 50;

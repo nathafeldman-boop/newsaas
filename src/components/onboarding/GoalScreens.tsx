@@ -10,7 +10,7 @@ import { GUARANTEE_48H_APPLICATIONS } from "@/lib/premium/guaranteeTerms";
 // aucun nombre d'entretiens (aucune donnée réelle là-dessus) : il montre
 // des chiffres comptés en base pour la personne (offres qui lui
 // correspondent, arrivées cette semaine) et le plan d'action qui découle de
-// son objectif, adossé à la garantie 48 h.
+// son objectif.
 
 export type InterviewGoal = "today" | "week" | "month";
 
@@ -122,7 +122,7 @@ function Counter({ to }: { to: number }) {
 // vingtaine dans la semaine, une quarantaine dans le mois ») : affiché comme
 // l'OBJECTIF que la personne se fixe, jamais comme un résultat calculé ou
 // promis (aucune donnée réelle sur les entretiens obtenus). Le plan
-// d'action, lui, est un fait produit (rythme de la garantie 48 h).
+// d'action, lui, est un fait produit.
 const OBJECTIVE: Record<InterviewGoal, { interviews: number; when: string }> = {
   today: { interviews: 2, when: "d'ici demain" },
   week: { interviews: 20, when: "cette semaine" },
@@ -133,7 +133,7 @@ function plan(goal: InterviewGoal): { title: string; detail: string } {
   if (goal === "today")
     return { title: `${GUARANTEE_48H_APPLICATIONS / 2} candidatures dès aujourd'hui`, detail: `Postule vite : les candidatures des premières heures sont lues en premier.` };
   if (goal === "week")
-    return { title: `${GUARANTEE_48H_APPLICATIONS} candidatures en 48 h`, detail: "C'est le rythme couvert par notre garantie : pas d'entretien en 48 h, on te rembourse (conditions dans les CGV)." };
+    return { title: `${GUARANTEE_48H_APPLICATIONS} candidatures en 48 h`, detail: "C'est le rythme qui donne le plus de réponses : les premières candidatures sont lues en premier." };
   return { title: "Des candidatures chaque jour", detail: "Chaque jour sans postuler, d'autres prennent les places." };
 }
 
