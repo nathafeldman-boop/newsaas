@@ -175,9 +175,9 @@ function TileOption({
         gap: 10,
         padding: isLg ? "22px 20px" : "14px",
         borderRadius: isLg ? "var(--radius-lg)" : "var(--radius-md)",
-        border: `2px solid ${active ? "var(--color-accent)" : "var(--color-divider)"}`,
-        background: active ? "linear-gradient(135deg, var(--color-accent), var(--color-accent-2))" : "var(--color-surface)",
-        boxShadow: active ? "0 10px 24px color-mix(in srgb, var(--color-accent) 28%, transparent)" : "0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent)",
+        border: `1.5px solid ${active ? "var(--color-accent)" : "var(--color-divider)"}`,
+        background: active ? "var(--color-accent)" : "#ffffff",
+        boxShadow: active ? "0 8px 20px color-mix(in srgb, var(--color-accent) 22%, transparent)" : "none",
         color: active ? "var(--color-bg)" : "var(--color-text)",
         transition: "border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease",
       }}
@@ -2170,9 +2170,9 @@ export function OnboardingWizard({
                   <div
                     style={{
                       flex: 1,
-                      height: 5,
+                      height: 8,
                       borderRadius: 999,
-                      background: "var(--color-surface)",
+                      background: "#e8f1ec",
                       overflow: "hidden",
                     }}
                   >
@@ -2188,17 +2188,15 @@ export function OnboardingWizard({
                     {error}
                   </p>
                 )}
-                <div className="flex items-center justify-between gap-3" style={{ marginTop: error ? 12 : 14 }}>
-                  {skippable ? (
-                    <button type="button" onClick={goNext} className="btn btn-ghost">
-                      Passer
-                    </button>
-                  ) : (
-                    <span />
-                  )}
-                  <button type="button" onClick={goNext} className="btn btn-primary">
+                <div className="flex flex-col gap-2" style={{ marginTop: error ? 12 : 14 }}>
+                  <button type="button" onClick={goNext} className="btn btn-primary btn-block">
                     Continuer
                   </button>
+                  {skippable && (
+                    <button type="button" onClick={goNext} className="btn btn-ghost btn-block">
+                      Plus tard
+                    </button>
+                  )}
                 </div>
               </>
             )}
