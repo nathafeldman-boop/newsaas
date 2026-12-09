@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/nav/BottomNav";
 import { PageTransition } from "@/components/nav/PageTransition";
 import { createClient } from "@/lib/supabase/server";
 import { SIDEBAR_COOKIE } from "@/lib/nav/sidebar";
+import { TUTO_DONE_COOKIE } from "@/lib/onboarding/tuto";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parisMidnightIso } from "@/lib/applications/autoSend";
@@ -49,6 +50,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // sans Premium, toute l'appli renvoie sur /premium. /profil reste ouvert
   // (déconnexion, suppression du compte, résiliation).
   let paywalled = false;
+  // 9/12 (Nathan : « tu les laisses aller jusqu'au tuto ») : sans Premium, le
+  // swipe reste ouvert le temps du tuto (aucun like encore, tuto pas fini) ;
+  // la fin du tuto pose le cookie TUTO_DONE_COOKIE et mène au paywall.
+  let likesCount = 0;
 
   try {
     const supabase = await createClient();
@@ -67,6 +72,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         supabase.from("profiles").select("premium_tier").eq("id", user.id).maybeSingle(),
       ]);
       if (plan && !isPremium(plan)) paywalled = true;
+      likesCount = (swiped ?? []).length;
       const auto = !!plan && isAutoTier({ ...plan, premium_tier: tier?.premium_tier ?? null });
       if (plan && isPremium(plan)) {
         counter = await loadCounter(supabase, user.id, auto);
@@ -97,7 +103,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   if (paywalled) {
     const pathname = (await headers()).get("x-pathname") ?? "";
-    if (!/^\/(premium|profil)(\/|$)/.test(pathname)) redirect("/premium?source=hard_paywall");
+    const tutoOpen = pathname === "/swipe" && likesCount === 0 && (await cookies()).get(TUTO_DONE_COOKIE)?.value !== "1";
+    if (!tutoOpen && !/^\/(premium|profil)(\/|$)/.test(pathname)) redirect("/premium?source=hard_paywall");
     // Sur le paywall : ni barre de navigation ni menu, rien d'autre à faire que payer.
     return (
       <div className="flex min-h-full flex-1 flex-col">

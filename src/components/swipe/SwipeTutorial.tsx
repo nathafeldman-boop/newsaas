@@ -252,14 +252,14 @@ export function SwipeTutorial({
           style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, zIndex: 95, textAlign: "center", color: "#fff" }}
         >
           <p style={{ fontSize: 46, margin: 0 }}>🎯</p>
-          <p style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "10px 0 0", maxWidth: "16ch" }}>Voilà, tu peux enfin trouver ton job.</p>
+          <p style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "10px 0 0", maxWidth: "16ch" }}>C&apos;est bon, maintenant tu peux commencer à postuler.</p>
           <button
             type="button"
             onClick={onDone}
             className="btn"
             style={{ marginTop: 22, height: 52, padding: "0 28px", borderRadius: 999, border: 0, background: "linear-gradient(135deg, var(--color-accent), var(--color-accent-700))", color: "#fff", fontWeight: 800, fontSize: 16 }}
           >
-            C&apos;est parti
+            OK
           </button>
         </motion.div>
       )}

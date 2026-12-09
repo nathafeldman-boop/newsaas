@@ -1,6 +1,7 @@
 "use client";
 
 import { SwipeTutorial, type TutoStep } from "@/components/swipe/SwipeTutorial";
+import { TUTO_DONE_COOKIE } from "@/lib/onboarding/tuto";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -359,6 +360,11 @@ function SwipeDeckInner({
       localStorage.setItem(`stageio_tuto_${userId}`, "1");
     } catch {}
     void logButtonClick(userId, "swipe_tuto", { step: "done" });
+    // 9/12 (Nathan) : sans Premium, la fin du tuto mène aux avis puis au paywall.
+    if (!isPremium) {
+      document.cookie = `${TUTO_DONE_COOKIE}=1; path=/; max-age=31536000; samesite=lax`;
+      window.location.href = "/premium?source=after_tuto";
+    }
   }
 
   useEffect(() => {

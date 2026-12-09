@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MonthImage } from "@/components/premium/PaywallBlocks";
 import { monthMoment } from "@/lib/premium/monthMoment";
+import type { PublicTestimonial } from "@/lib/reviews/publicStats";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
 import { priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
@@ -52,6 +53,7 @@ export function PaywallPledge({
   welcomeActive = false,
   lifetimeOffer = null,
   prices = priceSheet(),
+  reviews = [],
 }: {
   trustCount: number;
   welcomeEndsAt?: number | null;
@@ -60,6 +62,8 @@ export function PaywallPledge({
   lifetimeOffer?: LifetimeOffer | null;
   // Prix du compte (lus côté serveur, voir priceSheet).
   prices?: PriceSheet;
+  // Vrais avis (messages reçus, avis 5 étoiles approuvés), montrés avec le chiffre.
+  reviews?: PublicTestimonial[];
 }) {
   const showTrust = trustCount >= 100;
   const trustTarget = trustFloor(trustCount);
@@ -80,11 +84,7 @@ export function PaywallPledge({
     };
   }, [phase]);
 
-  useEffect(() => {
-    if (phase !== "trust") return;
-    const timer = setTimeout(() => setPhase("moment"), 3200);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  // 9/12 : plus d'avance automatique, l'écran porte maintenant des avis à lire.
 
   return (
     <AnimatePresence>
@@ -116,20 +116,29 @@ export function PaywallPledge({
                 className="flex w-full flex-col items-center text-center"
                 style={{ maxWidth: 380, margin: "auto" }}
               >
-                <div aria-hidden style={{ fontSize: 44 }}>🤝</div>
-                <p style={{ fontSize: 15, fontWeight: 600, margin: "14px 0 0", color: "color-mix(in srgb, var(--color-text) 65%, transparent)" }}>
-                  Plus de
+                <p style={{ fontSize: 15, fontWeight: 600, margin: 0, color: "color-mix(in srgb, var(--color-text) 65%, transparent)" }}>
+                  On accompagne actuellement plus de
                 </p>
                 <p style={{ fontFamily: "var(--font-heading)", fontSize: 56, fontWeight: 800, lineHeight: 1.05, margin: "2px 0 0", color: "var(--color-accent-700)", fontVariantNumeric: "tabular-nums" }}>
                   <CountUp target={trustTarget} />
                 </p>
                 <p style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.3, margin: "8px 0 0" }}>
-                  étudiants comme toi
+                  personnes à trouver leur alternance, leur stage ou leur emploi.
                 </p>
-                <p style={{ fontSize: 14, margin: "8px 0 0", color: "color-mix(in srgb, var(--color-text) 62%, transparent)" }}>
-                  accompagnés par Stageio pour trouver leur alternance ou leur stage.
-                </p>
-                <button type="button" className="btn btn-primary" onClick={() => setPhase("moment")} style={{ marginTop: 28, height: 50, borderRadius: 999, padding: "0 28px", fontWeight: 700 }}>
+                {reviews.length > 0 && (
+                  <div className="flex w-full flex-col gap-2" style={{ marginTop: 20, textAlign: "left" }}>
+                    {reviews.slice(0, 4).map((r, i) => (
+                      <figure key={i} className="card" style={{ margin: 0, padding: "11px 14px" }}>
+                        <div aria-label={`${r.rating} sur 5`} style={{ color: "var(--color-accent-700)", fontSize: 12.5, letterSpacing: 1 }}>
+                          {"★".repeat(r.rating)}
+                        </div>
+                        <blockquote style={{ margin: "3px 0 0", fontSize: 14, lineHeight: 1.45 }}>« {r.quote} »</blockquote>
+                        <figcaption style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: "color-mix(in srgb, var(--color-text) 60%, transparent)" }}>{r.author}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
+                <button type="button" className="btn btn-primary" onClick={() => setPhase("moment")} style={{ marginTop: 22, height: 50, borderRadius: 999, padding: "0 28px", fontWeight: 700 }}>
                   Continuer →
                 </button>
               </motion.div>

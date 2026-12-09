@@ -273,6 +273,34 @@ async function logOnboardingEvent(
   }
 }
 
+// 9/12 (Nathan : « qu'ils se sentent réellement écoutés, qu'on en apprenne
+// plus ») : ce qui bloque la recherche et depuis quand on cherche, notés dès
+// la réponse (comme heard_from), sans colonne en base.
+export const BLOCKER_OPTIONS = [
+  { value: "no_answer", label: "Aucune réponse à mes candidatures" },
+  { value: "cv", label: "Mon CV ne ressort pas" },
+  { value: "letters", label: "Les lettres me prennent trop de temps" },
+  { value: "no_offers", label: "Pas d'offres près de chez moi" },
+  { value: "school", label: "Mon école ne m'aide pas" },
+  { value: "interview", label: "Je bloque en entretien" },
+  { value: "time", label: "Je n'ai pas le temps de chercher" },
+  { value: "network", label: "Je n'ai pas de réseau" },
+  { value: "start", label: "Je ne sais pas par où commencer" },
+] as const;
+export const SEARCH_SINCE_OPTIONS = [
+  { value: "starting", label: "Je commence", sub: "Pas encore postulé" },
+  { value: "1m", label: "Moins d'un mois", sub: "Les premières candidatures" },
+  { value: "1-3m", label: "1 à 3 mois", sub: "Ça commence à faire long" },
+  { value: "3m+", label: "Plus de 3 mois", sub: "Il faut changer de méthode" },
+] as const;
+
+async function logOnboardingAnswer(userId: string, question: "blockers" | "search_since", answer: string | string[]) {
+  const { error } = await createClient()
+    .from("user_events")
+    .insert({ user_id: userId, event_type: "onboarding_answer", metadata: { question, answer } });
+  if (error) console.error("onboarding answer event failed", error, { question });
+}
+
 // Réponse à « Tu nous as connus comment ? » : notée dès le tap (pas à la fin
 // de l'onboarding) pour compter aussi ceux qui s'arrêtent après. Un
 // changement d'avis ajoute une ligne ; l'admin garde la plus récente.
@@ -413,6 +441,8 @@ export function OnboardingWizard({
   // jamais été renseigné.
   const [availabilityLabel, setAvailabilityLabel] = useState<string | null>(null);
   const [heardFrom, setHeardFrom] = useState<string | null>(null);
+  const [blockers, setBlockers] = useState<string[]>([]);
+  const [searchSince, setSearchSince] = useState<string | null>(null);
   // Réseau choisi : format vu (commentaire, vidéo, carrousel…), 2e question.
   const [heardFormat, setHeardFormat] = useState<HeardFromFormat | null>(null);
   const heardOption = HEARD_FROM_OPTIONS.find((o) => o.value === heardFrom);
@@ -533,6 +563,12 @@ export function OnboardingWizard({
     if (stepId === "dispo" && !availabilityLabel) {
       return "Indique ta disponibilité.";
     }
+    if (stepId === "blockers" && blockers.length === 0) {
+      return "Choisis au moins une réponse : c'est ce qui construit ton plan.";
+    }
+    if (stepId === "search_since" && !searchSince) {
+      return "Dis-nous depuis quand tu cherches.";
+    }
     if (stepId === "source" && !heardFrom) {
       return "Dis-nous comment tu nous as connus.";
     }
@@ -589,6 +625,7 @@ export function OnboardingWizard({
       return;
     }
     setError(null);
+    if (stepId === "blockers") void logOnboardingAnswer(userId, "blockers", blockers);
     void logOnboardingEvent(userId, "onboarding_step_completed", stepId);
     setDirection(1);
     setStepIndex((i) => nextIndex(i, 1));
@@ -1379,7 +1416,10 @@ export function OnboardingWizard({
                     return;
                   }
                   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                  window.location.href = paywallAtEnd ? "/premium?source=onboarding_end" : "/swipe";
+                  // 9/12 (Nathan) : d'abord le tuto du swipe, puis les avis et le paywall
+                  // (voir SwipeDeck, finishTuto). paywallAtEnd n'est plus utilisé ici.
+                  void paywallAtEnd;
+                  window.location.href = "/swipe";
                 }}
               />
             )}
@@ -1553,6 +1593,70 @@ export function OnboardingWizard({
                       onClick={() => {
                         setAvailabilityLabel(opt.label);
                         advanceStep("dispo");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "blockers" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader
+                  title="Qu'est-ce qui t'empêche de trouver aujourd'hui ?"
+                  subtitle="Plusieurs réponses possibles. Sois honnête : c'est ce qu'on règle en premier pour toi."
+                />
+                <div className="flex flex-wrap gap-2">
+                  {BLOCKER_OPTIONS.map((opt) => {
+                    const on = blockers.includes(opt.value);
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setBlockers((prev) => (on ? prev.filter((v) => v !== opt.value) : [...prev, opt.value]))}
+                        style={{
+                          minHeight: 44,
+                          padding: "10px 14px",
+                          borderRadius: 999,
+                          fontSize: 14,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          textAlign: "left",
+                          border: `1.5px solid ${on ? "var(--color-accent)" : "var(--color-divider)"}`,
+                          background: on ? "var(--color-accent)" : "var(--color-surface)",
+                          color: on ? "var(--color-bg)" : "var(--color-text)",
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {stepId === "search_since" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader
+                  title="Depuis combien de temps tu cherches ?"
+                  subtitle={
+                    blockers.length > 0
+                      ? `Noté : ${BLOCKER_OPTIONS.filter((o) => blockers.includes(o.value)).map((o) => o.label.toLowerCase()).slice(0, 2).join(", ")}. On s'en occupe en priorité.`
+                      : "On adapte ton plan à là où tu en es."
+                  }
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  {SEARCH_SINCE_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={searchSince === opt.value}
+                      onClick={() => {
+                        setSearchSince(opt.value);
+                        void logOnboardingAnswer(userId, "search_since", opt.value);
+                        advanceStep("search_since");
                       }}
                     />
                   ))}

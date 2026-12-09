@@ -176,6 +176,9 @@ export default async function SwipePage() {
   // les stages scolaires de sa classe près de chez lui (1élève1stage, puis
   // entreprises proches en candidature spontanée). Même swipe, mêmes favoris,
   // même paywall que les autres.
+  // 9/12 : sans Premium, le swipe n'est ouvert que pour le tuto (voir layout) ;
+  // pas de tuto possible ici, donc directement le paywall.
+  if (profile?.school_stage && !premium) redirect("/premium?source=after_tuto");
   if (profile?.school_stage) {
     return <SchoolSwipe profile={profile} userId={user.id} excludeIds={excludeIds} premium={premium} totalSwipesEver={totalSwipesEver} applicationStreak={applicationStreak} />;
   }
@@ -554,6 +557,8 @@ export default async function SwipePage() {
     premium ? (o) => isNearForUser(o) && (!profile?.target_jobs.length || fitTags(o).targetJob) : undefined,
   );
   const sortedOffers = pinFirst(rankedDeck, pinned, DECK_SIZE);
+  // Tuto impossible (moins de 2 offres) ou déjà vu : sans Premium, le paywall.
+  if (!premium && (!firstVisit || sortedOffers.length < 2)) redirect("/premium?source=after_tuto");
   // Notification « Nouveautés » à l'arrivée sur le deck : les plus récentes.
   const freshInbox = [...freshPicks]
     .sort((a, b) => b.published_at.localeCompare(a.published_at))

@@ -341,6 +341,7 @@ export default async function PremiumPage({
               welcomeActive={welcome?.active ?? false}
               lifetimeOffer={lifetimeOffer}
               prices={prices}
+              reviews={testimonials}
             />
           )}
           <div className="flex-1">
@@ -432,7 +433,13 @@ export default async function PremiumPage({
 
             {/* 3/12 (Nathan : « mettre le prix plus en avant ») : les formules
                 juste sous le titre, avant « Le temps presse ». */}
-            <h2 id="formules" style={{ fontSize: 19, margin: "20px 0 0" }}>
+            {testimonials[0] && (
+              <p style={{ margin: "14px 0 0", fontSize: 13.5, lineHeight: 1.45 }}>
+                <span style={{ color: "var(--color-accent-700)", letterSpacing: 1 }}>★★★★★</span> « {testimonials[0].quote} »{" "}
+                <strong style={{ fontSize: 12.5 }}>{testimonials[0].author}</strong>
+              </p>
+            )}
+            <h2 id="formules" style={{ fontSize: 19, margin: "20px 0 0", scrollMarginTop: 16 }}>
               Choisis ta formule
             </h2>
             {under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
@@ -448,8 +455,9 @@ export default async function PremiumPage({
               <p style={{ margin: "5px 0 0", fontSize: 13, lineHeight: 1.45, color: "#8a3410" }}>{pain.pain}</p>
             </div>
 
-            <PaywallFaq />
+            {/* 9/12 (Nathan : « rajoute des avis sur le paywall ») : avis avant la FAQ. */}
             <PaywallReviews reviews={testimonials} average={reviewStats.average} count={reviewStats.count} />
+            <PaywallFaq />
             <h2 style={{ fontSize: 18, margin: "26px 0 0" }}>Reprends là où tu en étais</h2>
             <a href="#formules" className="btn btn-primary btn-block" style={{ marginTop: 10 }}>
               Choisir ma formule
