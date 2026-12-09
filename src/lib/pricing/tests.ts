@@ -4,6 +4,8 @@ import { PLAN_PRICES, PRICE_TEST_START } from "@/lib/pricing/plans";
 export const PRICE_RAISE_30_START = Date.parse("2026-11-25T17:52:00Z");
 // Paywall trimestriel du 26/11 : heure de mise en ligne (Nathan : « lance »).
 export const QUARTERLY_START = Date.parse("2026-11-26T15:29:00Z");
+// Prix de bienvenue du 9/12 : heure approximative, à corriger au déploiement.
+export const PRICE_DEC_START = Date.parse("2026-12-09T16:00:00Z");
 
 // Tests de prix (29/10, Nathan : « on va tester ça pendant 2 jours, et si
 // c'est pas concluant je remettrai à la normale [...] tu vas mettre un
@@ -25,15 +27,27 @@ export type PriceTest = {
 
 export const PRICE_TESTS: PriceTest[] = [
   {
+    id: "prix-2026-12-09",
+    title: "Bienvenue à 10,99 €/mois, 19,99 € les 3 mois, 39,99 € à vie (+ comparaisons sous les prix)",
+    start: PRICE_DEC_START,
+    plannedMs: 7 * 24 * 60 * 60 * 1000,
+    end: null,
+    changes: [
+      { label: "Premium mensuel", before: "12,99 € puis 20,79 €", after: `${PLAN_PRICES.monthly.welcome} puis ${PLAN_PRICES.monthly.regular}` },
+      { label: "Premium trimestriel", before: "25 € puis 35,20 €", after: `${PLAN_PRICES.quarterly.welcome} puis ${PLAN_PRICES.quarterly.regular}` },
+      { label: "Premium à vie", before: "50 € puis 80 €", after: `${PLAN_PRICES.lifetime.welcome} puis ${PLAN_PRICES.lifetime.regular}` },
+    ],
+  },
+  {
     id: "prix-2026-11-26",
     title: "Trimestriel à 22 €, à vie à 50 €, plus d'Auto, +60 % après le chrono",
     start: QUARTERLY_START,
     plannedMs: 7 * 24 * 60 * 60 * 1000,
-    end: null,
+    end: PRICE_DEC_START,
     changes: [
-      { label: "Premium mensuel", before: "12,99 € puis 22,09 €", after: `${PLAN_PRICES.monthly.welcome} puis ${PLAN_PRICES.monthly.regular}` },
-      { label: "Premium trimestriel (nouveau)", before: "—", after: `${PLAN_PRICES.quarterly.welcome} puis ${PLAN_PRICES.quarterly.regular} les 3 mois` },
-      { label: "Premium à vie", before: "52 € puis 88,40 €", after: `${PLAN_PRICES.lifetime.welcome} puis ${PLAN_PRICES.lifetime.regular}` },
+      { label: "Premium mensuel", before: "12,99 € puis 22,09 €", after: "12,99 € puis 20,79 €" },
+      { label: "Premium trimestriel (nouveau)", before: "—", after: "22 € (25 € dès le 3/12) puis 35,20 € les 3 mois" },
+      { label: "Premium à vie", before: "52 € puis 88,40 €", after: "50 € puis 80 €" },
       { label: "Stageio Auto", before: "23,39 €/mois ou 104 € à vie", after: "retirée de la vente" },
     ],
   },

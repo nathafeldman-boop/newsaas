@@ -78,6 +78,15 @@ function CheckoutButton({ label }: { label: string }) {
 }
 
 
+// Comparaison en une ligne sous le prix d'une formule.
+function PlanCompare({ children }: { children: ReactNode }) {
+  return (
+    <p style={{ margin: "8px 0 0 32px", fontSize: 12.5, fontWeight: 600, lineHeight: 1.35, color: "var(--color-accent-700)" }}>
+      {children}
+    </p>
+  );
+}
+
 function PlanRow({
   selected,
   onSelect,
@@ -493,6 +502,11 @@ function ClassicPricing({
   // « un paywall comme TrendSaaS »). Le prix de la formule choisie est écrit
   // sur le bouton : aucune surprise au paiement.
   const [plan, setPlan] = useState<ClassicPlan>("quarterly");
+  // Comparaisons sous chaque prix (9/12, Nathan). Seulement quand elles sont
+  // vraies : menu fast-food et plateau de sushis pour les prix de bienvenue
+  // (10,99 € et 39,99 €), « un mois offert » tant que 3 mois coûtent moins
+  // que 2 mois au mensuel.
+  const quarterFreeMonth = euroAmount(quarterlyPrice) < 2 * euroAmount(monthlyPrice);
   const label =
     plan === "lifetime"
       ? `Débloquer à vie · ${lifetimePrice}`
@@ -511,7 +525,9 @@ function ClassicPricing({
           price={monthlyPrice}
           priceSuffix="/mois"
           afterPrice={welcome ? `${prices.monthly.regular}/mois` : undefined}
-        />
+        >
+          {welcome && <PlanCompare>Le prix d&apos;un menu au fast-food, pour trouver un job qui t&apos;en paiera plein d&apos;autres.</PlanCompare>}
+        </PlanRow>
         <PlanRow
           selected={plan === "quarterly"}
           onSelect={() => setPlan("quarterly")}
@@ -521,7 +537,9 @@ function ClassicPricing({
           priceSuffix="/3 mois"
           afterPrice={welcome ? `${prices.quarterly.regular}/3 mois` : undefined}
           badge="Recommandé"
-        />
+        >
+          {quarterFreeMonth && <PlanCompare>Un mois offert : 3 mois pour moins que le prix de 2.</PlanCompare>}
+        </PlanRow>
         {lifetimeAvailable && (
           <PlanRow
             selected={plan === "lifetime"}
@@ -532,7 +550,9 @@ function ClassicPricing({
             strikePrice={promo?.strike ?? undefined}
             afterPrice={welcome ? prices.lifetime.regular : undefined}
             badge={promo ? promo.badge : undefined}
-          />
+          >
+            {welcome && !promo && <PlanCompare>Le prix d&apos;un plateau de sushis, et tu changes de job quand tu veux, à vie.</PlanCompare>}
+          </PlanRow>
         )}
       </div>
 

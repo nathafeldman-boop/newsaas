@@ -11,6 +11,7 @@ import {
   PLAN_PRICES,
   PREMIUM_PRICE_LINE,
   premiumMonthlyPriceIds,
+  premiumQuarterlyPriceIds,
   PRICE_TEST_START,
   priceSheet,
   REGULAR_PRICE_IDS,
@@ -25,9 +26,9 @@ import type { InvoiceRecord, StripeSnapshot, SubRecord } from "../src/lib/admin/
 const cents = (price: string) => Math.round(Number(price.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
 
 // Prix demandés : 9,99 € de bienvenue, puis au moins +60 % ; Auto 17,99 € / 80 € puis +60 %.
-assert.equal(PLAN_PRICES.monthly.welcome, "12,99 €");
+assert.equal(PLAN_PRICES.monthly.welcome, "10,99 €");
 assert.equal(PLAN_PRICES.monthly.regular, "20,79 €");
-assert.deepEqual(PLAN_PRICES.quarterly, { welcome: "25 €", regular: "35,20 €" });
+assert.deepEqual(PLAN_PRICES.quarterly, { welcome: "19,99 €", regular: "35,20 €" });
 assert.deepEqual(AUTO_PRICES, { monthly: { welcome: "23,39 €", regular: "39,77 €" }, lifetime: { welcome: "104 €", regular: "176,80 €" } });
 for (const [w, r] of [
   [PLAN_PRICES.monthly.welcome, PLAN_PRICES.monthly.regular],
@@ -36,17 +37,20 @@ for (const [w, r] of [
 ]) {
   assert.ok(cents(r) >= cents(w) * 1.6, `${r} doit faire au moins +60 % sur ${w}`);
 }
-assert.equal(PREMIUM_PRICE_LINE, "50 € à vie ou 12,99 €/mois");
+assert.equal(PREMIUM_PRICE_LINE, "39,99 € à vie ou 10,99 €/mois");
 
-// Accès à vie Premium de bienvenue : 50 € depuis le 26/11, le prix Stripe réellement encaissé (5 000 centimes), écrit ici (plus lu d'une variable d'environnement).
-assert.equal(PLAN_PRICES.lifetime.welcome, "50 €");
+// Accès à vie Premium de bienvenue : 39,99 € depuis le 9/12, le prix Stripe réellement encaissé (3 999 centimes), écrit ici (plus lu d'une variable d'environnement).
+assert.equal(PLAN_PRICES.lifetime.welcome, "39,99 €");
 assert.equal(PLAN_PRICES.lifetime.regular, "80 €");
-assert.equal(cents(PLAN_PRICES.lifetime.welcome), 5000);
-assert.equal(WELCOME_PRICE_IDS.lifetime, "price_1UWeVYRd6r34OMU6dpfEj5Nz");
-assert.equal(WELCOME_PRICE_IDS.quarterly, "price_1UiiMkRd6r34OMU6Kbmo4iTf");
+assert.equal(cents(PLAN_PRICES.lifetime.welcome), 3999);
+assert.equal(WELCOME_PRICE_IDS.lifetime, "price_1Ukmt7Rd6r34OMU6Gff3cR5b");
+assert.equal(WELCOME_PRICE_IDS.quarterly, "price_1Ukmt2Rd6r34OMU6ctWJiEw7");
+assert.ok(premiumQuarterlyPriceIds().includes("price_1UiiMkRd6r34OMU6Kbmo4iTf"), "le 25 € reste reconnu");
+assert.ok(premiumMonthlyPriceIds().includes("price_1UfhSMRd6r34OMU6NryIV3Cf"), "le 12,99 € reste reconnu");
+assert.ok(cents(PLAN_PRICES.quarterly.welcome) < 2 * cents(PLAN_PRICES.monthly.welcome), "3 mois moins chers que 2 mois : « un mois offert » reste vrai");
 assert.notEqual(WELCOME_PRICE_IDS.lifetime, REGULAR_PRICE_IDS.lifetime);
-assert.equal(priceSheet().lifetime.welcome, "50 €");
-assert.equal(priceSheet(true).lifetime.welcome, "50 €", "une offre ouverte avant le test garde 7,99 € au mensuel, pas à vie");
+assert.equal(priceSheet().lifetime.welcome, "39,99 €");
+assert.equal(priceSheet(true).lifetime.welcome, "39,99 €", "une offre ouverte avant le test garde 7,99 € au mensuel, pas à vie");
 
 // Identifiants Stripe : écrits en dur, reconnus partout (anciens compris).
 for (const id of [WELCOME_PRICE_IDS.monthly, REGULAR_PRICE_IDS.monthly, AUTO_REGULAR_PRICE_IDS.monthly, AUTO_REGULAR_PRICE_IDS.lifetime]) assert.match(id, /^price_/);

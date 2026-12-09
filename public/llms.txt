@@ -21,8 +21,8 @@
   réservés aux membres Premium.
 - Premium : 20,79 €/mois sans engagement, 35,20 € les 3 mois ou 80 € en
   paiement unique pour un accès à vie ; prix de bienvenue pendant 10 minutes
-  à la première visite de la page Premium : 12,99 €/mois, 25 € les 3 mois ou
-  50 € à vie. Accès immédiat, sans remboursement après le paiement ;
+  à la première visite de la page Premium : 10,99 €/mois, 19,99 € les 3 mois ou
+  39,99 € à vie. Accès immédiat, sans remboursement après le paiement ;
   le mensuel et le trimestriel se résilient à tout moment (CGV :
   https://www.stageio.fr/legal/cgv).
 - Un programme de parrainage permet aux utilisateurs de recommander Stageio
@@ -68,7 +68,7 @@
 ## Questions fréquentes
 
 - Stageio est-il gratuit ? L'inscription et les fiches offres publiques
-  du site sont gratuites. Premium (dès 12,99 €/mois en prix de bienvenue,
+  du site sont gratuites. Premium (dès 10,99 €/mois en prix de bienvenue,
   20,79 €/mois ensuite) pour liker, candidater, avoir une lettre de
   motivation prête pour chaque offre et faire auditer son CV.
 - D'où viennent les offres ? France Travail (API officielle), Adzuna, sites

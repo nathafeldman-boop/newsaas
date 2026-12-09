@@ -128,10 +128,15 @@ export const PRICE_TEST_START = Date.parse("2026-10-29T00:10:00Z");
 // 3 mois, 80 € à vie). Prix Stripe du 26/11 (clés stageio_premium_monthly_2079,
 // stageio_premium_quarterly_2200 / _3520, stageio_premium_lifetime_8000 ; le
 // 50 € à vie stageio_premium_lifetime_5000 existait depuis l'essai du 31/10).
+// 9/12 (Nathan : « le prix du mois à 10,99 […] 19,99 […] pour le trimestriel
+// […] 39,99 euros pour celui à vie ») : nouveaux prix de bienvenue (clés
+// stageio_premium_monthly_1099, _quarterly_1999, _lifetime_3999), mêmes
+// 10 minutes, mêmes prix ensuite. Les prix d'avant (12,99 €, 25 €, 50 €)
+// restent reconnus (PREVIOUS_DEC_WELCOME_PRICE_IDS).
 export const PLAN_PRICES = {
-  monthly: { welcome: "12,99 €", regular: "20,79 €" },
-  quarterly: { welcome: "25 €", regular: "35,20 €" },
-  lifetime: { welcome: "50 €", regular: "80 €" },
+  monthly: { welcome: "10,99 €", regular: "20,79 €" },
+  quarterly: { welcome: "19,99 €", regular: "35,20 €" },
+  lifetime: { welcome: "39,99 €", regular: "80 €" },
 } as const;
 
 /** « 40 € à vie ou 9,99 €/mois » : rappel du prix dans les écrans réservés à Premium. */
@@ -154,8 +159,14 @@ export const PREVIOUS_MONTHLY_WELCOME = {
 // ici lui aussi : la variable STRIPE_PRICE_ID_LIFETIME ne sert plus qu'à
 // reconnaître les achats (voir creditAffiliateCommission).
 export const WELCOME_PRICE_IDS = {
+  monthly: "price_1UkmsxRd6r34OMU6Jsnhb3TE",
+  quarterly: "price_1Ukmt2Rd6r34OMU6ctWJiEw7",
+  lifetime: "price_1Ukmt7Rd6r34OMU6Gff3cR5b",
+};
+
+/** Prix de bienvenue du 25/11 au 9/12 (12,99 €/mois, 25 € les 3 mois, 50 € à vie), toujours reconnus. */
+export const PREVIOUS_DEC_WELCOME_PRICE_IDS = {
   monthly: "price_1UfhSMRd6r34OMU6NryIV3Cf",
-  // 3/12 (Nathan : « passe à 25 ») : 25 € les 3 mois (stageio_premium_quarterly_2500).
   quarterly: "price_1UiiMkRd6r34OMU6Kbmo4iTf",
   lifetime: "price_1UWeVYRd6r34OMU6dpfEj5Nz",
 };
@@ -197,6 +208,7 @@ export function premiumMonthlyPriceIds(): string[] {
     PREVIOUS_MONTHLY_WELCOME.priceId,
     PREVIOUS_70_PRICE_IDS.welcomeMonthly,
     WELCOME_PRICE_IDS.monthly,
+    PREVIOUS_DEC_WELCOME_PRICE_IDS.monthly,
     PREVIOUS_REGULAR_MONTHLY_PRICE_ID,
     PREVIOUS_60_PRICE_IDS.monthly,
     PREVIOUS_70_PRICE_IDS.monthly,
@@ -208,7 +220,7 @@ export function premiumMonthlyPriceIds(): string[] {
 /** Prix du trimestriel Premium (26/11). */
 export function premiumQuarterlyPriceIds(): string[] {
   // price_1Ug40k… : 22 € de bienvenue du 26/11 au 3/12, toujours reconnu.
-  return [WELCOME_PRICE_IDS.quarterly, "price_1Ug40kRd6r34OMU6hHufgQji", REGULAR_PRICE_IDS.quarterly];
+  return [WELCOME_PRICE_IDS.quarterly, PREVIOUS_DEC_WELCOME_PRICE_IDS.quarterly, "price_1Ug40kRd6r34OMU6hHufgQji", REGULAR_PRICE_IDS.quarterly];
 }
 
 // Offre ouverte avant le début du test (offre 48 h reçue par email, ou
