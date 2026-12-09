@@ -91,10 +91,6 @@
     {
       "path": "/api/cron/seo-loop",
       "schedule": "17 6 * * 1"
-    },
-    {
-      "path": "/api/cron/tiktok-views",
-      "schedule": "*/30 * * * *"
     }
   ]
 }
