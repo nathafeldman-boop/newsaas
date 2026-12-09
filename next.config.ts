@@ -23,11 +23,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return SHORT_LINKS.map(({ source, network }) => ({
-      source,
-      destination: `/offres/alternance?utm_source=${network}&utm_medium=social&utm_campaign=${network}-lien-court`,
-      permanent: false,
-    }));
+    return [
+      ...SHORT_LINKS.map(({ source, network }) => ({
+        source,
+        destination: `/offres/alternance?utm_source=${network}&utm_medium=social&utm_campaign=${network}-lien-court`,
+        permanent: false,
+      })),
+      // Guides fusionnés dans les pages nationales (voir GUIDE_HUBS, guidesData.ts).
+      { source: "/guides/stage-de-3e", destination: "/stage-de-3e", permanent: true },
+      { source: "/guides/stage-de-seconde", destination: "/stage-de-seconde", permanent: true },
+    ];
   },
 };
 

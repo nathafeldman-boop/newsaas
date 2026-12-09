@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { GUIDE_CATEGORIES, GUIDES, getGuide } from "@/lib/guides/guidesData";
+import { GUIDE_CATEGORIES, GUIDES, getGuide, guidePath } from "@/lib/guides/guidesData";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export default function GuidesIndexPage() {
           <h2 style={{ fontSize: 18, margin: "0 0 12px" }}>{section.title}</h2>
           <div className="flex flex-col gap-3">
             {section.guides.map((guide) => (
-              <Link key={guide.slug} href={`/guides/${guide.slug}`} className="card elev-sm">
+              <Link key={guide.slug} href={guidePath(guide.slug)} className="card elev-sm">
                 <h3 className="card-title">{guide.title}</h3>
                 <p className="card-body mt-1">{guide.metaDescription}</p>
               </Link>

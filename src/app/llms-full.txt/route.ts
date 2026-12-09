@@ -1,4 +1,4 @@
-import { GUIDES, type Guide, type GuideTable } from "@/lib/guides/guidesData";
+import { GUIDES, guidePath, type Guide, type GuideTable } from "@/lib/guides/guidesData";
 import { SITE_URL } from "@/lib/site";
 
 // Version longue de /llms.txt (convention llmstxt.org) : le texte complet
@@ -14,7 +14,7 @@ function table({ headers, rows }: GuideTable): string {
 }
 
 function guideMarkdown(guide: Guide): string {
-  const parts = [`## ${guide.title}`, `${SITE_URL}/guides/${guide.slug} (mis à jour le ${guide.updatedAt})`, ...guide.intro];
+  const parts = [`## ${guide.title}`, `${SITE_URL}${guidePath(guide.slug)} (mis à jour le ${guide.updatedAt})`, ...guide.intro];
   for (const section of guide.sections) {
     parts.push(`### ${section.heading}`);
     if (section.table) parts.push(table(section.table));

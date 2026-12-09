@@ -1,7 +1,7 @@
 import { fetchOfferSitemapEntries } from "@/lib/offers/sitemapOffers";
 import { getProgrammaticIndex, INDEXABLE_MIN_OFFERS } from "@/lib/seo/programmaticIndex";
 import { getCompanyIndex } from "@/lib/seo/companyIndex";
-import { GUIDES } from "@/lib/guides/guidesData";
+import { GUIDE_HUBS, GUIDES } from "@/lib/guides/guidesData";
 import { departementPath } from "@/lib/seo/programmaticPage";
 import { regionPath } from "@/lib/seo/regionPage";
 import { getContractCitySegments, INDEXABLE_CONTRACT_CITY_MIN, JOB_CONTRACTS } from "@/lib/offers/contractCitySegments";
@@ -87,7 +87,7 @@ export async function collectIndexNowPaths(since?: Date): Promise<string[]> {
   ]);
   return [
     ...STATIC_PATHS,
-    ...GUIDES.filter((guide) => isNew(guide.updatedAt)).map((guide) => `/guides/${guide.slug}`),
+    ...GUIDES.filter((guide) => isNew(guide.updatedAt) && !GUIDE_HUBS[guide.slug]).map((guide) => `/guides/${guide.slug}`),
     ...alternance,
     ...stage,
     ...companies,

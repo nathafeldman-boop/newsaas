@@ -1,3 +1,4 @@
+import { guidePath } from "@/lib/guides/guidesData";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -310,7 +311,7 @@ export async function OfferPeriodPage({ periodKey, page }: { periodKey: PeriodKe
               {APPLY_GUIDES[type].map((guide, i) => (
                 <span key={guide.slug}>
                   {i > 0 && " · "}
-                  <Link href={`/guides/${guide.slug}`}>{guide.label}</Link>
+                  <Link href={guidePath(guide.slug)}>{guide.label}</Link>
                 </span>
               ))}
             </p>

@@ -294,6 +294,19 @@ export const GUIDES: Guide[] = [
   ...MORE_GUIDES,
 ];
 
+// 9/12 (Nathan, audit SEO) : les guides « stage de 3e » et « stage de
+// seconde » faisaient concurrence aux pages nationales /stage-de-3e et
+// /stage-de-seconde. Leur contenu est repris sur ces pages, et l'ancienne
+// URL du guide redirige en 301 (next.config.ts).
+export const GUIDE_HUBS: Record<string, string> = {
+  "stage-de-3e": "/stage-de-3e",
+  "stage-de-seconde": "/stage-de-seconde",
+};
+
+export function guidePath(slug: string): string {
+  return GUIDE_HUBS[slug] ?? `/guides/${slug}`;
+}
+
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((g) => g.slug === slug);
 }

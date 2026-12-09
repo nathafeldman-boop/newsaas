@@ -4,7 +4,7 @@ import { signupHref } from "@/lib/signup/intent";
 import { SalarySimulator } from "@/components/tools/SalarySimulator";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import type { Metadata } from "next";
-import { getGuide, GUIDES } from "@/lib/guides/guidesData";
+import { getGuide, GUIDE_HUBS, guidePath, GUIDES } from "@/lib/guides/guidesData";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
 import { SITE_URL } from "@/lib/site";
 import { StickySignupBar } from "@/components/signup/StickySignupBar";
@@ -83,7 +83,7 @@ function GuideSignupNudge({ slug }: { slug: string }) {
 }
 
 export function generateStaticParams() {
-  return GUIDES.map((g) => ({ slug: g.slug }));
+  return GUIDES.filter((g) => !GUIDE_HUBS[g.slug]).map((g) => ({ slug: g.slug }));
 }
 
 export async function generateMetadata({
@@ -295,7 +295,7 @@ export default async function GuidePage({
         <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>À lire aussi</h2>
         <div className="flex flex-col gap-2">
           {relatedGuides(guide).map((g) => (
-              <Link key={g.slug} href={`/guides/${g.slug}`} style={{ fontSize: 14 }}>
+              <Link key={g.slug} href={guidePath(g.slug)} style={{ fontSize: 14 }}>
                 {g.title}
               </Link>
             ))}

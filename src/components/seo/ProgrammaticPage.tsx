@@ -1,3 +1,4 @@
+import { guidePath } from "@/lib/guides/guidesData";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -244,7 +245,7 @@ export async function ProgrammaticPageView({ model, pageParam }: { model: Progra
         <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>Nos guides pour {type === "alternance" ? "ton alternance" : "ton stage"}</h2>
         <div className="flex flex-wrap gap-2">
           {pageGuides(type, model.metier?.slug).map((guide) => (
-            <Link key={guide.slug} href={`/guides/${guide.slug}`} className="tag tag-neutral">
+            <Link key={guide.slug} href={guidePath(guide.slug)} className="tag tag-neutral">
               {guide.label}
             </Link>
           ))}

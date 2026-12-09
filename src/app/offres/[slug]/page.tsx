@@ -1,3 +1,4 @@
+import { guidePath } from "@/lib/guides/guidesData";
 import { cache } from "react";
 import { isPlacementType } from "@/lib/offers/contractLabels";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -557,7 +558,7 @@ export default async function PublicOfferPage({
         {(isPlacementType(offer.contract_type) ? offerGuides(offer.contract_type, offer.title) : []).map((guide, i) => (
           <span key={guide.slug}>
             {i > 0 && " · "}
-            <Link href={`/guides/${guide.slug}`}>{guide.label}</Link>
+            <Link href={guidePath(guide.slug)}>{guide.label}</Link>
           </span>
         ))}
       </p>

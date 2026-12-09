@@ -1,4 +1,4 @@
-import { GUIDES } from "@/lib/guides/guidesData";
+import { GUIDE_HUBS, GUIDES } from "@/lib/guides/guidesData";
 import { urlsetXml, xmlResponse, type SitemapEntry } from "@/lib/seo/sitemapXml";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const entries: SitemapEntry[] = [
     { path: "/guides" },
-    ...GUIDES.map((guide) => ({ path: `/guides/${guide.slug}`, lastModified: guide.updatedAt })),
+    ...GUIDES.filter((guide) => !GUIDE_HUBS[guide.slug]).map((guide) => ({ path: `/guides/${guide.slug}`, lastModified: guide.updatedAt })),
     { path: "/outils" },
     { path: "/outils/simulateur-salaire-alternance" },
     { path: "/outils/lettre-de-motivation-alternance" },

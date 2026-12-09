@@ -97,6 +97,13 @@ const cityOffers = unstable_cache(
   { revalidate: 24 * 3600 },
 );
 
+/** Offres 1élève1stage d'une ville (3e et seconde), null si indisponible. */
+export async function schoolCityOffers(level: SchoolStageLevel, slug: string): Promise<SchoolCityOffer[] | null> {
+  const grade = GRADE[level];
+  if (!grade || !SCHOOL_CITY_SLUGS.includes(slug)) return null;
+  return cityOffers(slug, grade).catch(() => null);
+}
+
 export async function loadSchoolCityPage(level: SchoolStageLevel, slug: string): Promise<SchoolCityPage | null> {
   if (!SCHOOL_CITY_SLUGS.includes(slug)) return null;
   const grade = GRADE[level];
