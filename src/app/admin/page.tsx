@@ -5,7 +5,7 @@ import { PeriodBar } from "@/components/admin/cockpit/PeriodBar";
 import { LineChart } from "@/components/admin/cockpit/LineChart";
 import { BarChart } from "@/components/admin/cockpit/BarChart";
 import { SERIES_COLORS } from "@/components/admin/cockpit/chartUtils";
-import { activeSince, profilesByIds, signupsIn } from "@/lib/admin/cockpit/db";
+import { activeSince, lpVisitsIn, profilesByIds, signupsIn } from "@/lib/admin/cockpit/db";
 import { delta, euros, int, parsePeriod, pct, periodRanges } from "@/lib/admin/cockpit/format";
 import { loadSnapshot, nowMs } from "@/lib/admin/cockpit/load";
 import {
@@ -77,6 +77,9 @@ export default async function CockpitOverviewPage({
     return error || !data ? null : (data as FunnelData);
   };
   const [funnelCur, funnelPrev] = await Promise.all([funnelOf(current).catch(() => null), funnelOf(previous).catch(() => null)]);
+  // Visites de la page d'accueil (9/12) : une par personne et par jour.
+  const [lpCur, lpPrev] = await Promise.all([lpVisitsIn(current).catch(() => null), lpVisitsIn(previous).catch(() => null)]);
+  const lpSignupRate = lpCur && signupsCur ? signupsCur.length / lpCur : null;
   // Créateurs (20/11, Nathan : « combien on doit aux créateurs, s'ils se sont
   // inscrits ») : inscriptions sur la période, et gains d'après les vues
   // relevées et le tarif de chaque vidéo (lib/creators/earnings.ts).
@@ -284,6 +287,26 @@ export default async function CockpitOverviewPage({
             sub={`${revCur.refunds} remboursement${revCur.refunds > 1 ? "s" : ""} · net ${euros(revCur.netCents)}`}
             definition="Remboursements réussis pendant la période, quelle que soit la date du paiement d'origine. Net = encaissé − remboursé (frais Stripe non déduits)."
             source="Stripe, remboursements"
+          />
+        </KpiGrid>
+      </Section>
+
+      <Section title="Page d'accueil" subtitle="Une visite = une personne arrivée sur stageio.fr, comptée une seule fois par jour. Suivi depuis le 9 décembre.">
+        <KpiGrid>
+          <Kpi
+            accent="green"
+            label="Visites de la page d'accueil"
+            value={lpCur === null ? "—" : int(lpCur)}
+            delta={lpCur !== null && lpPrev ? delta(lpCur, lpPrev, (x) => int(x)) : undefined}
+            definition="Personnes arrivées sur la page d'accueil pendant la période. Une seule visite par jour pour une même adresse IP, un même navigateur ou un même compte, même si elle recharge la page ou revient plusieurs fois. Les robots ne sont pas comptés : la visite n'est notée qu'une fois la page affichée dans un vrai navigateur."
+            source="Table lp_visits (signal de la page d'accueil)"
+          />
+          <Kpi
+            accent="green"
+            label="Inscrits / visites"
+            value={lpSignupRate === null ? "—" : pct(lpSignupRate)}
+            definition="Comptes créés sur la période divisés par les visites de la page d'accueil. Indicatif : on peut aussi s'inscrire depuis une fiche offre ou un guide, sans passer par l'accueil."
+            source="Profils et lp_visits"
           />
         </KpiGrid>
       </Section>

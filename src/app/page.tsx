@@ -14,6 +14,7 @@ import { offerPath } from "@/lib/offers/publicUrl";
 import { isJobPostingEligible } from "@/lib/seo/jobPosting";
 import { PLAN_PRICES } from "@/lib/pricing/plans";
 import { LandingTop, type HeroOffer } from "@/components/landing/LandingTop";
+import { LpVisitBeacon } from "@/components/landing/LpVisitBeacon";
 import { fetchActiveOfferCount } from "@/lib/offers/fetchPublicOffers";
 
 export const metadata: Metadata = {
@@ -297,6 +298,7 @@ export default async function LandingPage() {
   const webApplicationJsonLd = buildWebApplicationJsonLd(reviewStats);
   return (
     <div style={{ minHeight: "100vh", overflowX: "hidden", position: "relative" }}>
+      <LpVisitBeacon />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationJsonLd) }}

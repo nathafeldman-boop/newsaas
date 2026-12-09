@@ -137,3 +137,22 @@ export async function premiumProfiles(): Promise<PremiumProfile[]> {
       .range(from, to),
   );
 }
+
+/** Visites de la page d'accueil sur la période : une par personne et par jour (table lp_visits, 9/12). */
+export async function lpVisitsIn(r: Range): Promise<number> {
+  // Table hors des types générés : client non typé.
+  const db = createAdminClient() as unknown as {
+    from: (t: string) => {
+      select: (c: string, o: { count: "exact"; head: true }) => {
+        gte: (c: string, v: string) => { lt: (c: string, v: string) => PromiseLike<{ count: number | null; error: { message: string } | null }> };
+      };
+    };
+  };
+  const { count, error } = await db
+    .from("lp_visits")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", new Date(r.start).toISOString())
+    .lt("created_at", new Date(r.end).toISOString());
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
