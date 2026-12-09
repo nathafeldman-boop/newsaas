@@ -4,6 +4,8 @@
 // offres listées au-delà de la page 1) et titre distinct, sinon 120 pages
 // "Offres de stage | Stageio" identiques remontent en titres dupliqués
 // dans Search Console.
+// 9/12 : les pages ?page=N sont désormais en noindex, follow (en-tête
+// X-Robots-Tag, voir next.config.ts) : Google suit les liens sans les indexer.
 
 export function parsePageParam(raw: string | undefined): number {
   const page = Number(raw);

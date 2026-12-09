@@ -11,7 +11,7 @@ import { departementFromLocation, getDepartement, getDepartementBySlug, getRegio
 import { cityPhrase, parseMonthlySalary } from "@/lib/seo/programmaticIndex";
 import { extractOfferId, offerPath, offerSlug } from "@/lib/offers/publicUrl";
 import { normalizeCityKey, slugify, titleCase } from "@/lib/offers/segments";
-import { getOfferContextLinks, type OfferContextLinks, type OfferMarket } from "@/lib/offers/similarOffers";
+import { closestCategoryPath, getOfferContextLinks, type OfferContextLinks, type OfferMarket } from "@/lib/offers/similarOffers";
 import { APPRENTICE_RATES, SMIC_MONTHLY_GROSS, STAGE_HOURLY_MIN, formatEuros, formatPercent } from "@/lib/salary/legalRates";
 import { SITE_URL } from "@/lib/site";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
@@ -399,8 +399,9 @@ export default async function PublicOfferPage({
   if (!offer) {
     const expired = await getExpiredOffer(slug);
     if (!expired) notFound();
-    if (slug !== offerSlug(expired)) permanentRedirect(offerPath(expired));
-    return <ExpiredOffer offer={expired} />;
+    // 9/12 : plus de page « offre expirée » en 200 : redirection 301 vers
+    // la page métier/ville la plus proche (le trafic reste sur une page vivante).
+    permanentRedirect(await closestCategoryPath(expired));
   }
   // Une seule URL par offre : /offres/n-importe-quoi-<uuid> ou un ancien
   // slug (titre modifié par la source) redirige en 308 vers l'URL canonique.
@@ -584,78 +585,4 @@ function offerSignupHref(offer: Offer): string {
   });
 }
 
-// Offre retirée : plus de JobPosting, page en noindex (voir generateMetadata),
-// et tout de suite des offres actives équivalentes -- l'étudiant arrivé par
-// un vieux lien ne repart pas les mains vides.
-async function ExpiredOffer({ offer }: { offer: Offer }) {
-  const links = await getOfferContextLinks(offer);
-  const city = titleCase(normalizeCityKey(offer.location)) || offer.location;
-  const signupLink = offerSignupHref(offer);
-  return (
-    <div className="mx-auto max-w-2xl px-5 py-10 sm:px-9">
-      <div className="card elev-sm" style={{ padding: "var(--space-6)" }}>
-        <span className="tag tag-neutral">Offre expirée</span>
-        <h1 style={{ fontSize: 24, margin: "12px 0 4px" }}>{offer.title}</h1>
-        <p style={{ fontSize: 15, margin: 0 }}>
-          {offer.company} — {city}
-        </p>
-        <p style={{ fontSize: 14, margin: "16px 0 0" }}>
-          Cette offre n&apos;est plus disponible : elle a probablement été pourvue. Voici des offres{" "}
-          {offer.contract_type === "alternance" ? "d'alternance" : "de stage"} encore ouvertes qui y ressemblent.
-        </p>
-      </div>
-
-      {/* Les fiches expirées gardent du trafic Google (les plus cliquées l'étaient
-          déjà le 07/10) : le visiteur a raté celle-ci, on lui propose de ne pas
-          rater les suivantes. */}
-      <div
-        className="card mt-4"
-        style={{ padding: "var(--space-4) var(--space-5)", background: "var(--color-accent-100)", color: "var(--color-accent-800)" }}
-      >
-        <p style={{ fontSize: 14.5, margin: 0 }}>
-          <strong>Ne rate pas la prochaine.</strong> Crée ton profil gratuit en 1 minute : les nouvelles offres
-          {links.market ? ` «\u00a0${links.market.label}\u00a0»` : ""} arrivent dans ton fil dès leur publication.
-        </p>
-        <Link href={signupLink} className="btn btn-primary" style={{ alignSelf: "flex-start", marginTop: 8 }}>
-          Créer mon profil gratuit
-        </Link>
-      </div>
-
-      {links.similar.length > 0 && (
-        <section className="mt-8">
-          <h2 style={{ fontSize: 18, margin: "0 0 12px" }}>Offres similaires encore ouvertes</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {links.similar.map((similar) => (
-              <Link key={similar.id} href={offerPath(similar)} className="card elev-sm">
-                <h3 className="card-title">{similar.title}</h3>
-                <p className="card-body">
-                  {similar.company} — {similar.location}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        {[links.programmatic.metierCity, ...links.programmatic.formations, links.programmatic.departement, links.programmatic.metier, links.programmatic.city, links.company]
-          .filter((link): link is NonNullable<typeof link> => link !== null)
-          .map((link) => (
-            <Link key={link.href} href={link.href} className="tag tag-neutral">
-              {link.label} ({link.count})
-            </Link>
-          ))}
-        {periodsOfOffer(offer).map((key) => (
-          <Link key={key} href={`/${key}`} className="tag tag-neutral">
-            {OFFER_PERIODS[key].name} : toutes les offres
-          </Link>
-        ))}
-        <Link href={`/offres/${offer.contract_type}`} className="tag tag-neutral">
-          {LISTING_LABEL[offer.contract_type]}
-        </Link>
-      </div>
-      <StickySignupBar href={signupLink} />
-    </div>
-  );
-}
 

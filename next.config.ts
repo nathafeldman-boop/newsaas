@@ -10,7 +10,18 @@ const SHORT_LINKS: { source: string; network: string }[] = [
   { source: "/insta", network: "instagram" },
 ];
 
+// 9/12 (Nathan, audit SEO) : les pages paginées (?page=N) et l'inscription
+// ressortaient dans Google. Hors index, mais liens suivis (follow) pour que
+// Google continue de découvrir les offres listées.
+const NOINDEX_FOLLOW = [{ key: "X-Robots-Tag", value: "noindex, follow" }];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      { source: "/:path*", has: [{ type: "query", key: "page" }], headers: NOINDEX_FOLLOW },
+      { source: "/inscription", headers: NOINDEX_FOLLOW },
+    ];
+  },
   async redirects() {
     return SHORT_LINKS.map(({ source, network }) => ({
       source,

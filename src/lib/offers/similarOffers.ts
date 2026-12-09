@@ -158,6 +158,22 @@ const EMPTY_CONTEXT_LINKS: OfferContextLinks = { city: null, sector: null, simil
 // fiche n'attend plus le maillage plus de 5 s : sans liens, elle reste en 200.
 const CONTEXT_LINKS_BUDGET_MS = 5_000;
 
+// Offre expirée (9/12, Nathan) : redirection 301 vers la page catégorie la
+// plus proche (métier dans la ville, puis département, ville, métier), pour
+// que le trafic et les liens de l'ancienne fiche restent sur le site.
+export async function closestCategoryPath(offer: Offer): Promise<string> {
+  const type = offer.contract_type;
+  const fallback = type === "stage_scolaire" ? "/stage-de-3e" : `/offres/${type}`;
+  try {
+    const result = await withinBudget("expired-redirect", getProgrammaticLinks(offer), null);
+    const links = result?.links;
+    const best = links && (links.metierCity ?? links.departement ?? links.city ?? links.metier);
+    return best?.href ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const SOURCE_BUDGET_MS = 2_500;
 async function withinBudget<T>(name: string, promise: Promise<T>, fallback: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
