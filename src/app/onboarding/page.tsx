@@ -95,8 +95,31 @@ export default async function OnboardingPage() {
       ? { contract: pinnedContract, city: locationFromOffer(pinned?.location), title: pinned?.title ?? null, company: pinned?.company ?? null }
       : null;
 
+  // 9/12 (Nathan : « refais le design de l'onboarding », maquettes validées) :
+  // fond blanc, taches vertes légères, surfaces claires. Les couleurs de
+  // l'appli sont redéfinies pour cet écran seulement.
+  const theme = {
+    "--color-bg": "#ffffff",
+    "--color-surface": "#f4f8f6",
+    "--color-divider": "#e1ebe5",
+    position: "relative",
+    zIndex: 1,
+  } as React.CSSProperties;
+  const blob = (size: number, pos: React.CSSProperties, alpha: number): React.CSSProperties => ({
+    position: "absolute",
+    width: size,
+    height: size,
+    borderRadius: "50%",
+    background: `radial-gradient(circle, rgba(15,156,86,${alpha}) 0%, rgba(255,255,255,0) 70%)`,
+    ...pos,
+  });
   return (
-    <div className="flex flex-1 flex-col px-5 py-6">
+    <div className="flex flex-1 flex-col px-5 py-6" style={theme}>
+      <div aria-hidden style={{ position: "fixed", inset: 0, zIndex: -1, background: "#ffffff", overflow: "hidden", pointerEvents: "none" }}>
+        <div style={blob(360, { top: -140, right: -140 }, 0.16)} />
+        <div style={blob(260, { top: "42%", left: -150 }, 0.12)} />
+        <div style={blob(220, { bottom: -80, right: -60 }, 0.12)} />
+      </div>
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
         <OnboardingWizard
           userId={user.id}
