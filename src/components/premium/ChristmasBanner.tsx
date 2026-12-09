@@ -23,39 +23,37 @@ export function ChristmasReminder({ now }: { now: number }) {
   );
 }
 
+// 9/12 (Nathan : « une grosse case offre de Noël en blanc […] un tout petit
+// paragraphe d'une phrase, un slogan fort ») : case blanche, « Offre de Noël »
+// en gros, une phrase dessous. Toute la case mène aux formules.
 export function ChristmasBanner({ now }: { now: number }) {
   if (now >= CHRISTMAS_OFFER_ENDS) return null;
   const days = daysLeft(now);
   return (
-    <div
-      className="animate-in flex items-start gap-3"
+    <a
+      href="#formules"
+      className="animate-in"
       role="note"
       style={{
+        display: "block",
         marginTop: 16,
-        padding: "12px 14px",
-        borderRadius: 16,
-        background: "linear-gradient(135deg, #b3261e, #d84a2b)",
-        color: "#fff",
+        padding: "18px 20px",
+        borderRadius: 22,
+        background: "#fff",
+        border: "2px solid #b3261e",
+        boxShadow: "0 10px 24px rgba(179,38,30,0.14)",
+        color: "#b3261e",
+        textAlign: "center",
+        textDecoration: "none",
       }}
     >
-      <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.9 }}>
-          Offre de Noël · plus que {days} jour{days > 1 ? "s" : ""}
-        </p>
-        <p style={{ margin: "3px 0 0", fontSize: 17, fontWeight: 900, lineHeight: 1.3 }}>
-          Une alternance ou un stage près de chez toi : le meilleur cadeau de Noël.
-        </p>
-        <p style={{ margin: "3px 0 0", fontSize: 13, lineHeight: 1.4, fontWeight: 600 }}>
-          C&apos;est le moment de le trouver : les prix actuels tiennent jusqu&apos;au 25 décembre, ils augmentent après Noël.
-        </p>
-        {/* 9/12 (Nathan : « un meilleur CTA sur l'offre de Noël ») : mène aux formules. */}
-        <a
-          href="#formules"
-          style={{ display: "inline-flex", alignItems: "center", minHeight: 40, marginTop: 10, padding: "0 16px", borderRadius: 999, background: "#fff", color: "#b3261e", fontWeight: 800, fontSize: 14, textDecoration: "none" }}
-        >
-          Je m&apos;offre mon alternance pour Noël →
-        </a>
-      </div>
-    </div>
+      <span style={{ display: "block", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.8 }}>
+        Plus que {days} jour{days > 1 ? "s" : ""}
+      </span>
+      <span style={{ display: "block", marginTop: 2, fontSize: 32, fontWeight: 900, lineHeight: 1.1, letterSpacing: "-0.02em" }}>Offre de Noël</span>
+      <span style={{ display: "block", marginTop: 6, fontSize: 12.5, fontWeight: 600, lineHeight: 1.35, color: "#5b3a37" }}>
+        Le meilleur cadeau de Noël, c&apos;est ton alternance.
+      </span>
+    </a>
   );
 }
