@@ -362,7 +362,25 @@ export default async function PremiumPage({
                   PREMIUM
                 </span>
               </div>
-              {/* 4/12 : plus de croix « continuer gratuitement » (paywall sans sortie). */}
+              <Link
+                href="/swipe"
+                aria-label="Fermer et continuer à parcourir gratuitement"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: "var(--color-surface)",
+                  color: "color-mix(in srgb, var(--color-text) 70%, transparent)",
+                  flexShrink: 0,
+                }}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </Link>
             </div>
 
             {blockedAction && (

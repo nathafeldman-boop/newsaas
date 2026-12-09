@@ -1,11 +1,9 @@
-import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { AppShell } from "@/components/nav/AppShell";
 import { BottomNav } from "@/components/nav/BottomNav";
 import { PageTransition } from "@/components/nav/PageTransition";
 import { createClient } from "@/lib/supabase/server";
 import { SIDEBAR_COOKIE } from "@/lib/nav/sidebar";
-import { TUTO_DONE_COOKIE } from "@/lib/onboarding/tuto";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parisMidnightIso } from "@/lib/applications/autoSend";
@@ -46,14 +44,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let inboxBadge: number | null = null;
   // Compteur de candidatures automatiques en haut à droite (11/11), Premium seulement.
   let counter: ApplicationsCounterData | null = null;
-  // 4/12 (Nathan : « un paywall direct, ils ne peuvent pas le quitter ») :
-  // sans Premium, toute l'appli renvoie sur /premium. /profil reste ouvert
-  // (déconnexion, suppression du compte, résiliation).
-  let paywalled = false;
-  // 9/12 (Nathan : « tu les laisses aller jusqu'au tuto ») : sans Premium, le
-  // swipe reste ouvert le temps du tuto (aucun like encore, tuto pas fini) ;
-  // la fin du tuto pose le cookie TUTO_DONE_COOKIE et mène au paywall.
-  let likesCount = 0;
 
   try {
     const supabase = await createClient();
@@ -71,8 +61,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         // À part : colonne du SQL du 24/10, une erreur ici ne doit rien casser.
         supabase.from("profiles").select("premium_tier").eq("id", user.id).maybeSingle(),
       ]);
-      if (plan && !isPremium(plan)) paywalled = true;
-      likesCount = (swiped ?? []).length;
       const auto = !!plan && isAutoTier({ ...plan, premium_tier: tier?.premium_tier ?? null });
       if (plan && isPremium(plan)) {
         counter = await loadCounter(supabase, user.id, auto);
@@ -101,18 +89,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     console.error("AppLayout favorites badge check failed", err);
   }
 
-  if (paywalled) {
-    const pathname = (await headers()).get("x-pathname") ?? "";
-    const tutoOpen = pathname === "/swipe" && likesCount === 0 && (await cookies()).get(TUTO_DONE_COOKIE)?.value !== "1";
-    if (!tutoOpen && !/^\/(premium|profil)(\/|$)/.test(pathname)) redirect("/premium?source=hard_paywall");
-    // Sur le paywall : ni barre de navigation ni menu, rien d'autre à faire que payer.
-    return (
-      <div className="flex min-h-full flex-1 flex-col">
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8">{children}</main>
-      </div>
-    );
-  }
-
+  // 9/12 (Nathan : « toujours pas de paiement […] trouve une solution ») :
+  // fin du paywall sans sortie du 4/12 (plus aucun paiement depuis le 6/12).
+  // L'appli s'ouvre à nouveau sans Premium ; liker et postuler mènent au paywall.
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <AppShell favoritesBadge={favoritesBadge} inboxBadge={inboxBadge} counter={counter} initialOpen={sidebarOpen}>
