@@ -12,7 +12,7 @@ export function SearchCompletedCard({ reason }: { reason: string | null }) {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center text-center px-6 py-16">
-      <p style={{ fontSize: 48, margin: 0 }}>🎉</p>
+      <p style={{ fontSize: 48, margin: 0 }}></p>
       <h1 style={{ fontSize: 22, marginTop: 16 }}>Bravo pour ton alternance !</h1>
       <p
         style={{

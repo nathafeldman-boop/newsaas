@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
 <p>Condition : au moins ${GUARANTEE_MIN_LIKES} offres likées pendant tes ${GUARANTEE_MONTHS} mois. Tu en as ${status.likes}${
           missing > 0 && status.opensAt.getTime() > startedAt ? ` : il t'en manque ${missing}, tu as jusqu'au ${formatParis(status.opensAt)} pour les liker` : ""
         }.</p>
-<p>Et si tu as décroché un entretien entre-temps, bravo, ne lâche rien 💪</p>`,
+<p>Et si tu as décroché un entretien entre-temps, bravo, ne lâche rien</p>`,
       });
       await logServerEvent(admin, profile.id, GUARANTEE_REMINDED_EVENT);
       emailed++;

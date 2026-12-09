@@ -8,7 +8,7 @@ import { SCORE_LABELS, UNHAPPY_MAX_SCORE, type SurveyMoment } from "@/lib/satisf
 // « Stageio t'aide dans ta recherche ? » (29/10) : une note de 1 à 5, puis un
 // commentaire libre. Note basse : Nathan est prévenu et répond lui-même.
 
-const FACES: Record<number, string> = { 1: "😞", 2: "😕", 3: "😐", 4: "🙂", 5: "🤩" };
+const FACES: Record<number, string> = { 1: "", 2: "", 3: "", 4: "", 5: "" };
 const muted = "color-mix(in srgb, var(--color-text) 64%, transparent)";
 
 function SendButton() {

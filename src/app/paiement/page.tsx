@@ -92,7 +92,7 @@ function OfferCard({ plan, offer, signed, highlight }: { plan: GoCheckoutPlan; o
       </p>
       {minutesLeft !== null && (
         <p style={{ fontSize: 13.5, margin: "6px 0 0", textAlign: "center", fontWeight: 600, color: "var(--color-accent-700)" }}>
-          ⏳ Ce prix tient encore {minutesLeft} minute{minutesLeft > 1 ? "s" : ""}
+          Ce prix tient encore {minutesLeft} minute{minutesLeft > 1 ? "s" : ""}
           {offer.regular && (
             <span style={{ fontWeight: 400, color: muted }}>
               {" "}
@@ -172,7 +172,7 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
       <p style={{ fontSize: 12.5, lineHeight: 1.5, margin: "14px 0 0", textAlign: "center", color: muted }}>
-        🔒 Paiement sécurisé par Stripe.{account ? ` Pour le compte ${account}.` : ""}
+        Paiement sécurisé par Stripe.{account ? ` Pour le compte ${account}.` : ""}
       </p>
       <p style={{ fontSize: 12.5, margin: "8px 0 0", textAlign: "center" }}>
         <Link href="/login?next=/premium" style={{ color: muted }}>

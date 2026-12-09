@@ -289,7 +289,7 @@ export default async function GuidePage({
       {/* Maillage : chaque guide renvoie vers d'autres guides, les offres et
           l'outil -- sinon chaque guide est une impasse pour le visiteur
           comme pour Google. */}
-      <ShareButtons title="Partager ce guide" url={`${SITE_URL}/guides/${guide.slug}`} text={`${guide.title} 👉`} />
+      <ShareButtons title="Partager ce guide" url={`${SITE_URL}/guides/${guide.slug}`} text={`${guide.title}`} />
 
       <nav aria-label="À lire aussi" className="mt-8">
         <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>À lire aussi</h2>

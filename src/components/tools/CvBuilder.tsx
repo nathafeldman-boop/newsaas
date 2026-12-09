@@ -373,7 +373,7 @@ export function CvBuilder({
         {metierOptions.length > 0 && (
           <div className="mt-4" style={{ padding: "12px 14px", borderRadius: 14, background: "var(--color-accent-100)", border: "1.5px solid var(--color-accent)" }}>
             <label htmlFor="cv-metier" style={{ fontWeight: 800, fontSize: 14 }}>
-              ✨ Ton CV prêt pour ton métier
+              Ton CV prêt pour ton métier
             </label>
             <p style={{ fontSize: 12.5, margin: "2px 0 8px" }}>Titre, profil et compétences que les recruteurs cherchent : tu n&apos;as plus qu&apos;à compléter.</p>
             <div className="flex flex-wrap gap-2">
@@ -475,7 +475,7 @@ export function CvBuilder({
       <div>
         {todo.length > 0 && (
           <div role="status" className="card mb-3" style={{ padding: "10px 12px", border: "1.5px solid var(--color-accent)", background: "var(--color-accent-100)" }}>
-            <p style={{ fontSize: 12.5, margin: 0, fontWeight: 800 }}>✍️ À compléter dans ton CV ({todo.length}) :</p>
+            <p style={{ fontSize: 12.5, margin: 0, fontWeight: 800 }}>À compléter dans ton CV ({todo.length}) :</p>
             <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5, lineHeight: 1.5, listStyle: "disc", display: "grid", gap: 3 }}>
               {todo.map((p) => (
                 <li key={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</li>

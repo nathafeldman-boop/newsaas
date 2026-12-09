@@ -58,7 +58,7 @@ export function renderOfferAlert(params: { profileId: string; firstName: string 
   const { matches, frequency } = params;
   const n = matches.length;
   const period = frequency === "weekly" ? "cette semaine" : "depuis hier";
-  const subject = n === 1 ? `1 nouvelle offre pour toi ${period} 👀` : `${n} nouvelles offres pour toi ${period} 👀`;
+  const subject = n === 1 ? `1 nouvelle offre pour toi ${period}` : `${n} nouvelles offres pour toi ${period}`;
   const hello = params.firstName?.trim() ? `Salut ${escapeHtml(params.firstName.trim())},` : "Salut,";
   const contract = (c: string) => (c === "alternance" ? "Alternance" : "Stage");
 
@@ -78,7 +78,7 @@ export function renderOfferAlert(params: { profileId: string; firstName: string 
   const recap = params.recap;
   const recapLine =
     recap && recap.sent + recap.replies > 0
-      ? `📈 Depuis hier : ${recap.sent} candidature${recap.sent > 1 ? "s" : ""} envoyée${recap.sent > 1 ? "s" : ""}, ${recap.replies} réponse${recap.replies > 1 ? "s" : ""} reçue${recap.replies > 1 ? "s" : ""}.`
+      ? `Depuis hier : ${recap.sent} candidature${recap.sent > 1 ? "s" : ""} envoyée${recap.sent > 1 ? "s" : ""}, ${recap.replies} réponse${recap.replies > 1 ? "s" : ""} reçue${recap.replies > 1 ? "s" : ""}.`
       : null;
   const spontaneousUrl = `${SITE_URL}/spontanees?${utm("spontanees")}`;
   const html = `<p>${hello}</p>
@@ -86,7 +86,7 @@ ${recapLine ? `<p style="background:#f2fbf6;border-radius:10px;padding:10px 12px
 <p>${n === 1 ? "Une offre arrivée" : `${n} offres arrivées`} sur Stageio ${period} correspond${n === 1 ? "" : "ent"} à ton profil. Les premiers à postuler ont le plus de chances.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px">${items}</table>
 <p style="margin-top:18px"><a href="${swipeUrl}" style="background:#0f9c56;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">Voir toutes mes offres</a></p>
-${recap ? `<p>🏢 Des entreprises près de chez toi recrutent aussi sans annonce : <a href="${spontaneousUrl}" style="color:#0f7a45;font-weight:700">candidature spontanée en 1 clic</a>.</p>` : ""}
+${recap ? `<p>Des entreprises près de chez toi recrutent aussi sans annonce : <a href="${spontaneousUrl}" style="color:#0f7a45;font-weight:700">candidature spontanée en 1 clic</a>.</p>` : ""}
 <p style="font-size:12px;color:#888">Tu reçois cette alerte ${rhythm}, seulement s'il y a des offres pour toi. <a href="${settingsUrl}" style="color:#888">Changer la fréquence</a>.</p>
 ${unsubscribeFooterHtml(params.profileId)}`;
 

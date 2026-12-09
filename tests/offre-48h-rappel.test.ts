@@ -38,7 +38,7 @@ const sentAt = Date.parse("2026-11-05T17:05:12Z");
 const now = Date.parse("2026-11-06T14:40:00Z");
 process.env.PAYMENT_LINK_SECRET = "cle-de-test";
 const mail = renderOffer48Email(profile, now, { sentAt });
-assert.equal(mail.subject, "🔑 Léa, ton lien direct : Stageio à vie à 30 €");
+assert.equal(mail.subject, "Léa, ton lien direct : Stageio à vie à 30 €");
 for (const body of [mail.html.replace(/&nbsp;/g, " "), mail.text]) {
   assert.ok(body.includes("te demandait de te connecter"), "dit pourquoi ce rappel");
   assert.ok(body.includes("samedi 7 novembre à 18 h 05"), "la fin du lien d'origine, pas une nouvelle échéance");
@@ -54,7 +54,7 @@ for (const body of [mail.html.replace(/&nbsp;/g, " "), mail.text]) {
 assert.ok(mail.html.includes("TON LIEN DIRECT, SANS CONNEXION"));
 // L'email d'origine ne change pas.
 const original = renderOffer48Email(profile, sentAt);
-assert.equal(original.subject, "⏳ Léa, Stageio à vie à 30 €, réservé à cet email");
+assert.equal(original.subject, "Léa, Stageio à vie à 30 €, réservé à cet email");
 assert.ok(original.text.includes("utm_campaign=offre_48h_2026_11") && original.text.includes("Un seul email de ce type."));
 
 // Qui le reçoit.

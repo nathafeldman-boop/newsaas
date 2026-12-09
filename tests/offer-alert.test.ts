@@ -34,7 +34,7 @@ const mail = renderOfferAlert({
     { offer: { id: "22222222-2222-2222-2222-222222222222", title: "Vendeur", company: "Shop", location: "Paris", contract_type: "stage" }, score: 64 },
   ],
 });
-assert.equal(mail.subject, "2 nouvelles offres pour toi cette semaine 👀");
+assert.equal(mail.subject, "2 nouvelles offres pour toi cette semaine");
 assert.ok(!mail.html.includes("<script>") && !mail.html.includes("<RH>"));
 assert.match(mail.html, /Assistant &lt;RH&gt;/);
 assert.match(mail.html, /A&amp;B/);
@@ -42,6 +42,6 @@ assert.match(mail.html, /utm_medium=alerte/);
 assert.match(mail.html, /une fois par semaine/);
 assert.match(mail.html, /api\/unsubscribe\?u=p1/);
 assert.match(mail.text, /Vendeur — Shop \(Paris\), 64 % compatible/);
-assert.equal(renderOfferAlert({ profileId: "p", firstName: null, frequency: "daily", matches: [mail ? { offer: { id: "x", title: "T", company: "C", location: "L", contract_type: "stage" }, score: 70 } : (null as never)] }).subject, "1 nouvelle offre pour toi depuis hier 👀");
+assert.equal(renderOfferAlert({ profileId: "p", firstName: null, frequency: "daily", matches: [mail ? { offer: { id: "x", title: "T", company: "C", location: "L", contract_type: "stage" }, score: 70 } : (null as never)] }).subject, "1 nouvelle offre pour toi depuis hier");
 
 console.log("offer-alert: OK");

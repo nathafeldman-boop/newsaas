@@ -53,12 +53,12 @@ assert.equal(SIGNED_VIA_STAGEIO, "Alternance trouvée via Stageio");
 
 // Félicitations : étapes, message de partage, résiliation rappelée seulement en mensuel.
 const signed = renderSignedEmail({ id: "u1", full_name: "Léa Martin", looking_for: ["alternance"], referral_code: "LEA42", subscription_status: "active" });
-assert.equal(signed.subject, "Bravo Léa ! 🎉 Ton alternance est trouvée");
+assert.equal(signed.subject, "Bravo Léa ! Ton alternance est trouvée");
 assert.match(signed.html, /CERFA/);
 assert.match(signed.html, /wa\.me/);
 assert.match(signed.html, /2 clics depuis ton Profil/);
 const life = renderSignedEmail({ id: "u1", full_name: null, looking_for: ["stage"], referral_code: "LEA42", subscription_status: "lifetime" });
-assert.equal(life.subject, "Bravo ! 🎉 Ton stage est trouvé");
+assert.equal(life.subject, "Bravo ! Ton stage est trouvé");
 assert.doesNotMatch(life.html, /résilies|2 clics/);
 assert.match(life.html, /convention de stage/);
 

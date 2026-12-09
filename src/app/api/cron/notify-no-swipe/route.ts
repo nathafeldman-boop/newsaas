@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
       await resend.emails.send({
         from: `Stageio <${fromEmail}>`,
         to: profile.email,
-        subject: "Tes offres t'attendent 👀",
+        subject: "Tes offres t'attendent",
         html: `<p>Salut${profile.full_name ? ` ${profile.full_name}` : ""},</p>
 <p>Tu t'es inscrit·e sur Stageio mais tu n'as pas encore swipé une seule offre. Si t'as juste pas eu deux minutes, elles t'attendent toujours -- ça prend 30 secondes pour voir si l'une d'elles te correspond.</p>
 <p><a href="${SITE_URL}/swipe">Voir mes offres sur Stageio</a></p>

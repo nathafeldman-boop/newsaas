@@ -37,7 +37,7 @@ function isMissionStart(phrase: string): boolean {
 
 function cleanMission(raw: string): string | null {
   let s = raw
-    .replace(/^[\s\-–—•*·▪►>✓✔→\d.)]+/, "")
+    .replace(/^[\s\-–—•*·▪►>✓→\d.)]+/, "")
     .replace(/\(\s*h\s*\/\s*f\s*\)/gi, "")
     .replace(/\s+/g, " ")
     .trim();

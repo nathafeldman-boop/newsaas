@@ -31,10 +31,10 @@ export function CvQuickSend({ cvSignedUrl }: { cvSignedUrl: string | null }) {
   return (
     <div className="flex flex-wrap gap-2">
       <button type="button" onClick={copyLink} className="btn btn-secondary" style={{ whiteSpace: "nowrap" }}>
-        {copied ? "✓ Lien copié" : "🔗 Copier le lien de mon CV"}
+        {copied ? "✓ Lien copié" : "Copier le lien de mon CV"}
       </button>
       <a href={cvSignedUrl} target="_blank" rel="noreferrer" className="btn btn-secondary" style={{ whiteSpace: "nowrap" }}>
-        ⬇️ Télécharger
+        Télécharger
       </a>
     </div>
   );

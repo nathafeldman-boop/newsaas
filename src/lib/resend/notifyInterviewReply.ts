@@ -23,7 +23,7 @@ export async function notifyInterviewReply(params: {
   await getResendClient().emails.send({
     from: `Stageio <${fromEmail}>`,
     to: params.to,
-    subject: `🎉 ${params.company} veut te rencontrer : prépare ton entretien`,
+    subject: `${params.company} veut te rencontrer : prépare ton entretien`,
     html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
 <p>Salut${params.firstName ? ` ${escapeHtml(params.firstName)}` : ""},</p>
 <p><strong>${company}</strong> t'a répondu, et ça ressemble à une invitation à un entretien${params.offerTitle ? ` pour « ${escapeHtml(params.offerTitle)} »` : ""}. Bravo, c'est la plus grosse étape !</p>

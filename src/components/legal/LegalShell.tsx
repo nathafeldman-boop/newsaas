@@ -40,7 +40,7 @@ export function ToComplete({ children }: { children: React.ReactNode }) {
         fontSize: 13,
       }}
     >
-      ⚠️ À compléter : {children}
+      À compléter : {children}
     </div>
   );
 }

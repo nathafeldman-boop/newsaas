@@ -86,5 +86,5 @@ export async function redeemAccessCodeAction(
     };
   }
 
-  return { status: "success", message: "Premium débloqué 🎉" };
+  return { status: "success", message: "Premium débloqué" };
 }

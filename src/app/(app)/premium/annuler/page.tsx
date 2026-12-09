@@ -61,7 +61,7 @@ export default async function CancelFeedbackPage() {
           }}
         >
           <div className="cancel-heart" style={{ fontSize: 84, lineHeight: 1 }}>
-            💔
+           
           </div>
         </div>
         <div style={{ padding: "20px 22px 24px" }}>
@@ -74,7 +74,6 @@ export default async function CancelFeedbackPage() {
           <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 6 }}>
             {CHANGES.map((c) => (
               <li key={c} style={{ fontSize: 13.5, lineHeight: 1.45, display: "flex", gap: 8 }}>
-                <span aria-hidden>✅</span>
                 <span>{c}</span>
               </li>
             ))}

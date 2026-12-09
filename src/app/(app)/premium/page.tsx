@@ -260,7 +260,7 @@ export default async function PremiumPage({
           )}
           {isAutoTier(profile) ? (
             <p className="tag tag-accent" style={{ marginTop: 20, padding: "10px 16px", fontSize: 13.5, display: "block", lineHeight: 1.5 }}>
-              ✉️ Stageio Auto est actif : tes likes envoient ta candidature ({AUTO_DAILY_LIMIT} par jour).{" "}
+              Stageio Auto est actif : tes likes envoient ta candidature ({AUTO_DAILY_LIMIT} par jour).{" "}
               <Link href="/boite" style={{ fontWeight: 700 }}>
                 Ma boîte
               </Link>
@@ -283,7 +283,7 @@ export default async function PremiumPage({
               className="tag tag-accent"
               style={{ marginTop: 28, padding: "10px 16px", fontSize: 13.5 }}
             >
-              🎉 Accès à vie — paiement unique, rien à gérer ni à renouveler.
+              Accès à vie — paiement unique, rien à gérer ni à renouveler.
             </p>
           )}
         </div>
@@ -303,7 +303,7 @@ export default async function PremiumPage({
               fontSize: 28,
             }}
           >
-            ⚠️
+           
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>Souci avec ton paiement</h1>
           <p
@@ -450,7 +450,7 @@ export default async function PremiumPage({
               role="note"
               style={{ marginTop: 14, background: "#fdeee6", border: "1px solid #f6c9b0", borderRadius: 14, padding: "11px 13px" }}
             >
-              <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.06em", color: "#b3261e" }}>⚠️ LE TEMPS PRESSE</p>
+              <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.06em", color: "#b3261e" }}>LE TEMPS PRESSE</p>
               <p style={{ margin: "5px 0 0", fontSize: 13.5, lineHeight: 1.45, fontWeight: 700 }}>{pain.deadline}</p>
               <p style={{ margin: "5px 0 0", fontSize: 13, lineHeight: 1.45, color: "#8a3410" }}>{pain.pain}</p>
             </div>

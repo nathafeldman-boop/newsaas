@@ -74,7 +74,7 @@ export default async function ParrainagePage() {
       </div>
 
       <div className="mt-4 flex gap-2">
-        {referralCount >= 1 && <span className="tag tag-accent">🥉 Premier filleul</span>}
+        {referralCount >= 1 && <span className="tag tag-accent">Premier filleul</span>}
         <span className="tag tag-neutral">Prochain palier : {nextMilestone} filleuls</span>
       </div>
 

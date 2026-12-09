@@ -42,7 +42,7 @@ export default async function SpontaneesPage() {
 
       {auto && (
         <div className="card elev-sm mt-5" style={{ padding: "14px 16px", background: "color-mix(in srgb, var(--color-accent) 8%, var(--color-surface))" }}>
-          <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>⚡ Envoi automatique activé (Stageio Auto)</p>
+          <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Envoi automatique activé (Stageio Auto)</p>
           <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.45, ...muted }}>
             Chaque jour, jusqu&apos;à {AUTO_SPONTANEOUS_PER_DAY} de ces entreprises reçoivent ta candidature sans que tu aies rien à faire.
             Aujourd&apos;hui : {contacted.auto} envoyée{contacted.auto > 1 ? "s" : ""} automatiquement.

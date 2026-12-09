@@ -153,8 +153,8 @@ const picks = [
 ];
 const daily = buildPost({ kind: "daily", offers: picks, now: NOW });
 assert.equal(daily.offerIds.length, 3);
-assert.ok(daily.text.includes("1. Assistant marketing\n🏢 Buffalo Grill · 📍 Paris · Alternance 12 mois"));
-assert.ok(daily.text.includes("2. Community manager\n🏢 Natures et Découvertes · 📍 Lyon · Alternance\n"));
+assert.ok(daily.text.includes("1. Assistant marketing\nBuffalo Grill · Paris · Alternance 12 mois"));
+assert.ok(daily.text.includes("2. Community manager\nNatures et Découvertes · Lyon · Alternance\n"));
 for (const p of picks) {
   assert.ok(daily.text.includes(`https://www.stageio.fr/offres/`) && daily.text.includes(p.id), "lien direct vers la fiche");
 }

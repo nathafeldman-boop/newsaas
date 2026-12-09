@@ -74,7 +74,7 @@ export function DemoApply({ offer, onBack }: { offer: Offer; onBack: () => void 
         </motion.div>
 
         <motion.div className="card" style={{ padding: 16 }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700 }}>✍️ Ta lettre de motivation</p>
+          <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 700 }}>Ta lettre de motivation</p>
           <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, whiteSpace: "pre-wrap", minHeight: 210 }}>
             {letter.slice(0, typed)}
             {stage === "letter" && <span style={{ opacity: 0.6 }}>▍</span>}
@@ -84,7 +84,6 @@ export function DemoApply({ offer, onBack }: { offer: Offer; onBack: () => void 
         <AnimatePresence>
           {stage !== "letter" && (
             <motion.div className="card flex items-center gap-3" style={{ padding: 14 }} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
-              <span aria-hidden style={{ fontSize: 22 }}>📄</span>
               <div style={{ flex: 1 }}>
                 <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Mon CV</p>
                 <p style={{ margin: 0, fontSize: 12.5, color: muted }}>joint à la candidature</p>
@@ -106,7 +105,7 @@ export function DemoApply({ offer, onBack }: { offer: Offer; onBack: () => void 
                 >
                   ✓
                 </motion.div>
-                <p style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Candidature envoyée 🎉</p>
+                <p style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>Candidature envoyée</p>
                 <p style={{ margin: 0, fontSize: 13.5, color: muted, textAlign: "center" }}>
                   {offer.company} a reçu ta lettre et ton CV. Tu retrouves le suivi dans « Mes candidatures ».
                 </p>

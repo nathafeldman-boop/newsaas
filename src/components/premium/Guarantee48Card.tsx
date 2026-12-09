@@ -18,7 +18,7 @@ const REFUND_MESSAGES: Record<string, string> = {
 function Row({ ok, label }: { ok: boolean; label: string }) {
   return (
     <li className="flex items-start gap-2" style={{ marginTop: 6 }}>
-      <span aria-hidden>{ok ? "✅" : "⬜"}</span>
+      <span aria-hidden>{ok ? "" : "⬜"}</span>
       <span>{label}</span>
     </li>
   );
@@ -36,10 +36,10 @@ export function Guarantee48Card({ status, refund, now }: { status: Guarantee48St
 
   return (
     <div className="card" style={{ marginTop: 24, width: "100%", padding: "16px 16px", textAlign: "left", fontSize: 13.5, lineHeight: 1.5 }}>
-      <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>🛡️ Ta garantie 48 h</p>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>Ta garantie 48 h</p>
       {status.requestedAt ? (
         <p style={{ margin: "6px 0 0" }}>
-          ✅ Demande reçue le {formatParis(new Date(status.requestedAt))}. On vérifie tes candidatures et on te répond par email
+          Demande reçue le {formatParis(new Date(status.requestedAt))}. On vérifie tes candidatures et on te répond par email
           (remboursement sous {GUARANTEE_REFUND_DAYS} jours si tout est bon).
         </p>
       ) : phase === "closed" ? (

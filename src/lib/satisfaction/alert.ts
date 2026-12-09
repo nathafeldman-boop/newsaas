@@ -18,7 +18,7 @@ export async function alertUnhappyCustomer(p: { userId: string; email: string | 
     from: `Stageio <${fromEmail}>`,
     to: admins,
     ...(p.email ? { replyTo: p.email } : {}),
-    subject: `😟 Abonné mécontent : ${p.score}/5 (${SCORE_LABELS[p.score] ?? ""})`,
+    subject: `Abonné mécontent : ${p.score}/5 (${SCORE_LABELS[p.score] ?? ""})`,
     html: `<p>${who} a répondu <strong>${p.score}/5</strong> à « Stageio t'aide dans ta recherche ? » (${escapeHtml(p.moment)}).</p>
 ${p.comment ? `<blockquote style="border-left:3px solid #ccc;margin:0;padding:6px 12px">${escapeHtml(p.comment).replace(/\n/g, "<br>")}</blockquote>` : "<p>(Pas de commentaire.)</p>"}
 <p>Réponds directement à cet email : la réponse part à l'abonné. Sa fiche : <a href="${SITE_URL}/admin/users/${p.userId}">${SITE_URL}/admin/users/${p.userId}</a></p>`,

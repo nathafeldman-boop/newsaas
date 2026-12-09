@@ -30,12 +30,12 @@ function ago(iso: string | null, now: number): string {
 }
 
 function kindLabel(v: CreatorVideo): string {
-  if (v.kind === "carousel") return "📸 Carrousel";
+  if (v.kind === "carousel") return "Carrousel";
   if (v.kind === "video") {
     const f = faceOf({ declared_face: v.declared_face ?? null, approved_face: v.approved_face ?? null });
-    return f === "face" ? "🎥 Vidéo face" : f === "faceless" ? "🎥 Vidéo faceless" : "🎥 Vidéo";
+    return f === "face" ? "Vidéo face" : f === "faceless" ? "Vidéo faceless" : "Vidéo";
   }
-  return "⏳ En cours d'analyse";
+  return "En cours d'analyse";
 }
 
 const ADD_NOTICE: Record<string, string> = {
@@ -102,14 +102,14 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
           <p style={{ margin: 0, fontSize: 12.5, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--color-accent-700)", fontWeight: 700 }}>Espace créateur · Stageio</p>
-          <h1 style={{ fontSize: 28, margin: "4px 0 0" }}>Salut {creator.name.split(" ")[0]} 👋</h1>
+          <h1 style={{ fontSize: 28, margin: "4px 0 0" }}>Salut {creator.name.split(" ")[0]}</h1>
         </div>
         <AccentPicker initial={creator.accent} />
       </header>
 
       {q.bienvenue && (
         <div className="cockpit-card mt-5" style={{ padding: 18 }}>
-          <p style={{ margin: 0, fontWeight: 700 }}>🎉 Ton espace est prêt</p>
+          <p style={{ margin: 0, fontWeight: 700 }}>Ton espace est prêt</p>
           <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.5, ...muted }}>
             Garde ce lien perso pour revenir depuis un autre téléphone (ne le partage pas) : <br />
             <code style={{ fontSize: 12.5, wordBreak: "break-all" }}>{personalLink(token)}</code>
@@ -118,7 +118,7 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
       )}
 
       <div className="cockpit-card cockpit-hero mt-5" style={{ padding: 18 }}>
-        <p style={{ margin: 0, fontWeight: 700 }}>📌 À chaque TikTok que tu postes, colle son lien ici</p>
+        <p style={{ margin: 0, fontWeight: 700 }}>À chaque TikTok que tu postes, colle son lien ici</p>
         <p style={{ margin: "4px 0 0", fontSize: 13.5, lineHeight: 1.5, ...muted }}>
           On relève tes vues toutes les 30 minutes. Pour 1 000 vues : carrousel {eur(rates.carousel)}, vidéo faceless {eur(rates.faceless)}, vidéo face {eur(rates.face)}.
         </p>
@@ -130,7 +130,7 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
         </form>
         {q.ajout === "ok" && (
           <p className="cockpit-pill is-good" style={{ display: "inline-block", fontSize: 13, padding: "5px 12px", borderRadius: 10, margin: "10px 0 0" }}>
-            {Number(q.n ?? 0) > 0 ? `✅ Vidéo ajoutée, vues relevées.` : "Cette vidéo était déjà suivie."}
+            {Number(q.n ?? 0) > 0 ? `Vidéo ajoutée, vues relevées.` : "Cette vidéo était déjà suivie."}
           </p>
         )}
         {q.ajout && q.ajout !== "ok" && (
@@ -142,7 +142,7 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
 
       {toDeclare.length > 0 && (
         <div className="cockpit-card mt-4" style={{ padding: 18, borderColor: "var(--color-accent-200)" }}>
-          <p style={{ margin: 0, fontWeight: 700 }}>👀 Dis-nous si on voit ton visage</p>
+          <p style={{ margin: 0, fontWeight: 700 }}>Dis-nous si on voit ton visage</p>
           <p style={{ margin: "4px 0 8px", fontSize: 13, ...muted }}>Face : {eur(rates.face)} pour 1 000 vues. Faceless : {eur(rates.faceless)}. Stageio vérifie de temps en temps.</p>
           {toDeclare.map((v) => (
             <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "8px 0", borderTop: "1px solid var(--color-divider)" }}>
@@ -154,7 +154,7 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
                   <input type="hidden" name="id" value={v.id} />
                   <input type="hidden" name="face" value={f} />
                   <button type="submit" className="btn" style={{ fontSize: 13 }}>
-                    {f === "face" ? "🙂 Face" : "🙈 Faceless"}
+                    {f === "face" ? "Face" : "Faceless"}
                   </button>
                 </form>
               ))}
@@ -175,18 +175,18 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
 
       <section style={{ marginTop: 24 }} className="grid gap-4 lg:grid-cols-2">
         <div className="cockpit-card" style={{ padding: 18 }}>
-          <p style={{ margin: "0 0 8px", fontWeight: 700 }}>💶 Gains par jour, 30 derniers jours</p>
+          <p style={{ margin: "0 0 8px", fontWeight: 700 }}>Gains par jour, 30 derniers jours</p>
           <LineChart times={series.times} series={[{ name: "Gains", color: "var(--chart-1, #7a73ff)", values: series.eur }]} unit="eur" caption="Euros gagnés chaque jour" />
         </div>
         <div className="cockpit-card" style={{ padding: 18 }}>
-          <p style={{ margin: "0 0 8px", fontWeight: 700 }}>👁️ Vues par jour, 30 derniers jours</p>
+          <p style={{ margin: "0 0 8px", fontWeight: 700 }}>Vues par jour, 30 derniers jours</p>
           <LineChart times={series.times} series={[{ name: "Vues", color: "var(--chart-2, #2ecc71)", values: series.views }]} unit="count" caption="Vues gagnées chaque jour" />
         </div>
       </section>
 
       <section style={{ marginTop: 24 }} className="grid gap-4 lg:grid-cols-2">
         <div className="cockpit-card" style={{ padding: 18 }}>
-          <p style={{ margin: 0, fontWeight: 700 }}>🏆 Tes vidéos qui rapportent le plus</p>
+          <p style={{ margin: 0, fontWeight: 700 }}>Tes vidéos qui rapportent le plus</p>
           <p style={{ margin: "2px 0 10px", fontSize: 12.5, ...muted }}>Classement depuis le début.</p>
           {byEarnings.length === 0 && <p style={{ fontSize: 13.5, ...muted }}>Ajoute ta première vidéo pour voir le classement.</p>}
           {byEarnings.slice(0, 10).map(({ v, eur: e }, i) => (
@@ -203,12 +203,11 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
           ))}
         </div>
         <div className="cockpit-card cockpit-hero" style={{ padding: 18 }}>
-          <p style={{ margin: 0, fontWeight: 700 }}>🔁 À refaire cette semaine</p>
+          <p style={{ margin: 0, fontWeight: 700 }}>À refaire cette semaine</p>
           <p style={{ margin: "2px 0 10px", fontSize: 12.5, ...muted }}>Tes vidéos qui ont rapporté le plus ces 7 derniers jours : reprends le même format, la même accroche.</p>
           {hot.length === 0 && <p style={{ fontSize: 13.5, ...muted }}>Pas encore assez de relevés cette semaine.</p>}
           {hot.map(({ v, gained }) => (
             <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="creator-rank" style={{ color: "inherit", textDecoration: "none" }}>
-              <span style={{ fontSize: 20 }}>🔥</span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.url.replace(/^https:\/\/(www\.)?tiktok\.com\//, "")}</span>
                 <span style={{ fontSize: 12, ...muted }}>
@@ -223,7 +222,7 @@ export default async function CreatorDashboard({ searchParams }: { searchParams:
 
       <section id="videos" style={{ marginTop: 24 }}>
         <div className="cockpit-card" style={{ padding: 18, overflowX: "auto" }}>
-          <p style={{ margin: "0 0 10px", fontWeight: 700 }}>🎬 Toutes tes vidéos</p>
+          <p style={{ margin: "0 0 10px", fontWeight: 700 }}>Toutes tes vidéos</p>
           {videos.length === 0 ? (
             <p style={{ fontSize: 13.5, ...muted }}>Aucune vidéo pour l&apos;instant.</p>
           ) : (

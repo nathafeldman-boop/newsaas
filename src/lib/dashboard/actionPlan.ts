@@ -17,7 +17,7 @@ export function buildActionPlan(params: {
   if (params.newMatchingOffersCount > 0) {
     const n = params.newMatchingOffersCount;
     items.push({
-      icon: "✨",
+      icon: "",
       text: `${n} nouvelle${n > 1 ? "s" : ""} offre${n > 1 ? "s" : ""} correspondant à ton profil aujourd'hui.`,
     });
   }
@@ -25,7 +25,7 @@ export function buildActionPlan(params: {
   if (params.offersToApplyCount > 0) {
     const n = params.offersToApplyCount;
     items.push({
-      icon: "📝",
+      icon: "",
       text: `${n} offre${n > 1 ? "s" : ""} sauvegardée${n > 1 ? "s" : ""} sans candidature envoyée pour l'instant.`,
     });
   }
@@ -33,7 +33,7 @@ export function buildActionPlan(params: {
   if (params.staleApplicationsCount > 0) {
     const n = params.staleApplicationsCount;
     items.push({
-      icon: "⏰",
+      icon: "",
       text: `${n} candidature${n > 1 ? "s" : ""} à relancer, sans réponse depuis l'envoi : un message de relance prêt t'attend dans Mes candidatures.`,
     });
   }
@@ -41,7 +41,7 @@ export function buildActionPlan(params: {
   if (params.interviewsCount && params.interviewsCount > 0) {
     const n = params.interviewsCount;
     items.push({
-      icon: "🎤",
+      icon: "",
       text: `${n} entretien${n > 1 ? "s" : ""} en vue : entraîne-toi avec le simulateur juste en dessous.`,
     });
   }

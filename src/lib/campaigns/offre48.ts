@@ -71,12 +71,12 @@ export const OFFER48_REMINDER_UTM = "utm_source=email&utm_medium=campagne&utm_ca
 
 // Nouveautés réellement en ligne.
 export const OFFER48_NEWS: { icon: string; title: string; text: string }[] = [
-  { icon: "🤖", title: "Stageio Auto", text: `chaque like envoie ta candidature, lettre et CV, jusqu'à ${AUTO_DAILY_LIMIT} par jour.` },
-  { icon: "🏢", title: "Candidatures spontanées", text: "les entreprises qui recrutent près de chez toi, même sans annonce publiée." },
-  { icon: "🔁", title: "Relances", text: "7 jours sans réponse ? On relance pour toi, ou on te le rappelle." },
-  { icon: "⚡", title: "Alertes dans l'heure", text: "une nouvelle offre faite pour toi, avant les autres." },
-  { icon: "🎤", title: "Simulateur d'entretien", text: "les questions de ton métier, et tes réponses corrigées." },
-  { icon: "📄", title: "Modèles de CV", text: "6 mises en page, 8 couleurs, prêts pour ton métier." },
+  { icon: "", title: "Stageio Auto", text: `chaque like envoie ta candidature, lettre et CV, jusqu'à ${AUTO_DAILY_LIMIT} par jour.` },
+  { icon: "", title: "Candidatures spontanées", text: "les entreprises qui recrutent près de chez toi, même sans annonce publiée." },
+  { icon: "", title: "Relances", text: "7 jours sans réponse ? On relance pour toi, ou on te le rappelle." },
+  { icon: "", title: "Alertes dans l'heure", text: "une nouvelle offre faite pour toi, avant les autres." },
+  { icon: "", title: "Simulateur d'entretien", text: "les questions de ton métier, et tes réponses corrigées." },
+  { icon: "", title: "Modèles de CV", text: "6 mises en page, 8 couleurs, prêts pour ton métier." },
 ];
 
 const PREMIUM_BENEFITS = ["Likes et candidatures illimités", "Une lettre de motivation pour chaque offre", "L'audit de ton CV et le simulateur d'entretien"];
@@ -99,15 +99,15 @@ export function renderOffer48Email(p: CampaignProfile, now: number = Date.now(),
   const goMonthly = goLink(p.id, "monthly", utm, now);
   const unsubscribe = unsubscribeUrlFor(p.id);
   const subject = reminder
-    ? `🔑 ${name ? `${name}, ` : ""}ton lien direct : Stageio à vie à ${premium}`
-    : `⏳ ${name ? `${name}, ` : ""}Stageio à vie à ${premium}, réservé à cet email`;
+    ? `${name ? `${name}, ` : ""}ton lien direct : Stageio à vie à ${premium}`
+    : `${name ? `${name}, ` : ""}Stageio à vie à ${premium}, réservé à cet email`;
   const preheader = reminder
     ? `Hier, le lien te demandait de te connecter. Celui-ci t'emmène direct au paiement, ton prix n'a pas bougé.`
     : `Ton prix est bloqué ${minutes} minutes dès que tu cliques. Bientôt, l'accès à vie passe à 50 €.`;
   const intro = reminder
     ? `${name ? `${name}, h` : "H"}ier, le lien de mon email te demandait de te connecter. Désolé ! Celui-ci t'emmène directement au paiement, sans mot de passe. Ton prix n'a pas bougé : Stageio à vie à ${premium}, avant le passage à 50 €.`
     : `${name ? `${name}, l` : "L"}'accès à vie de Stageio va bientôt passer à 50 €. Avant ça, cet email te le donne à ${premium}, rien qu'à toi.`;
-  const badge = reminder ? "🔑 TON LIEN DIRECT, SANS CONNEXION" : "🔒 RÉSERVÉ À CET EMAIL";
+  const badge = reminder ? "TON LIEN DIRECT, SANS CONNEXION" : "RÉSERVÉ À CET EMAIL";
   const footerNote = reminder ? "C'est le dernier email de cette offre." : "Un seul email de ce type.";
   const timer = `Dès que tu cliques, ton prix est bloqué ${minutes} minutes. Le lien marche jusqu'au ${linkEnd}.`;
   const after = `Après tes ${minutes} minutes : ${PLAN_PRICES.lifetime.regular} pour Premium à vie, ${AUTO_PRICES.lifetime.regular} pour l'Auto à vie.`;
@@ -123,14 +123,14 @@ export function renderOffer48Email(p: CampaignProfile, now: number = Date.now(),
 <p style="margin:16px 0 0;font-size:15px;color:#c9f2d9;font-weight:bold">Stageio Premium à vie</p>
 <p style="margin:2px 0 0;font-size:56px;line-height:1.05;font-weight:bold;color:#ffffff">${keep(premium)}</p>
 <p style="margin:6px 0 0;font-size:15px;color:#e6f7ed">Un seul paiement. Premium pour toujours.</p>
-<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin:16px auto 0"><tr><td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:bold;color:#0b5a36">⏱️ ${minutes} minutes dès que tu cliques</td></tr></table>
+<table cellpadding="0" cellspacing="0" border="0" align="center" style="margin:16px auto 0"><tr><td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:bold;color:#0b5a36">${minutes} minutes dès que tu cliques</td></tr></table>
 </td></tr>
 <tr><td bgcolor="#ffffff" style="background-color:#ffffff;border-radius:0 0 20px 20px;padding:22px 22px 26px">
 <p style="margin:0;font-size:16px;line-height:1.55">${keep(intro)}</p>
 ${button(goPremium, `Débloquer Stageio à vie · ${keep(premium)}`)}
 <p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#555;text-align:center">${keep(timer)}</p>
 
-<p style="margin:26px 0 10px;font-size:13px;font-weight:bold;letter-spacing:1.2px;color:#0f7a43">✨ NOUVEAU SUR STAGEIO</p>
+<p style="margin:26px 0 10px;font-size:13px;font-weight:bold;letter-spacing:1.2px;color:#0f7a43">NOUVEAU SUR STAGEIO</p>
 <table cellpadding="0" cellspacing="0" border="0" width="100%">
 ${OFFER48_NEWS.map((n) => `<tr><td width="34" valign="top" style="font-size:20px;padding:6px 0">${n.icon}</td><td style="font-size:15px;line-height:1.45;padding:6px 0"><strong>${escapeHtml(n.title)}</strong> : ${escapeHtml(n.text)}</td></tr>`).join("\n")}
 </table>
@@ -139,17 +139,17 @@ ${OFFER48_NEWS.map((n) => `<tr><td width="34" valign="top" style="font-size:20px
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 12px"><tr><td bgcolor="#f1f8f4" style="background-color:#f1f8f4;border:2px solid #0f9b57;border-radius:16px;padding:16px 18px">
 <p style="margin:0;font-size:12px;font-weight:bold;letter-spacing:1px;color:#0f7a43">PREMIUM À VIE</p>
 <p style="margin:4px 0 6px;font-size:34px;line-height:1.1;font-weight:bold;color:#0f7a43">${keep(premium)}</p>
-${PREMIUM_BENEFITS.map((b) => `<p style="margin:0 0 4px;font-size:15px">✅ ${escapeHtml(b)}</p>`).join("\n")}
+${PREMIUM_BENEFITS.map((b) => `<p style="margin:0 0 4px;font-size:15px">${escapeHtml(b)}</p>`).join("\n")}
 ${button(goPremium, `Prendre Premium à vie · ${keep(premium)}`)}
 </td></tr></table>
 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td bgcolor="#ffffff" style="background-color:#ffffff;border:1.5px solid #bfe3cd;border-radius:16px;padding:16px 18px">
 <p style="margin:0;font-size:12px;font-weight:bold;letter-spacing:1px;color:#0f7a43">STAGEIO AUTO À VIE</p>
 <p style="margin:4px 0 6px;font-size:34px;line-height:1.1;font-weight:bold;color:#0f7a43">${keep(auto)}</p>
-<p style="margin:0;font-size:15px;line-height:1.5">🤖 ${escapeHtml(autoLine)}</p>
+<p style="margin:0;font-size:15px;line-height:1.5">${escapeHtml(autoLine)}</p>
 ${button(goAuto, `Prendre l'Auto à vie · ${keep(auto)}`, true)}
 </td></tr></table>
 
-<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#555;text-align:center">🔒 Paiement sécurisé par Stripe · ⚡ Accès immédiat · ♾️ Jamais de renouvellement</p>
+<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#555;text-align:center">Paiement sécurisé par Stripe · Accès immédiat · Jamais de renouvellement</p>
 <p style="margin:14px 0 0;font-size:14px;line-height:1.55;color:#555">${keep(after)} Tu préfères au mois ? <a href="${goMonthly}" style="color:#0f7a43;font-weight:bold">${keep(monthly)} par mois</a>, sans engagement.</p>
 <p style="margin:20px 0 0;font-size:16px">Nathan<br>Stageio</p>
 <p style="margin:14px 0 0;font-size:14px;color:#555">P.S. Ce prix est réservé à cet email : tu ne le trouveras pas sur le site.</p>

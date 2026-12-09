@@ -88,7 +88,7 @@ export function PaywallReviews({ reviews, average, count }: { reviews: PublicTes
   );
 }
 
-const MONTH_EMOJI = ["❄️", "💼", "🌱", "🌷", "☀️", "🎓", "🏖️", "🗓️", "🍂", "🎃", "🍁", "🎄"];
+const MONTH_EMOJI = ["", "", "", "", "", "", "", "", "", "", "", ""];
 
 /** Image du mois (page de calendrier), pour l'écran « c'est le moment » avant le paywall (27/11). */
 export function MonthImage({ label, month }: { label: string; month: number }) {

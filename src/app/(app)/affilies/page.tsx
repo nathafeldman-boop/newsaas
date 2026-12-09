@@ -87,7 +87,7 @@ export default async function AffiliesPage({
   if (affiliate.status === "pending") {
     return (
       <div className="mx-auto w-full max-w-[520px] text-center" style={{ padding: "40px 0" }}>
-        <p style={{ fontSize: 40, margin: 0 }}>⏳</p>
+        <p style={{ fontSize: 40, margin: 0 }}></p>
         <h1 style={{ fontSize: 22, margin: "12px 0 0" }}>Candidature en attente</h1>
         <p style={{ fontSize: 14, lineHeight: 1.5, margin: "10px auto 0", maxWidth: "36ch", color: "color-mix(in srgb, var(--color-text) 65%, transparent)" }}>
           Ta candidature au programme d&apos;affiliation est en cours de validation par l&apos;équipe

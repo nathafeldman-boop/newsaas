@@ -43,7 +43,7 @@ assert.equal(EMAIL_OFFER.linkMs, 48 * 3_600_000, "le lien marche 48 h");
 const sentAt = Date.parse("2026-11-05T17:05:12Z");
 assert.equal(offer48Deadline(sentAt + EMAIL_OFFER.linkMs), "samedi 7 novembre à 18 h 05");
 const mail = renderOffer48Email(profile, sentAt);
-assert.equal(mail.subject, "⏳ Léa, Stageio à vie à 30 €, réservé à cet email");
+assert.equal(mail.subject, "Léa, Stageio à vie à 30 €, réservé à cet email");
 for (const body of [mail.html.replace(/&nbsp;/g, " "), mail.text]) {
   assert.ok(body.includes("samedi 7 novembre à 18 h 05"), "la vraie fin du lien");
   assert.ok(body.includes("20 minutes"), "le vrai délai");
@@ -59,7 +59,7 @@ for (const body of [mail.html.replace(/&nbsp;/g, " "), mail.text]) {
   assert.ok(body.includes("Ne plus recevoir d'emails de Stageio"));
 }
 assert.ok(!mail.html.includes("<s>") && !mail.html.includes("line-through"));
-assert.equal(renderOffer48Email({ ...profile, full_name: null }, sentAt).subject, "⏳ Stageio à vie à 30 €, réservé à cet email");
+assert.equal(renderOffer48Email({ ...profile, full_name: null }, sentAt).subject, "Stageio à vie à 30 €, réservé à cet email");
 
 // La campagne : 400 par clic dans l'admin aussi, même message pour tous.
 assert.equal(CAMPAIGNS.offre48.event, OFFER48_CAMPAIGN_EVENT);

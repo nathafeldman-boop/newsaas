@@ -36,7 +36,7 @@ assert.equal(renderSeriesEmail(profile(["stage"]), 1, catalog, NEWS_LAUNCH + H).
 
 // Offre 48 h ouverte après le lancement : nouveau sujet, 12,99 €/mois et l'accès à vie à 30 €.
 const opening = renderSeriesEmail(lea, 1, catalog, NEWS_LAUNCH + H, 0, NEWS_LAUNCH + H + FLASH_OFFER.windowMs);
-assert.equal(opening.subject, "🚀 Léa, le nouveau Stageio est là, et 48 h rien que pour toi");
+assert.equal(opening.subject, "Léa, le nouveau Stageio est là, et 48 h rien que pour toi");
 assert.ok(opening.html.includes("Nouveau sur Stageio") && opening.html.includes("30&nbsp;€") && opening.html.includes("10,99&nbsp;€/mois"));
 
 // Email n° 6 (série déjà finie) : même contenu, lien suivi à part, et il dit qu'il n'y en aura pas d'autre.

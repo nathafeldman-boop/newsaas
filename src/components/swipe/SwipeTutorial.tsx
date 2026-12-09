@@ -239,7 +239,7 @@ export function SwipeTutorial({
             transition={{ delay: 1 }}
             style={{ position: "fixed", left: 16, right: 16, top: "38%", margin: 0, textAlign: "center", color: "#fff", fontSize: 19, fontWeight: 800, lineHeight: 1.3, zIndex: 95 }}
           >
-            Ajoutée à tes candidatures ✨
+            Ajoutée à tes candidatures
             <span style={{ display: "block", fontSize: 14, fontWeight: 600, opacity: 0.85, marginTop: 6 }}>Ta candidature t&apos;y attend.</span>
           </motion.p>
         </>
@@ -251,7 +251,7 @@ export function SwipeTutorial({
           animate={{ opacity: 1, scale: 1 }}
           style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, zIndex: 95, textAlign: "center", color: "#fff" }}
         >
-          <p style={{ fontSize: 46, margin: 0 }}>🎯</p>
+          <p style={{ fontSize: 46, margin: 0 }}></p>
           <p style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "10px 0 0", maxWidth: "16ch" }}>C&apos;est bon, maintenant tu peux commencer à postuler.</p>
           <button
             type="button"

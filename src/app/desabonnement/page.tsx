@@ -18,7 +18,6 @@ export default async function DesabonnementPage({
 
   return (
     <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-5 py-16 text-center sm:px-9">
-      <p className="text-4xl">{success ? "✅" : "⚠️"}</p>
       <h1 style={{ fontSize: 24, margin: "16px 0 0" }}>
         {success ? "Tu es désabonné·e" : "Un souci est survenu"}
       </h1>

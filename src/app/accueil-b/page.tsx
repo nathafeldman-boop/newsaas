@@ -94,7 +94,7 @@ export default async function LandingB() {
           {usersShown > 0 && <h2 style={h2}>La confiance de plus de {fmt(usersShown)} candidats en France</h2>}
           <div className="grid grid-cols-2" style={{ gap: 18, marginTop: 18 }}>
             {[
-              rating ? { v: rating, l: "⭐ note globale" } : null,
+              rating ? { v: rating, l: "note globale" } : null,
               usersShown > 0 ? { v: `+${fmt(usersShown)}`, l: "candidats inscrits" } : null,
               offers ? { v: fmt(offers), l: "offres en ligne" } : null,
               { v: "2 min", l: "pour s'inscrire" },
@@ -236,7 +236,7 @@ export default async function LandingB() {
         <section style={{ borderRadius: 28, padding: "28px 18px", textAlign: "center", background: "linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 14%, var(--color-bg)), color-mix(in srgb, var(--color-accent) 24%, var(--color-bg)))" }}>
           {(rating || usersShown > 0) && (
             <span style={{ display: "inline-block", background: "var(--color-bg)", borderRadius: 999, padding: "7px 14px", fontWeight: 800, fontSize: 13 }}>
-              {[rating ? `⭐ ${rating}` : null, usersShown > 0 ? `+${fmt(usersShown)} candidats` : null].filter(Boolean).join(" · ")}
+              {[rating, usersShown > 0 ? `+${fmt(usersShown)} candidats` : null].filter(Boolean).join(" · ")}
             </span>
           )}
           <h2 style={{ ...h2, marginTop: 14 }}>Ton prochain job t&apos;attend quelque part.</h2>

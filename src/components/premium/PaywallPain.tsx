@@ -20,7 +20,7 @@ export function PaywallPain({
     <div className="flex flex-col gap-2 animate-in" style={{ marginTop: 14 }}>
       <div className="flex gap-2.5" style={{ background: "#fdeee6", borderRadius: 14, padding: "10px 12px" }}>
         <span aria-hidden style={{ fontSize: 17, lineHeight: 1.3 }}>
-          ⏳
+         
         </span>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.45 }}>
           {copy.deadline} {copy.pain}

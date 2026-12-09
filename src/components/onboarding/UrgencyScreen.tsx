@@ -15,9 +15,9 @@ const muted = "color-mix(in srgb, var(--color-text) 66%, transparent)";
 export function UrgencyScreen({ lookingFor, onNext }: { lookingFor: ContractType[]; onNext: () => void }) {
   const copy = painCopy(lookingFor);
   const rows = [
-    { icon: "⏳", text: copy.deadline, tone: PAIN_BG },
-    { icon: "⚠️", text: copy.pain, tone: PAIN_BG },
-    { icon: "💶", text: copy.investment, tone: "var(--color-accent-100)" },
+    { icon: "", text: copy.deadline, tone: PAIN_BG },
+    { icon: "", text: copy.pain, tone: PAIN_BG },
+    { icon: "", text: copy.investment, tone: "var(--color-accent-100)" },
   ];
   return (
     <div className="flex flex-1 flex-col px-2">
@@ -33,16 +33,14 @@ export function UrgencyScreen({ lookingFor, onNext }: { lookingFor: ContractType
         <div className="flex flex-col gap-3" style={{ marginTop: 20 }}>
           {rows.map((row, i) => (
             <motion.div
-              key={row.icon}
+              key={row.text}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + i * 0.25, duration: 0.35 }}
               className="flex gap-3"
               style={{ background: row.tone, borderRadius: 14, padding: "12px 14px" }}
             >
-              <span aria-hidden style={{ fontSize: 20, lineHeight: 1.3 }}>
-                {row.icon}
-              </span>
+              {row.icon ? (<span aria-hidden style={{ fontSize: 20, lineHeight: 1.3 }}>{row.icon}</span>) : null}
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, fontWeight: i === 2 ? 700 : 500 }}>{row.text}</p>
             </motion.div>
           ))}

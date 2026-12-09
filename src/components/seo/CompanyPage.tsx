@@ -104,7 +104,7 @@ export async function CompanyPage({ slug, pageParam }: { slug: string; pageParam
       <ShareButtons
         title="Partager"
         url={`${SITE_URL}${model.path}`}
-        text={`${model.company.label} recrute : ${model.company.count} offres d'alternance et de stage 👉`}
+        text={`${model.company.label} recrute : ${model.company.count} offres d'alternance et de stage`}
       />
 
       <LinkChips title={`Où ${model.company.label} recrute`} links={model.cityLinks} />

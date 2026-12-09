@@ -61,7 +61,7 @@ export default async function FavorisPage() {
               style={{ position: "relative", display: "block", padding: "14px 16px", textDecoration: "none", color: "inherit" }}
             >
               <span aria-hidden style={{ position: "absolute", right: 14, top: 14 }}>
-                🔒
+               
               </span>
               <div style={{ fontWeight: 800, fontSize: 15, paddingRight: 24 }}>{item.offer.title}</div>
               <div aria-hidden style={{ filter: "blur(5px)", userSelect: "none", fontSize: 13, marginTop: 4 }}>

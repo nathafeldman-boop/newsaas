@@ -52,7 +52,7 @@ export default async function InscriptionPage({
             className="card animate-in"
             style={{ marginTop: 18, padding: "12px 14px", background: "color-mix(in srgb, var(--color-accent) 9%, var(--color-surface))", border: "1px solid color-mix(in srgb, var(--color-accent) 30%, transparent)" }}
           >
-            <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>👋 {inviter.firstName} t&apos;invite sur Stageio</p>
+            <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>{inviter.firstName} t&apos;invite sur Stageio</p>
             <p style={{ margin: "3px 0 0", fontSize: 13, lineHeight: 1.45, color: "color-mix(in srgb, var(--color-text) 68%, transparent)" }}>
               {inviter.signed
                 ? `${inviter.firstName} a trouvé son ${inviter.contract} avec Stageio. À ton tour !`

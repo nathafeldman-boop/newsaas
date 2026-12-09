@@ -42,7 +42,6 @@ export default async function PremiumSuccessPage({
   return (
     <div className="mx-auto flex max-w-md flex-1 flex-col justify-center px-5 py-12 sm:px-9">
       <div className="text-center">
-        <p className="text-4xl" style={{ margin: 0 }}>🎉</p>
         <h1 style={{ fontSize: 24, margin: "14px 0 0" }}>{auto ? "Bienvenue dans Stageio Auto" : "Bienvenue dans Premium"}</h1>
         <p style={{ fontSize: 14, margin: "8px 0 0", color: "color-mix(in srgb, var(--color-text) 68%, transparent)" }}>
           Ton accès est actif. Fais ces 3 étapes aujourd&apos;hui, ça prend 10 minutes :

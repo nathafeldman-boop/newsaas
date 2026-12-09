@@ -95,7 +95,7 @@ export async function SchoolCityPageView({ level, slug }: { level: SchoolStageLe
         <Link href={`/${info.slug}`}>{info.label}</Link> › {page.label}
       </nav>
       <p className="tag tag-accent" style={{ fontSize: 12.5, marginTop: 12 }}>
-        🎒 {info.label}
+        {info.label}
         {page.departement ? ` · ${page.departement}` : ""}
       </p>
       <h1 style={{ fontSize: 30, margin: "12px 0 0", lineHeight: 1.15 }}>
@@ -156,7 +156,7 @@ export async function SchoolCityPageView({ level, slug }: { level: SchoolStageLe
             {page.sectors.map((s) => (
               <div key={s.id}>
                 <h3 style={{ fontSize: 16, margin: "0 0 6px" }}>
-                  {s.emoji} {s.label}
+                  {s.label}
                 </h3>
                 <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.6, listStyle: "disc" }}>
                   {s.companies.map((c) => (

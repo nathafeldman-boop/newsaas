@@ -91,11 +91,11 @@ export function WelcomePriceBanner({
   const progress = msLeft !== null ? Math.max(0, Math.min(1, msLeft / windowMs)) : 1;
   const label = lastMinutes
     ? flash
-      ? "⚡ Dernières minutes de ton offre"
-      : "⚡ Dernières minutes du prix de bienvenue"
+      ? "Dernières minutes de ton offre"
+      : "Dernières minutes du prix de bienvenue"
     : flash
-      ? "🎁 Ton offre de l'email, rien que pour toi"
-      : "🎁 Ton prix de bienvenue, encore";
+      ? "Ton offre de l'email, rien que pour toi"
+      : "Ton prix de bienvenue, encore";
   return (
     <motion.div
       className="animate-in"

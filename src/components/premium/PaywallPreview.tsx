@@ -74,7 +74,7 @@ export function PaywallPreview({ data }: { data: PaywallPreviewData }) {
               }}
             >
               <span aria-hidden style={{ position: "absolute", right: 12, top: 12, fontSize: 13 }}>
-                🔒
+               
               </span>
               <span
                 style={{

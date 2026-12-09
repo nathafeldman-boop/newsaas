@@ -179,7 +179,7 @@ export default async function ProfilPage({
             style={{ color: "inherit", padding: "var(--space-3) var(--space-4)" }}
           >
             <span style={{ fontSize: 14 }}>
-              {profile.subscription_status === "lifetime" ? "🔓 Premium à vie" : "🔓 Premium actif"}
+              {profile.subscription_status === "lifetime" ? "Premium à vie" : "Premium actif"}
             </span>
             <span>→</span>
           </Link>

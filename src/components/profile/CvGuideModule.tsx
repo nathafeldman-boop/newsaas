@@ -22,7 +22,6 @@ type Module = {
 function Bad({ children }: { children: React.ReactNode }) {
   return (
     <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--color-accent-700)", display: "flex", gap: 6 }}>
-      <span aria-hidden>❌</span>
       <span>{children}</span>
     </p>
   );
@@ -31,7 +30,6 @@ function Bad({ children }: { children: React.ReactNode }) {
 function Good({ children }: { children: React.ReactNode }) {
   return (
     <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--color-accent-2-800)", display: "flex", gap: 6 }}>
-      <span aria-hidden>✅</span>
       <span>{children}</span>
     </p>
   );
@@ -51,7 +49,7 @@ function buildModules(targetLabel: string | null): Module[] {
   return [
     {
       id: "structure",
-      icon: "🧱",
+      icon: "",
       title: "La structure qui marche",
       teaser: "L'ordre des sections compte autant que leur contenu.",
       content: (
@@ -75,7 +73,7 @@ function buildModules(targetLabel: string | null): Module[] {
     },
     {
       id: "experiences",
-      icon: "🛠️",
+      icon: "",
       title: "Décrire une expérience (même petite)",
       teaser: "Verbe d'action + résultat chiffré, à chaque ligne.",
       content: (
@@ -99,7 +97,7 @@ function buildModules(targetLabel: string | null): Module[] {
     },
     {
       id: "motsCles",
-      icon: "🔑",
+      icon: "",
       title: "Les mots-clés qui font la différence",
       teaser: "Ton CV doit parler le même langage que l'offre.",
       content: (
@@ -121,7 +119,7 @@ function buildModules(targetLabel: string | null): Module[] {
     },
     {
       id: "erreurs",
-      icon: "🚫",
+      icon: "",
       title: "Les erreurs qui coûtent un entretien",
       teaser: "Souvent des petits détails, jamais anodins pour le recruteur.",
       content: (
@@ -145,7 +143,7 @@ function buildModules(targetLabel: string | null): Module[] {
     },
     {
       id: "forme",
-      icon: "🎨",
+      icon: "",
       title: "Mise en forme et lisibilité",
       teaser: "Un CV se lit en diagonale : la hiérarchie visuelle compte.",
       content: (
@@ -164,7 +162,7 @@ function buildModules(targetLabel: string | null): Module[] {
     },
     {
       id: "checklist",
-      icon: "✅",
+      icon: "",
       title: "Checklist avant d'envoyer",
       teaser: "5 vérifications rapides, juste avant de cliquer sur \"Postuler\".",
       content: (
@@ -217,7 +215,7 @@ export function CvGuideModule({
   if (!isPremium) {
     return (
       <div className="card elev-sm mt-5" style={{ padding: "var(--space-6)", textAlign: "center" }}>
-        <p style={{ fontSize: 32, margin: 0 }}>📚</p>
+        <p style={{ fontSize: 32, margin: 0 }}></p>
         <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: "10px 0 0" }}>
           Comment écrire un CV qui décroche des entretiens
         </p>
@@ -232,7 +230,7 @@ export function CvGuideModule({
           Premium.
         </p>
         <PremiumCtaLink userId={userId} source="cv_guide" className="btn btn-primary mt-4" style={{ whiteSpace: "nowrap" }}>
-          🔓 Débloquer avec Premium ({PREMIUM_PRICE_LINE})
+          Débloquer avec Premium ({PREMIUM_PRICE_LINE})
         </PremiumCtaLink>
       </div>
     );
@@ -260,7 +258,7 @@ export function CvGuideModule({
       <div className="flex items-center justify-between gap-3">
         <div>
           <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>
-            📚 Comment écrire un CV qui décroche des entretiens
+            Comment écrire un CV qui décroche des entretiens
           </p>
           <p style={{ fontSize: 12.5, margin: "4px 0 0", color: "color-mix(in srgb, var(--color-text) 65%, transparent)" }}>
             6 modules courts, à ton rythme -- ouvre-les un par un.
@@ -300,7 +298,7 @@ export function CvGuideModule({
               overflow: "hidden",
             }}
           >
-            🎉 Tu as vu les 6 modules -- applique-les à ton CV et tu es prêt(e) à candidater.
+            Tu as vu les 6 modules -- applique-les à ton CV et tu es prêt(e) à candidater.
           </motion.p>
         )}
       </AnimatePresence>
@@ -342,9 +340,7 @@ export function CvGuideModule({
                 >
                   {isSeen ? "✓" : i + 1}
                 </span>
-                <span aria-hidden style={{ fontSize: 18 }}>
-                  {mod.icon}
-                </span>
+                {mod.icon ? (<span aria-hidden style={{ fontSize: 18 }}>{mod.icon}</span>) : null}
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600 }}>{mod.title}</p>
                   {!isOpen && (

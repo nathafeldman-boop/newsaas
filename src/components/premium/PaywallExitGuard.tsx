@@ -84,7 +84,7 @@ export function PaywallExitGuard() {
               padding: "26px 20px 20px",
             }}
           >
-            <div aria-hidden style={{ fontSize: 46, lineHeight: 1 }}>😢</div>
+            <div aria-hidden style={{ fontSize: 46, lineHeight: 1 }}></div>
             <h2 style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.25, margin: "12px 0 0" }}>
               Attends… tu t&apos;étais engagé·e à ne pas lâcher
             </h2>
@@ -109,7 +109,7 @@ export function PaywallExitGuard() {
               onClick={stay}
               style={{ marginTop: 16, height: 50, borderRadius: 999, fontSize: 15, fontWeight: 700 }}
             >
-              Je reste et je m&apos;engage 💪
+              Je reste et je m&apos;engage
             </button>
             <button
               type="button"
@@ -158,7 +158,7 @@ export function GuaranteeBadge({ initialVisible }: { initialVisible: boolean }) 
         lineHeight: 1.45,
       }}
     >
-      <strong>🛡️ Garantie 48 h :</strong> pas d&apos;entretien malgré {GUARANTEE_48H_APPLICATIONS} candidatures envoyées avec Stageio
+      <strong>Garantie 48 h :</strong> pas d&apos;entretien malgré {GUARANTEE_48H_APPLICATIONS} candidatures envoyées avec Stageio
       dans les 48 h = remboursé, sur toutes les formules, sous conditions.{" "}
       <a href="/legal/cgv#garantie" target="_blank" rel="noopener" style={{ textDecoration: "underline" }}>
         Conditions

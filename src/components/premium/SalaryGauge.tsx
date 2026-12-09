@@ -29,7 +29,7 @@ export function SalaryGauge({
   const pctLabel = pct < 1 ? pct.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : Math.round(pct).toString();
   return (
     <div style={{ background: "var(--color-accent-100)", borderRadius: 14, padding: "12px 14px" }}>
-      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--color-accent-700)" }}>💶 Glisse jusqu&apos;au salaire que tu vises</p>
+      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--color-accent-700)" }}>Glisse jusqu&apos;au salaire que tu vises</p>
       <p style={{ margin: "4px 0 0", fontSize: 26, fontWeight: 800 }}>
         {fmt(salary)} <span style={{ fontSize: 14, fontWeight: 600 }}>brut / mois</span>
       </p>

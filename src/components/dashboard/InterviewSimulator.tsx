@@ -103,14 +103,14 @@ export function InterviewSimulator({
   if (!isPremium) {
     return (
       <div className="elev-sm" style={{ ...darkCard, textAlign: "center" }}>
-        <p style={{ fontSize: 32, margin: 0 }}>🎤</p>
+        <p style={{ fontSize: 32, margin: 0 }}></p>
         <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: "10px 0 0" }}>Simulateur d&apos;entretien</p>
         <p style={{ fontSize: 13, margin: "6px 0 0", color: subtle }}>
           Entraîne-toi avec un entretien à choix multiples adapté à ton domaine, sur 3 niveaux de difficulté, avec la correction détaillée et
           ta progression.
         </p>
         <PremiumCtaLink userId={userId} source="interview_simulator" className="btn btn-primary mt-4" style={{ whiteSpace: "nowrap" }}>
-          🔓 Débloquer avec Premium ({PREMIUM_PRICE_LINE})
+          Débloquer avec Premium ({PREMIUM_PRICE_LINE})
         </PremiumCtaLink>
       </div>
     );
@@ -324,7 +324,7 @@ export function InterviewSimulator({
           {reviewed.map(({ q, i, ok }) => (
             <div key={i} style={{ padding: "12px 14px", borderRadius: 12, background: "var(--color-neutral-900)" }}>
               <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: "var(--color-bg)" }}>
-                {ok ? "✅" : "❌"} {q.question}
+                {ok ? "" : ""} {q.question}
               </p>
               {!ok && answers[i] !== null && (
                 <p style={{ fontSize: 12.5, margin: "6px 0 0", color: subtle }}>Ta réponse : {q.options[answers[i]!]}</p>
@@ -355,7 +355,7 @@ export function InterviewSimulator({
   const resumeLabel = resumable ? INTERVIEW_DOMAINS.find((d) => d.id === resumable.domainId)?.label ?? resumable.domainId : "";
   return (
     <div className="elev-sm" style={darkCard}>
-      <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>🎤 Simulateur d&apos;entretien</p>
+      <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Simulateur d&apos;entretien</p>
       <p style={{ fontSize: 13, margin: "6px 0 0", color: subtle }}>
         Choisis un domaine et un niveau, réponds aux questions d&apos;un recruteur, puis lis la correction pour progresser.
       </p>

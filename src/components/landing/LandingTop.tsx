@@ -186,8 +186,8 @@ export function LandingTop({
               <Link href="/offres/stage" className="lp2-chip" style={{ color: "inherit", textDecoration: "none" }}>
                 Stage
               </Link>
-              <span className="lp2-chip">📍 Près de chez toi</span>
-              <span className="lp2-chip">🎓 Débutant accepté</span>
+              <span className="lp2-chip">Près de chez toi</span>
+              <span className="lp2-chip">Débutant accepté</span>
             </div>
           </div>
         </div>

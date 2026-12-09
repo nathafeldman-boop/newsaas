@@ -369,8 +369,8 @@ export function renderSeriesEmail(
   // masquées sans Premium, garantie, vrais prix et vrai nombre d'inscrits.
   if (flash && opening) {
     subject = news
-      ? `🚀 ${name ? `${name}, l` : "L"}e nouveau Stageio est là, et 48 h rien que pour toi`
-      : `🎁 ${name ? `${name}, ` : ""}48 h rien que pour toi : Premium à vie à ${FLASH_OFFER.lifetimePrice}`;
+      ? `${name ? `${name}, l` : "L"}e nouveau Stageio est là, et 48 h rien que pour toi`
+      : `${name ? `${name}, ` : ""}48 h rien que pour toi : Premium à vie à ${FLASH_OFFER.lifetimePrice}`;
     hook = [
       news
         ? `On a beaucoup changé Stageio ces derniers jours, avec un seul but : que tu trouves ${goal} le plus vite possible. Et pour fêter ça, j'ai une offre rien que pour toi, pendant 48&nbsp;heures.`
@@ -379,14 +379,14 @@ export function renderSeriesEmail(
       `En ce moment, ${offersLineHtml} t'attendent sur Stageio. Sans Premium, tu ne vois ni l'entreprise ni l'analyse de chaque offre ; avec, tu vois tout et tu postules en quelques secondes, lettre de motivation comprise.`,
     ];
   } else if (flash) {
-    subject = `⏳ ${name ? `${name}, t` : "T"}on offre à ${FLASH_OFFER.lifetimePrice} se termine ${flash.short}`;
+    subject = `${name ? `${name}, t` : "T"}on offre à ${FLASH_OFFER.lifetimePrice} se termine ${flash.short}`;
     hook = [
       `Petit rappel : ton offre se termine <strong>${flash.short}</strong>.`,
       `Jusque-là, l'accès Premium <strong>à vie</strong> est à <strong>${FLASH_OFFER.lifetimePrice.replace(" ", "&nbsp;")}</strong> (une fois, et c'est fini), ou le mensuel à <strong>${monthlyWelcome.replace(" ", "&nbsp;")}/mois</strong>, sans engagement. Après, ce sera ${PLAN_PRICES.monthly.regular.replace(" ", "&nbsp;")}/mois ou ${PLAN_PRICES.lifetime.regular.replace(" ", "&nbsp;")} à vie.`,
       `En ce moment, ${offersLineHtml} t'attendent sur Stageio.`,
     ];
   } else if (shown === 1 && promo) {
-    subject = `⏳ ${name ? `${name}, l'` : "L'"}accès Premium à vie à ${LIFETIME_PROMO.price}, c'est jusqu'à cette nuit`;
+    subject = `${name ? `${name}, l'` : "L'"}accès Premium à vie à ${LIFETIME_PROMO.price}, c'est jusqu'à cette nuit`;
     hook = [
       "Des candidatures envoyées, et pas de réponse ? Des heures sur chaque lettre de motivation ? C'est exactement ce que Premium règle.",
       `Et c'est le dernier jour de la promo : l'accès Premium <strong>à vie</strong> est à <strong>${LIFETIME_PROMO.price}</strong> au lieu de ${LIFETIME_PROMO.referencePrice}, jusqu'à cette nuit 0&nbsp;h&nbsp;30. Tu paies une fois, et c'est fini : pas d'abonnement, Premium pour toujours.`,
@@ -452,7 +452,7 @@ export function renderSeriesEmail(
   // rentrée de septembre (même formulation que le guide du site).
   const deadline =
     wantsAlternance && now < Date.parse("2026-12-01T00:00:00Z")
-      ? "⏳ Si ta formation a démarré en septembre, la loi te laisse en général jusqu'à début décembre pour démarrer ton contrat d'apprentissage. Chaque semaine compte."
+      ? "Si ta formation a démarré en septembre, la loi te laisse en général jusqu'à début décembre pour démarrer ton contrat d'apprentissage. Chaque semaine compte."
       : null;
   const social = trustCount >= 1000 ? `Déjà plus de ${fmt(Math.floor(trustCount / 100) * 100)} étudiants inscrits sur Stageio.` : null;
 
@@ -485,16 +485,16 @@ ${button(go("lifetime"), `Je prends l'accès à vie →`, true)}
 <p style="margin:4px 0 14px;font-size:14px;color:#444">${perDay}. Ce prix reste le tien tant que tu restes abonné.</p>
 ${button(go("monthly"), "Je prends le mensuel →", false)}
 </div>
-<p style="margin:0 0 4px;font-size:13px;color:#555">⏱ ${
+<p style="margin:0 0 4px;font-size:13px;color:#555">${
     flash
       ? `Ton offre, rien que pour toi, jusqu'au ${flash.long}`
       : `Prix de bienvenue valables 10 minutes à partir de ton clic${promo ? " (promo à 30&nbsp;€ jusqu'à cette nuit 0&nbsp;h&nbsp;30)" : ""}`
   }. Ensuite : ${PLAN_PRICES.monthly.regular.replace(" ", "&nbsp;")}/mois ou ${PLAN_PRICES.lifetime.regular.replace(" ", "&nbsp;")} à vie. Paiement sécurisé par Stripe.</p>`;
 
-  const goalLine = `🎯 Notre objectif : ${goal} en 2 mois maximum. Dès le premier jour, tes candidatures partent. Et si tu n'as décroché aucun entretien au bout de ${GUARANTEE_MONTHS} mois de Premium, on te rembourse`;
+  const goalLine = `Notre objectif : ${goal} en 2 mois maximum. Dès le premier jour, tes candidatures partent. Et si tu n'as décroché aucun entretien au bout de ${GUARANTEE_MONTHS} mois de Premium, on te rembourse`;
   const newsHtml = news
     ? `<div style="border-radius:16px;background:#f2fbf6;border:1px solid #cfe9da;padding:16px 18px;margin:16px 0">
-<p style="margin:0 0 10px;font-size:13px;font-weight:bold;letter-spacing:.04em;color:#0c7a44;text-transform:uppercase">🆕 Nouveau sur Stageio</p>
+<p style="margin:0 0 10px;font-size:13px;font-weight:bold;letter-spacing:.04em;color:#0c7a44;text-transform:uppercase">Nouveau sur Stageio</p>
 ${NEWS_FEATURES.map((f) => `<p style="margin:0 0 8px;font-size:14.5px"><strong>${f.title}</strong> : ${escapeHtml(f.text)}</p>`).join("\n")}
 </div>
 <p style="font-weight:bold;margin:14px 0">${goalLine} (<a href="${termsUrl}" style="color:#0c7a44">conditions</a>).</p>`
@@ -518,9 +518,9 @@ ${
 ${newsHtml}
 ${deadline ? `<p style="background:#fff7e6;border-radius:10px;padding:10px 12px;margin:14px 0">${deadline}</p>` : ""}
 <p style="margin:18px 0 6px;font-weight:bold">Avec Premium :</p>
-<p style="margin:0">${benefits.map((b) => `✅ ${b}`).join("<br>")}</p>
+<p style="margin:0">${benefits.map((b) => `${b}`).join("<br>")}</p>
 ${cards}
-${social ? `<p style="margin:10px 0 0;font-size:14px">👥 ${social}</p>` : ""}
+${social ? `<p style="margin:10px 0 0;font-size:14px">${social}</p>` : ""}
 <p style="margin-top:20px">Bonne recherche,<br>Nathan, de Stageio</p>
 <p style="font-size:12px;color:#888;margin-top:28px">${footer} <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
 </div>`;

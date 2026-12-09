@@ -34,7 +34,7 @@ export function SearchCompletedToggle({
       <div className="card" style={{ padding: viaStageio ? "var(--space-4)" : "var(--space-3) var(--space-4)" }}>
         <div className="flex flex-row items-center justify-between">
           <div>
-            <span style={{ fontSize: 14 }}>🎉 Recherche clôturée</span>
+            <span style={{ fontSize: 14 }}>Recherche clôturée</span>
             {completedReason && (
               <p style={{ fontSize: 12, margin: "2px 0 0", color: "color-mix(in srgb, var(--color-text) 60%, transparent)" }}>
                 {completedReason}
@@ -53,7 +53,7 @@ export function SearchCompletedToggle({
         </div>
         {viaStageio && (
           <div className="animate-in">
-            <p style={{ fontSize: 13.5, fontWeight: 700, margin: "12px 0 0" }}>💚 Aide un pote qui cherche encore</p>
+            <p style={{ fontSize: 13.5, fontWeight: 700, margin: "12px 0 0" }}>Aide un pote qui cherche encore</p>
             <p style={{ fontSize: 12.5, lineHeight: 1.5, margin: "2px 0 0", color: "color-mix(in srgb, var(--color-text) 62%, transparent)" }}>
               Envoie-lui ce message : il arrive sur Stageio avec ton lien.
             </p>
@@ -72,7 +72,7 @@ export function SearchCompletedToggle({
         className="card flex-row items-center justify-between no-underline"
         style={{ color: "inherit", padding: "var(--space-3) var(--space-4)", width: "100%", border: "none", cursor: "pointer", font: "inherit", textAlign: "left" }}
       >
-        <span style={{ fontSize: 14 }}>🎉 J&apos;ai trouvé mon alternance</span>
+        <span style={{ fontSize: 14 }}>J&apos;ai trouvé mon alternance</span>
         <span>→</span>
       </button>
     );

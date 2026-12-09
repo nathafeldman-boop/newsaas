@@ -32,7 +32,7 @@ export function renderFreshAlert(profile: Pick<Profile, "id" | "full_name">, mat
   const first = profile.full_name?.trim().split(/\s+/)[0] ?? null;
   const top = matches[0].offer;
   const utm = "utm_source=email&utm_medium=abonnes&utm_campaign=offre-fraiche";
-  const subject = matches.length === 1 ? `🔥 Nouvelle offre il y a moins d'1 h : ${top.title}` : `🔥 ${matches.length} offres pour toi publiées il y a moins d'1 h`;
+  const subject = matches.length === 1 ? `Nouvelle offre il y a moins d'1 h : ${top.title}` : `${matches.length} offres pour toi publiées il y a moins d'1 h`;
   const items = matches
     .map(({ offer, score }) => {
       const url = `${SITE_URL}${offerPath(offer)}?${utm}`;

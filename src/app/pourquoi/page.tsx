@@ -40,7 +40,6 @@ export default async function ChurnSurveyPage({ searchParams }: { searchParams: 
     const found = r === "trouve";
     return (
       <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-5 py-16 text-center sm:px-9">
-        <p className="text-4xl">{found ? "🎉" : "🙏"}</p>
         <h1 style={{ fontSize: 24, margin: "16px 0 0" }}>{found ? "Bravo pour ton alternance !" : "Merci, c'est noté"}</h1>
         <p style={{ fontSize: 14, margin: "10px 0 24px", color: muted }}>
           {found

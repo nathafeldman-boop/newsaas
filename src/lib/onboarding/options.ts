@@ -357,29 +357,29 @@ export function isDepartmentLocation(city: string): boolean {
 }
 
 export const MOBILITY_OPTIONS = [
-  { value: "Sur place uniquement", icon: "📍" },
-  { value: "Mobile dans la région", icon: "🚗" },
-  { value: "Mobile en France", icon: "🇫🇷" },
-  { value: "Full remote", icon: "🏠" },
+  { value: "Sur place uniquement", icon: "" },
+  { value: "Mobile dans la région", icon: "" },
+  { value: "Mobile en France", icon: "" },
+  { value: "Full remote", icon: "" },
 ];
 
 export const EDUCATION_LEVELS = ["Bac", "Bac+2", "Bac+3", "Bac+4", "Bac+5", "Bac+6 et plus"];
 
 export const EXPERIENCE_LEVELS = [
-  { value: "Aucune expérience", icon: "🌱" },
-  { value: "Stage(s) réalisé(s)", icon: "🎓" },
-  { value: "1-2 ans", icon: "💼" },
-  { value: "3-5 ans", icon: "📈" },
-  { value: "5 ans et plus", icon: "🏆" },
+  { value: "Aucune expérience", icon: "" },
+  { value: "Stage(s) réalisé(s)", icon: "" },
+  { value: "1-2 ans", icon: "" },
+  { value: "3-5 ans", icon: "" },
+  { value: "5 ans et plus", icon: "" },
 ];
 
 export type AvailabilityOption = { label: string; icon: string; daysFromNow: number | null };
 
 export const AVAILABILITY_OPTIONS: AvailabilityOption[] = [
-  { label: "Dès que possible", icon: "⚡", daysFromNow: 0 },
-  { label: "Dans 1 mois", icon: "📅", daysFromNow: 30 },
-  { label: "Dans 3 mois", icon: "🗓️", daysFromNow: 90 },
-  { label: "Je ne sais pas encore", icon: "🤔", daysFromNow: null },
+  { label: "Dès que possible", icon: "", daysFromNow: 0 },
+  { label: "Dans 1 mois", icon: "", daysFromNow: 30 },
+  { label: "Dans 3 mois", icon: "", daysFromNow: 90 },
+  { label: "Je ne sais pas encore", icon: "", daysFromNow: null },
 ];
 
 // « Tu nous as connus comment ? » (demande de Nathan, 20/10) : la réponse
@@ -392,24 +392,24 @@ export const AVAILABILITY_OPTIONS: AvailabilityOption[] = [
 export type HeardFromFormat = "commentaire" | "video" | "carrousel" | "story" | "autre";
 
 export const HEARD_FROM_FORMATS: Record<HeardFromFormat, { label: string; short: string; icon: string; sub?: string }> = {
-  commentaire: { label: "Un commentaire", short: "commentaire", icon: "💬", sub: "Sous une vidéo ou un post" },
-  video: { label: "Une vidéo", short: "vidéo", icon: "🎬" },
-  carrousel: { label: "Un carrousel", short: "carrousel", icon: "🖼️", sub: "Des images à faire défiler" },
-  story: { label: "La story de quelqu'un", short: "story de quelqu'un", icon: "📲", sub: "Ou sa vidéo partagée" },
-  autre: { label: "Autre chose", short: "autre", icon: "✨" },
+  commentaire: { label: "Un commentaire", short: "commentaire", icon: "", sub: "Sous une vidéo ou un post" },
+  video: { label: "Une vidéo", short: "vidéo", icon: "" },
+  carrousel: { label: "Un carrousel", short: "carrousel", icon: "", sub: "Des images à faire défiler" },
+  story: { label: "La story de quelqu'un", short: "story de quelqu'un", icon: "", sub: "Ou sa vidéo partagée" },
+  autre: { label: "Autre chose", short: "autre", icon: "" },
 };
 
 export const HEARD_FROM_OPTIONS: { value: string; icon: string; sub?: string; formats?: HeardFromFormat[] }[] = [
-  { value: "TikTok", icon: "🎵", formats: ["commentaire", "video", "carrousel", "story", "autre"] },
-  { value: "Instagram", icon: "📸", formats: ["commentaire", "video", "carrousel", "story", "autre"] },
-  { value: "Google", icon: "🔎" },
-  { value: "Bouche-à-oreille", icon: "🗣️", sub: "Un ami, la famille" },
-  { value: "Snapchat", icon: "👻", formats: ["commentaire", "video", "story", "autre"] },
+  { value: "TikTok", icon: "", formats: ["commentaire", "video", "carrousel", "story", "autre"] },
+  { value: "Instagram", icon: "", formats: ["commentaire", "video", "carrousel", "story", "autre"] },
+  { value: "Google", icon: "" },
+  { value: "Bouche-à-oreille", icon: "", sub: "Un ami, la famille" },
+  { value: "Snapchat", icon: "", formats: ["commentaire", "video", "story", "autre"] },
   { value: "YouTube", icon: "▶️", formats: ["commentaire", "video", "autre"] },
-  { value: "LinkedIn", icon: "💼", formats: ["commentaire", "video", "carrousel", "autre"] },
-  { value: "École ou prof", icon: "🏫" },
-  { value: "ChatGPT ou une IA", icon: "🤖" },
-  { value: "Autre", icon: "✨" },
+  { value: "LinkedIn", icon: "", formats: ["commentaire", "video", "carrousel", "autre"] },
+  { value: "École ou prof", icon: "" },
+  { value: "ChatGPT ou une IA", icon: "" },
+  { value: "Autre", icon: "" },
 ];
 
 /** « TikTok · commentaire » (ou « Google » sans format), tel qu'affiché dans l'admin. */

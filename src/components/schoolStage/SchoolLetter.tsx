@@ -87,7 +87,7 @@ export function SchoolLetter({ level, fullName, companies, zone }: { level: Scho
       </div>
 
       <div className="card elev-sm flex flex-col gap-3" style={{ padding: 18 }}>
-        <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>✍️ Ta lettre pour {picked.name}</p>
+        <p style={{ margin: 0, fontSize: 14, fontWeight: 700 }}>Ta lettre pour {picked.name}</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <input value={school} onChange={(e) => setSchool(e.target.value)} placeholder="Ton collège ou ton lycée" style={field} />
           <input value={dates} onChange={(e) => setDates(e.target.value)} placeholder="Dates du stage (ex. 8 au 12 décembre)" style={field} />
@@ -100,10 +100,10 @@ export function SchoolLetter({ level, fullName, companies, zone }: { level: Scho
         />
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn-primary" onClick={copy}>
-            {copied ? "✅ Copiée" : "Copier la lettre"}
+            {copied ? "Copiée" : "Copier la lettre"}
           </button>
           <button type="button" className="btn" onClick={print}>
-            🖨️ Imprimer pour la déposer
+            Imprimer pour la déposer
           </button>
         </div>
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, ...muted }}>

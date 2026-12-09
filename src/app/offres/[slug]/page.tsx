@@ -445,11 +445,11 @@ export default async function PublicOfferPage({
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="tag tag-neutral">📍 {offer.location}</span>
+          <span className="tag tag-neutral">{offer.location}</span>
           {offer.sector && <span className="tag tag-neutral">{offer.sector}</span>}
-          {offer.duration && <span className="tag tag-neutral">⏱ {offer.duration}</span>}
-          {offer.salary && <span className="tag tag-neutral">💶 {salaryText(offer) ?? offer.salary}</span>}
-          {offer.remote_policy && <span className="tag tag-neutral">🏠 {offer.remote_policy}</span>}
+          {offer.duration && <span className="tag tag-neutral">{offer.duration}</span>}
+          {offer.salary && <span className="tag tag-neutral">{salaryText(offer) ?? offer.salary}</span>}
+          {offer.remote_policy && <span className="tag tag-neutral">{offer.remote_policy}</span>}
         </div>
 
         {offer.apply_url && (

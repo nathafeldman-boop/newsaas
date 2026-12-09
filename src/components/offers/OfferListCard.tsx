@@ -2,13 +2,13 @@ import Link from "next/link";
 import type { ApplicationStatus, Offer } from "@/types/database";
 
 const STATUS_LABELS: Record<ApplicationStatus, string> = {
-  a_preparer: "📝 À envoyer",
-  envoyee: "📨 Candidature envoyée",
-  en_cours: "💬 En cours d'échange",
-  entretien: "🎤 Entretien",
-  acceptee: "✅ Acceptée",
-  refusee: "❌ Refusée",
-  cloturee: "🗂️ Clôturée",
+  a_preparer: "À envoyer",
+  envoyee: "Candidature envoyée",
+  en_cours: "En cours d'échange",
+  entretien: "Entretien",
+  acceptee: "Acceptée",
+  refusee: "Refusée",
+  cloturee: "Clôturée",
 };
 
 function companyInitials(company: string): string {
@@ -124,7 +124,7 @@ export function OfferListCard({
           className={inactive ? "btn btn-secondary" : "btn btn-primary"}
           style={{ marginLeft: "auto", padding: "8px 16px", fontSize: 12.5, whiteSpace: "nowrap" }}
         >
-          {applicationStatus || inactive ? "Voir" : "✈️ Postuler"}
+          {applicationStatus || inactive ? "Voir" : "Postuler"}
         </Link>
       </div>
     </div>

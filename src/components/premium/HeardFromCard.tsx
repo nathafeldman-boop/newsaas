@@ -28,7 +28,7 @@ export function HeardFromCard({ userId }: { userId: string }) {
               onClick={() => void pick(o.value)}
               style={{ minHeight: 40, padding: "8px 12px", borderRadius: 999, border: "1px solid var(--color-divider)", background: "var(--color-bg)", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "inherit" }}
             >
-              {o.icon} {o.value}
+              {o.value}
             </button>
           ))}
         </div>

@@ -19,7 +19,7 @@ export default function AppError({
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-20 text-center">
       <span aria-hidden style={{ fontSize: 32 }}>
-        😕
+       
       </span>
       <h1 style={{ fontSize: 20, margin: 0 }}>Un souci est survenu</h1>
       <p style={{ maxWidth: "34ch", color: "color-mix(in srgb, var(--color-text) 70%, transparent)" }}>

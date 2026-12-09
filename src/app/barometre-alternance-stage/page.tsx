@@ -346,7 +346,7 @@ export default async function BarometrePage() {
       <ShareButtons
         title="Partager le baromètre"
         url={`${SITE_URL}${PATH}`}
-        text={`Baromètre ${YEAR} de l'alternance et des stages : les métiers et les villes qui recrutent le plus 👉`}
+        text={`Baromètre ${YEAR} de l'alternance et des stages : les métiers et les villes qui recrutent le plus`}
       />
 
       <h2 style={h2}>Questions fréquentes</h2>

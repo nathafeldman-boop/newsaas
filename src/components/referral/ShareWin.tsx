@@ -55,7 +55,7 @@ export function ShareWin({ kind, message, compact = false }: { kind: WinKind; me
       <div className="flex flex-wrap gap-2" style={{ marginTop: 10 }}>
         {canShare && (
           <button type="button" onClick={share} className="btn btn-primary" style={{ padding: "8px 14px", fontSize: 12.5 }}>
-            📤 Envoyer à un pote
+            Envoyer à un pote
           </button>
         )}
         <a

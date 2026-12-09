@@ -255,7 +255,7 @@ export async function ProgrammaticPageView({ model, pageParam }: { model: Progra
       <ShareButtons
         title="Partager cette liste"
         url={`${SITE_URL}${model.path}`}
-        text={`${model.stats.count} offres : ${model.h1} 👉`}
+        text={`${model.stats.count} offres : ${model.h1}`}
       />
 
       {model.nearby && <LinkChips title={model.nearby.title} links={model.nearby.links} />}

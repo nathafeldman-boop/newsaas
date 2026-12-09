@@ -19,8 +19,8 @@ export function referralUrl(code: string): string {
 export function shareMessage(kind: WinKind, url: string, contract: "alternance" | "stage" = "alternance"): string {
   const what = contract === "stage" ? "mon stage" : "mon alternance";
   return kind === "signe"
-    ? `J'ai trouvé ${what} grâce à Stageio 🎉 Si tu cherches encore, essaie, ça m'a vraiment aidé : ${url}`
-    : `Je viens de décrocher un entretien pour ${what} grâce à Stageio 🙌 Si tu cherches aussi, essaie : ${url}`;
+    ? `J'ai trouvé ${what} grâce à Stageio Si tu cherches encore, essaie, ça m'a vraiment aidé : ${url}`
+    : `Je viens de décrocher un entretien pour ${what} grâce à Stageio Si tu cherches aussi, essaie : ${url}`;
 }
 
 export function contractOf(lookingFor: string[] | null | undefined): "alternance" | "stage" {

@@ -161,8 +161,8 @@ export function SalarySimulator({ initialContract = "apprentissage" }: { initial
         url={`${SITE_URL}/outils/simulateur-salaire-alternance`}
         text={
           contract === "stage"
-            ? `En stage je toucherai au moins ${formatEuros(result.gross, 0)} par mois 😮 Calcule ta gratification :`
-            : `En ${contract === "pro" ? "contrat pro" : "alternance"} je toucherai au moins ${formatEuros(result.gross, 0)} brut par mois 😮 Calcule ton salaire :`
+            ? `En stage je toucherai au moins ${formatEuros(result.gross, 0)} par mois Calcule ta gratification :`
+            : `En ${contract === "pro" ? "contrat pro" : "alternance"} je toucherai au moins ${formatEuros(result.gross, 0)} brut par mois Calcule ton salaire :`
         }
       />
 

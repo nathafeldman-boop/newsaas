@@ -75,9 +75,9 @@ function tierForScore(score: number): ResultTier {
 
 const MESSAGES: Record<ResultTier, string[]> = {
   parfait: [
-    "Score parfait, aucune question ratée. 🎉",
+    "Score parfait, aucune question ratée.",
     "100% : sans faute sur ce niveau, bravo !",
-    "Aucune erreur — ce domaine, tu le maîtrises vraiment. 🔥",
+    "Aucune erreur — ce domaine, tu le maîtrises vraiment.",
     "Carton plein ! Tu peux tenter le niveau au-dessus en confiance.",
     "Rien à redire, c'est un sans-faute impeccable.",
     "Parfait du début à la fin — ce genre d'entretien ne te fait plus peur.",

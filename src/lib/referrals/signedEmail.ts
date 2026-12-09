@@ -34,7 +34,7 @@ export function renderSignedEmail(profile: SignedProfile) {
     profile.subscription_status === "active" || profile.subscription_status === "trialing"
       ? "Ton abonnement continue tant que tu ne le résilies pas : quand tu n'en as plus besoin, c'est 2 clics depuis ton Profil."
       : null;
-  const subject = `${first ? `Bravo ${first}` : "Bravo"} ! 🎉 ${what.charAt(0).toUpperCase()}${what.slice(1)} est trouvé${contract === "stage" ? "" : "e"}`;
+  const subject = `${first ? `Bravo ${first}` : "Bravo"} ! ${what.charAt(0).toUpperCase()}${what.slice(1)} est trouvé${contract === "stage" ? "" : "e"}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
 <p>${first ? `Salut ${escapeHtml(first)},` : "Salut,"}</p>
 <p>Félicitations ! C'est Nathan, le fondateur de Stageio : savoir que tu as trouvé ${what} avec nous, c'est la meilleure nouvelle de ma journée.</p>

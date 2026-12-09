@@ -82,7 +82,7 @@ export function renderWelcomeEmail(profile: WelcomeProfile, tier: WelcomeTier) {
     .join("")}</table>
 <p style="margin:18px 0 6px"><strong>Ensuite, on s'occupe du reste&nbsp;:</strong></p>
 <ul style="margin:0;padding-left:20px">${next.map((n) => `<li style="margin:0 0 4px">${escapeHtml(n)}</li>`).join("")}</ul>
-<p style="font-weight:bold;margin:16px 0">🎯 Notre objectif : ${goal} en 2 mois maximum.</p>
+<p style="font-weight:bold;margin:16px 0">Notre objectif : ${goal} en 2 mois maximum.</p>
 <p>Un souci, une question ? Réponds à cet email : je lis tout et je réponds moi-même.</p>
 <p>Nathan, fondateur de Stageio</p>
 <p style="font-size:12px;color:#888;margin-top:24px">${escapeHtml(billing)}<br>${escapeHtml(legal)}</p>

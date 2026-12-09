@@ -109,9 +109,9 @@ const MOBILITY_SUBTEXT: Record<string, string> = {
 // juste à faire sentir que l'app travaille pendant les ~1.8s d'animation.
 // Rayon de la version B, rangé dans la même colonne que la mobilité.
 const QUICK_RADIUS = [
-  { value: "Sur place uniquement", label: "📍 Ma ville" },
-  { value: "Mobile dans la région", label: "🚗 Ma région" },
-  { value: "Mobile en France", label: "🇫🇷 Toute la France" },
+  { value: "Sur place uniquement", label: "Ma ville" },
+  { value: "Mobile dans la région", label: "Ma région" },
+  { value: "Mobile en France", label: "Toute la France" },
 ] as const;
 
 const OUTRO_LOAD_MESSAGES = [
@@ -202,8 +202,7 @@ function TileOption({
           ✓
         </span>
       )}
-      {icon && (
-        <span
+      {icon ? (<span
           aria-hidden
           className="flex items-center justify-center"
           style={{
@@ -215,10 +214,7 @@ function TileOption({
             color: active ? "var(--color-bg)" : "var(--color-accent)",
             fontSize: isLg ? 24 : 18,
           }}
-        >
-          {icon}
-        </span>
-      )}
+        >{icon}</span>) : null}
       <span
         style={{
           fontFamily: "var(--font-heading)",
@@ -971,7 +967,7 @@ export function OnboardingWizard({
                 style={{ margin: "0 0 14px", padding: "12px 14px", borderColor: "var(--color-accent-300)", background: "var(--color-accent-100)" }}
               >
                 <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: "var(--color-accent-800)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                  📌 Ton offre t&apos;attend
+                  Ton offre t&apos;attend
                 </p>
                 <p style={{ margin: "4px 0 0", fontSize: 15.5, fontWeight: 800, lineHeight: 1.3 }}>
                   {fromOffer.title.replace(/\s*\((?:H\/F|F\/H)\)\s*$/i, "")}
@@ -1100,7 +1096,6 @@ export function OnboardingWizard({
                       animationDelay: "0.6s",
                     }}
                   >
-                    <span aria-hidden style={{ fontSize: 16 }}>❤️</span>
                   </div>
                   <div
                     className="lp-float"
@@ -1121,7 +1116,7 @@ export function OnboardingWizard({
                       animationDelay: "0.3s",
                     }}
                   >
-                    ⚡ 2 minutes
+                    2 minutes
                   </div>
                 </div>
                 <div style={{ position: "relative", marginTop: 8 }}>
@@ -1143,9 +1138,9 @@ export function OnboardingWizard({
                 </div>
                 <div className="flex flex-col gap-3.5" style={{ position: "relative", marginTop: 28 }}>
                   {[
-                    ["👆", "Swipe les offres qui te correspondent"],
-                    ["⚡", "Postule en un geste, sans paperasse"],
-                    ["📬", "Suis les réponses des recruteurs au même endroit"],
+                    ["", "Swipe les offres qui te correspondent"],
+                    ["", "Postule en un geste, sans paperasse"],
+                    ["", "Suis les réponses des recruteurs au même endroit"],
                   ].map(([icon, text]) => (
                     <div
                       key={text}
@@ -1160,9 +1155,7 @@ export function OnboardingWizard({
                         textAlign: "left",
                       }}
                     >
-                      <span aria-hidden style={{ fontSize: 22, flexShrink: 0 }}>
-                        {icon}
-                      </span>
+                      {icon ? (<span aria-hidden style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>) : null}
                       {text}
                     </div>
                   ))}
@@ -1193,7 +1186,7 @@ export function OnboardingWizard({
                   <TileOption
                     size="lg"
                     label="Stage de collège ou de lycée"
-                    icon="🎒"
+                    icon=""
                     sub="Stage de 3e, de seconde, de 1re ou de bac pro (PFMP)"
                     active={schoolMode}
                     onClick={() => toggleLookingFor("stage_scolaire")}
@@ -1306,7 +1299,7 @@ export function OnboardingWizard({
                       color: "var(--color-accent-700)",
                     }}
                   >
-                    ✨ Tu as fait le bon choix
+                    Tu as fait le bon choix
                   </motion.p>
                 </div>
                 <button type="button" onClick={goNext} className="btn btn-primary btn-block">
@@ -1323,7 +1316,7 @@ export function OnboardingWizard({
               <div className="flex flex-col gap-4">
                 <StepHeader title="Tu cherches quoi comme job ?" subtitle="Indique le poste qui t'intéresse. Jusqu'à 3 métiers." />
                 <p className="card" style={{ margin: 0, padding: "10px 14px", fontSize: 13.5, textAlign: "center" }}>
-                  💡 Contrat et ville à l&apos;étape suivante.
+                  Contrat et ville à l&apos;étape suivante.
                 </p>
                 <ChipMultiSelectWithCustom
                   options={TARGET_JOBS}
@@ -1334,7 +1327,7 @@ export function OnboardingWizard({
                 />
                 <label className="btn" style={{ alignSelf: "center", cursor: "pointer", border: "1.5px solid var(--color-divider)", background: "var(--color-surface)", fontSize: 14 }}>
                   <input type="file" accept=".pdf,.docx" className="hidden" onChange={(e) => setCvFile(e.target.files?.[0] ?? null)} />
-                  {cvFile ? `✅ CV ajouté : ${cvFile.name.length > 24 ? `${cvFile.name.slice(0, 21)}…` : cvFile.name}` : "📄 Ajouter mon CV (facultatif)"}
+                  {cvFile ? `CV ajouté : ${cvFile.name.length > 24 ? `${cvFile.name.slice(0, 21)}…` : cvFile.name}` : "Ajouter mon CV (facultatif)"}
                 </label>
               </div>
             )}
@@ -1378,7 +1371,7 @@ export function OnboardingWizard({
                             className={on ? "tag" : "tag tag-neutral"}
                             style={{ padding: "8px 14px", fontSize: 14, fontWeight: 700, ...(on ? { background: "var(--color-accent)", color: "var(--color-bg)" } : {}) }}
                           >
-                            {opt.icon} {opt.value}
+                            {opt.value}
                           </button>
                         );
                       })}
@@ -1576,7 +1569,7 @@ export function OnboardingWizard({
                             : {}),
                         }}
                       >
-                        <span aria-hidden>{educationLevel === level ? "✓" : "🎓"}</span>
+                        <span aria-hidden>{educationLevel === level ? "✓" : ""}</span>
                         {level}
                       </button>
                     ))}
@@ -1839,7 +1832,7 @@ export function OnboardingWizard({
                     onChange={(e) => setCvFile(e.target.files?.[0] ?? null)}
                   />
                   <span aria-hidden style={{ fontSize: 34 }}>
-                    {cvFile ? "✅" : "📄"}
+                    {cvFile ? "" : ""}
                   </span>
                   <span style={{ fontFamily: "var(--font-heading)", fontSize: 15, fontWeight: 700 }}>
                     {cvFile ? cvFile.name : "Clique pour choisir ton CV"}
@@ -1858,7 +1851,6 @@ export function OnboardingWizard({
                     Audit noté sur 100 avec conseils
                   </p>
                   <p className="flex items-center gap-2" style={{ margin: 0, fontSize: 13, color: "color-mix(in srgb, var(--color-text) 60%, transparent)" }}>
-                    <span aria-hidden style={{ fontSize: 16 }}>🔒</span>
                     Jamais partagé sans ton accord
                   </p>
                 </div>
@@ -1893,7 +1885,6 @@ export function OnboardingWizard({
                           boxShadow: "var(--shadow-sm)",
                         }}
                       >
-                        <span style={{ fontSize: 30 }}>🎯</span>
                       </div>
                     </div>
                     <p style={{ margin: "24px 0 0", fontSize: 19, fontWeight: 800, letterSpacing: "-0.02em" }}>
@@ -1920,9 +1911,6 @@ export function OnboardingWizard({
 
                 {outroPhase === "error" && (
                   <div className="flex flex-1 flex-col items-center justify-center text-center px-4">
-                    <span aria-hidden style={{ fontSize: 38 }}>
-                      ⚠️
-                    </span>
                     <p style={{ marginTop: 14, fontSize: 15.5, fontWeight: 700 }}>Un problème est survenu</p>
                     {error && (
                       <p
@@ -1974,7 +1962,7 @@ export function OnboardingWizard({
                       fontSize: 30,
                     }}
                   >
-                    🎉
+                   
                   </motion.div>
                   <h1 style={{ fontSize: 26, margin: "14px 0 0" }}>Tout est prêt !</h1>
                   <p
@@ -2018,7 +2006,7 @@ export function OnboardingWizard({
                 >
                   {[
                     {
-                      icon: "🎯",
+                      icon: "",
                       label: "Type de contrat",
                       value: lookingFor.length
                         ? lookingFor.map((t) => CONTRACT_LABEL[t]).join(" + ")
@@ -2026,13 +2014,13 @@ export function OnboardingWizard({
                       onEdit: () => goToStep("looking_for"),
                     },
                     {
-                      icon: "📍",
+                      icon: "",
                       label: "Ville · mobilité",
                       value: (city || "—") + (mobility ? " · " + mobility : ""),
                       onEdit: () => goToStep("city"),
                     },
                     {
-                      icon: "🗂️",
+                      icon: "",
                       label: "Secteurs",
                       value: sectors.length
                         ? sectors.slice(0, 3).join(", ") + (sectors.length > 3 ? ` +${sectors.length - 3}` : "")
@@ -2040,7 +2028,7 @@ export function OnboardingWizard({
                       onEdit: () => goToStep("sectors"),
                     },
                     {
-                      icon: "💼",
+                      icon: "",
                       label: "Métiers visés",
                       value: targetJobs.length
                         ? targetJobs.slice(0, 2).join(", ") +
@@ -2049,14 +2037,14 @@ export function OnboardingWizard({
                       onEdit: () => goToStep("jobs"),
                     },
                     {
-                      icon: "🎓",
+                      icon: "",
                       label: "Niveau",
                       value: [educationLevel, experienceLevel, availabilityLabel].filter(Boolean).join(" · ") || "—",
                       onEdit: () => goToStep("level"),
                     },
                   ].filter((row) => !(variant === "b" && row.label === "Secteurs")).map((row) => (
                     <div key={row.label} className="flex items-start gap-3">
-                      <span
+                      {row.icon ? (<span
                         aria-hidden
                         className="flex items-center justify-center"
                         style={{
@@ -2067,9 +2055,7 @@ export function OnboardingWizard({
                           fontSize: 15,
                           flexShrink: 0,
                         }}
-                      >
-                        {row.icon}
-                      </span>
+                      >{row.icon}</span>) : null}
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p
                           style={{
@@ -2101,7 +2087,7 @@ export function OnboardingWizard({
                           lineHeight: 1,
                         }}
                       >
-                        ✏️
+                       
                       </button>
                     </div>
                   ))}
@@ -2132,7 +2118,7 @@ export function OnboardingWizard({
                     >
                       <div className="flex items-start gap-2">
                         <span aria-hidden style={{ fontSize: 16, lineHeight: 1.3 }}>
-                          {alt ? "📉" : "📈"}
+                          {alt ? "" : ""}
                         </span>
                         <p style={{ fontSize: 12, lineHeight: 1.45, color: "var(--color-accent-2-800)", margin: 0 }}>
                           {alt ? (
@@ -2169,9 +2155,6 @@ export function OnboardingWizard({
             {showChrome && (
               <>
                 <div className="mt-auto flex items-center gap-2.5 pt-8">
-                  <span aria-hidden style={{ fontSize: 15 }}>
-                    🎯
-                  </span>
                   <span style={{ fontSize: 12, fontWeight: 700, color: "var(--color-text)", whiteSpace: "nowrap" }}>
                     Matching précis à{" "}
                     <motion.span

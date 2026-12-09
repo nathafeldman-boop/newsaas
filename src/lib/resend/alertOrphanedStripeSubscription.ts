@@ -29,7 +29,7 @@ export async function alertOrphanedStripeSubscription({
   await resend.emails.send({
     from: `Stageio <${fromEmail}>`,
     to: adminEmails,
-    subject: "⚠️ Abonnement Stripe orphelin après suppression de compte",
+    subject: "Abonnement Stripe orphelin après suppression de compte",
     html: `<p>L'annulation Stripe a échoué pendant la suppression d'un compte, qui a quand même été supprimé (droit à l'effacement RGPD) — cet abonnement continue probablement d'être facturé sans qu'aucun compte ne puisse plus le résilier lui-même.</p>
 <p><strong>À annuler manuellement dans le dashboard Stripe :</strong></p>
 <ul>

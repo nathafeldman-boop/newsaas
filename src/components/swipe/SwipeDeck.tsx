@@ -214,7 +214,7 @@ function MatchModal({
                 fontSize: 30,
               }}
             >
-              🎉
+             
             </span>
             <p
               style={{
@@ -248,7 +248,7 @@ function MatchModal({
               className="btn btn-gradient btn-block"
               style={{ marginTop: 20 }}
             >
-              ✈️ Postuler maintenant
+              Postuler maintenant
             </button>
             <button
               type="button"
@@ -598,7 +598,6 @@ function SwipeDeckInner({
     return (
       <div className="flex flex-1 flex-col items-center justify-center text-center px-6 py-20">
         {applyUi}
-        <p className="text-4xl">🎉</p>
         <h2 style={{ fontSize: 22, marginTop: 16 }}>Tu as vu toutes les offres du moment</h2>
         <p style={{ marginTop: 8, color: "color-mix(in srgb, var(--color-text) 70%, transparent)" }}>
           {eta ? `De nouvelles offres arrivent ${eta}.` : "On en ajoute régulièrement."}
@@ -635,7 +634,7 @@ function SwipeDeckInner({
               className={onSiteOnly ? "mt-3 text-sm font-semibold underline underline-offset-4" : "btn btn-gradient mt-6"}
               onClick={() => void logButtonClick(userId, "interview_practice_cta", { source: "swipe_empty_deck" })}
             >
-              🎤 M&apos;entraîner à l&apos;entretien
+              M&apos;entraîner à l&apos;entretien
             </Link>
             {/* Paquet d'abonné sans écoles ni autres métiers lointains (31/10) : il peut finir plus tôt. */}
             {!onSiteOnly && (
@@ -873,8 +872,8 @@ export function SwipeDeck({
           {!isPremium && (
             <PremiumCtaLink userId={userId} source="swipe_banner" className="tag tag-accent">
               {freeSwipesLeft > 0
-                ? `🔓 ${freeSwipesLeft} swipe${freeSwipesLeft > 1 ? "s" : ""} gratuit${freeSwipesLeft > 1 ? "s" : ""} restant${freeSwipesLeft > 1 ? "s" : ""}`
-                : "🔒 Essai gratuit terminé — passe Premium"}
+                ? `${freeSwipesLeft} swipe${freeSwipesLeft > 1 ? "s" : ""} gratuit${freeSwipesLeft > 1 ? "s" : ""} restant${freeSwipesLeft > 1 ? "s" : ""}`
+                : "Essai gratuit terminé — passe Premium"}
             </PremiumCtaLink>
           )}
           {sectorLabel && <span className="tag tag-neutral">{sectorLabel}</span>}

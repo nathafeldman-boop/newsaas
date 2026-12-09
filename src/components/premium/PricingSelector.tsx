@@ -408,7 +408,7 @@ function OfferTabs({
 
       {welcome && (
         <p style={{ margin: "14px 0 0", fontSize: 14, fontWeight: 700, textAlign: "center", color: "var(--color-accent-700)" }}>
-          {flash ? "🎁 Ton offre de l'email encore" : "🎁 Prix de bienvenue encore"}{" "}
+          {flash ? "Ton offre de l'email encore" : "Prix de bienvenue encore"}{" "}
           <span style={{ fontSize: 20, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{remaining ?? "––:––"}</span>
           <br />
           <span style={{ fontSize: 12.5, fontWeight: 600 }}>
@@ -435,7 +435,7 @@ function OfferTabs({
         className="flex flex-wrap items-center justify-center gap-2"
         style={{ marginTop: 10, fontSize: 11.5, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}
       >
-        <span>🔒 Paiement sécurisé</span>
+        <span>Paiement sécurisé</span>
         <span style={{ opacity: 0.5 }}>·</span>
         <span>{plan === "lifetime" ? "Paiement unique" : "Résiliable à tout moment"}</span>
         <span style={{ opacity: 0.5 }}>·</span>
@@ -580,7 +580,7 @@ function ClassicPricing({
         className="flex flex-wrap items-center justify-center gap-2"
         style={{ marginTop: 10, fontSize: 11.5, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}
       >
-        <span>🔒 Paiement sécurisé par Stripe</span>
+        <span>Paiement sécurisé par Stripe</span>
         <span style={{ opacity: 0.5 }}>·</span>
         <span>{plan === "lifetime" ? "Paiement unique" : "Résiliable à tout moment"}</span>
         <span style={{ opacity: 0.5 }}>·</span>

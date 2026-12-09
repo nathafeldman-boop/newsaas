@@ -86,7 +86,7 @@ export default async function CandidaturePage({
       <div className="card elev-sm mt-4" style={{ padding: "var(--space-6)" }}>
         <div className="flex items-center justify-between">
           <span className="tag tag-accent">
-            {offer.contract_type === "alternance" ? "Alternance" : offer.contract_type === "stage_scolaire" ? "🎒 Stage scolaire" : "Stage"}
+            {offer.contract_type === "alternance" ? "Alternance" : offer.contract_type === "stage_scolaire" ? "Stage scolaire" : "Stage"}
           </span>
           {offer.source === "demo" && (
             <span style={{ fontSize: 12, color: "color-mix(in srgb, var(--color-text) 40%, transparent)" }}>

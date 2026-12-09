@@ -335,7 +335,6 @@ export function SwipeDemo() {
               className="card elev-lg flex h-full w-full flex-col items-center justify-center text-center"
               style={{ padding: "32px 24px" }}
             >
-              <span style={{ fontSize: 36 }}>🎉</span>
               <h3 style={{ fontSize: 19, margin: "14px 0 0" }}>Démo terminée !</h3>
               <p
                 style={{

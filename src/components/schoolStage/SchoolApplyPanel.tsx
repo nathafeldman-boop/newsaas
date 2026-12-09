@@ -67,7 +67,7 @@ export function SchoolApplyPanel({
 
   return (
     <div className="mt-6 flex flex-col gap-3">
-      <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>✍️ Ta lettre pour {company}</p>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Ta lettre pour {company}</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <input value={school} onChange={(e) => setSchool(e.target.value)} placeholder="Ton collège ou ton lycée" style={field} />
         <input value={dates} onChange={(e) => setDates(e.target.value)} placeholder="Dates du stage" style={field} />
@@ -75,10 +75,10 @@ export function SchoolApplyPanel({
       <textarea value={letter} onChange={(e) => setEdited({ key, text: e.target.value })} rows={13} style={{ ...field, lineHeight: 1.5, resize: "vertical" }} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={copy}>
-          {copied ? "✅ Copiée" : "Copier la lettre"}
+          {copied ? "Copiée" : "Copier la lettre"}
         </button>
         <button type="button" className="btn" onClick={print}>
-          🖨️ Imprimer
+          Imprimer
         </button>
       </div>
       {official && applyUrl ? (

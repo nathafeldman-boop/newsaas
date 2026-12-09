@@ -382,7 +382,7 @@ export function CoverLetterPanel({
             style={{ padding: 20, textAlign: "center" }}
           >
             <span aria-hidden style={{ fontSize: 22 }}>
-              🔒
+             
             </span>
             <p style={{ fontSize: 13, margin: 0 }}>
               Candidater (et la lettre de motivation personnalisée qui va avec) est réservé aux membres Premium.
@@ -409,7 +409,7 @@ export function CoverLetterPanel({
                 Réessayer
               </button>
               <button type="button" onClick={() => setShowTemplates(true)} className="btn btn-ghost">
-                📚 Partir d&apos;un modèle
+                Partir d&apos;un modèle
               </button>
             </div>
           </motion.div>
@@ -476,7 +476,7 @@ export function CoverLetterPanel({
             </div>
             {countPlaceholders(letter) > 0 && (
               <div role="status" className="card" style={{ padding: "10px 12px", border: "1.5px solid var(--color-accent)", background: "var(--color-accent-100)" }}>
-                <p style={{ fontSize: 12.5, margin: 0, fontWeight: 800 }}>✍️ À compléter avant d&apos;envoyer ({countPlaceholders(letter)}) :</p>
+                <p style={{ fontSize: 12.5, margin: 0, fontWeight: 800 }}>À compléter avant d&apos;envoyer ({countPlaceholders(letter)}) :</p>
                 <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5, lineHeight: 1.5, listStyle: "disc", display: "grid", gap: 3 }}>
                   {placeholdersIn(letter).map((p) => (
                     <li key={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</li>
@@ -500,7 +500,7 @@ export function CoverLetterPanel({
                 ↻ Régénérer
               </button>
               <button type="button" onClick={() => setShowTemplates((v) => !v)} className="btn btn-ghost" aria-expanded={showTemplates}>
-                📚 Choisir un modèle
+                Choisir un modèle
               </button>
             </div>
 

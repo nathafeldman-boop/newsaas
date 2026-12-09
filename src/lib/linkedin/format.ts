@@ -260,7 +260,7 @@ export function buildPost({ kind, offers, now, target = null, linksInComment = f
   const items = offers.map((offer, i) => {
     const city = cityOf(offer);
     const duration = durationOf(offer);
-    const meta = [`🏢 ${cleanCompany(offer.company)}`, ...(city ? [`📍 ${city}`] : []), `Alternance${duration ? ` ${duration}` : ""}`].join(" · ");
+    const meta = [`${cleanCompany(offer.company)}`, ...(city ? [`${city}`] : []), `Alternance${duration ? ` ${duration}` : ""}`].join(" · ");
     const url = offerLink(offer, campaign);
     return { title: cleanTitle(offer.title), meta, url, index: i + 1 };
   });
@@ -268,14 +268,14 @@ export function buildPost({ kind, offers, now, target = null, linksInComment = f
   const tags = [...BASE_TAGS, ...(target?.hashtags ?? [])].join(" ");
   const source = `Sources des offres : ${sourceLine(offers)}.`;
 
-  const body = items.map((it) => (linksInComment ? `${it.index}. ${it.title}\n${it.meta}` : `${it.index}. ${it.title}\n${it.meta}\n👉 ${it.url}`)).join("\n\n");
+  const body = items.map((it) => (linksInComment ? `${it.index}. ${it.title}\n${it.meta}` : `${it.index}. ${it.title}\n${it.meta}\n${it.url}`)).join("\n\n");
   const text = linksInComment
-    ? [hook, intro, body, "Les liens vers chaque offre sont dans le premier commentaire 👇", source, tags].join("\n\n")
+    ? [hook, intro, body, "Les liens vers chaque offre sont dans le premier commentaire", source, tags].join("\n\n")
     : [hook, intro, body, `${closing} : ${landingUrl}`, source, tags].join("\n\n");
   const comment = linksInComment
     ? [
         "Les offres, avec le lien vers chaque fiche :",
-        items.map((it) => `${it.index}. ${it.title} (${it.meta.split(" · ")[0].replace("🏢 ", "")}) : ${it.url}`).join("\n"),
+        items.map((it) => `${it.index}. ${it.title} (${it.meta.split(" · ")[0]}) : ${it.url}`).join("\n"),
         `${closing} : ${landingUrl}`,
       ].join("\n\n")
     : null;

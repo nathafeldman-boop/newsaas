@@ -41,7 +41,7 @@ export default async function PaiementRecuPage({ searchParams }: { searchParams:
         </Link>
       </nav>
       <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-5 py-10 text-center">
-        <p style={{ fontSize: 40, margin: 0 }}>{paid ? "🎉" : "⏳"}</p>
+        <p style={{ fontSize: 40, margin: 0 }}>{paid ? "" : ""}</p>
         <h1 style={{ fontSize: 24, margin: "14px 0 0" }}>{paid ? "Paiement reçu, ton accès est actif" : "Paiement en cours de validation"}</h1>
         <p style={{ fontSize: 14, lineHeight: 1.55, margin: "10px 0 0", color: muted }}>
           {paid ? "Connecte-toi pour en profiter" : "Ton accès s'ouvre dès que Stripe confirme le paiement. Connecte-toi pour le voir"}

@@ -8,10 +8,10 @@ import type { ContractType } from "@/types/database";
 // niveau.
 
 export const PASS_REASONS = {
-  loin: { label: "Trop loin", icon: "📍" },
-  metier: { label: "Pas mon métier", icon: "🧭" },
-  niveau: { label: "Pas mon niveau", icon: "🎓" },
-  contrat: { label: "Mauvais contrat", icon: "📄" },
+  loin: { label: "Trop loin", icon: "" },
+  metier: { label: "Pas mon métier", icon: "" },
+  niveau: { label: "Pas mon niveau", icon: "" },
+  contrat: { label: "Mauvais contrat", icon: "" },
 } as const;
 export type PassReason = keyof typeof PASS_REASONS;
 

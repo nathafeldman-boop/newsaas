@@ -157,9 +157,7 @@ export function InfoCell({
 }) {
   return (
     <div style={{ minWidth: 0, background: "var(--color-bg)", borderRadius: 14, padding: "10px 10px 9px" }}>
-      <span aria-hidden style={{ fontSize: 15, display: "flex", color: "var(--color-accent-700)" }}>
-        {icon}
-      </span>
+      {icon ? (<span aria-hidden style={{ fontSize: 15, display: "flex", color: "var(--color-accent-700)" }}>{icon}</span>) : null}
       <p
         style={{
           margin: "5px 0 0",
@@ -276,7 +274,7 @@ export function OfferCardContent({
               padding: "4px 9px",
             }}
           >
-            🔒 Premium
+            Premium
           </span>
         )}
         <div
@@ -436,7 +434,7 @@ export function OfferCardContent({
                 color: "var(--color-accent-700)",
               }}
             >
-              🔒 Description complète avec Premium
+              Description complète avec Premium
             </span>
           ) : (
             !detailsOpen && (

@@ -112,9 +112,9 @@ function NextButton({ onClick, children = "Continuer" }: { onClick: () => void; 
 const CRITERIA = ["Offres réunies", "Triées pour ton profil", "Lettre prête pour chaque offre", "Suivi au même endroit"] as const;
 
 const APPROACHES = [
-  { icon: "🚪", label: "Porte-à-porte", done: [false, false, false, false], color: "#e5484d" },
-  { icon: "💻", label: "Sites d'emploi", done: [true, true, false, false], color: "#f5a623" },
-  { icon: "⚡", label: "Stageio", done: [true, true, true, true], color: "#0f9c56" },
+  { icon: "", label: "Porte-à-porte", done: [false, false, false, false], color: "#e5484d" },
+  { icon: "", label: "Sites d'emploi", done: [true, true, false, false], color: "#f5a623" },
+  { icon: "", label: "Stageio", done: [true, true, true, true], color: "#0f9c56" },
 ] as const;
 
 // Graphique en barres (19/11, Nathan : « fais plutôt un graphique ») : une
@@ -181,7 +181,7 @@ export function ProofCompare({ onNext }: { onNext: () => void }) {
                   }}
                 />
                 <div style={{ height: 34, flexShrink: 0, display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: 5, fontSize: 11.5, fontWeight: 800, textAlign: "center", lineHeight: 1.15 }}>
-                  {ap.icon} {ap.label}
+                  {ap.label}
                 </div>
               </div>
             );
@@ -199,8 +199,8 @@ export function ProofCompare({ onNext }: { onNext: () => void }) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr repeat(3, 40px)", alignItems: "center", rowGap: 6, fontSize: 12.5 }}>
             <span />
             {APPROACHES.map((ap) => (
-              <span key={ap.label} aria-label={ap.label} style={{ textAlign: "center", fontSize: 15 }}>
-                {ap.icon}
+              <span key={ap.label} aria-label={ap.label} title={ap.label} style={{ display: "flex", justifyContent: "center" }}>
+                <span style={{ width: 12, height: 12, borderRadius: "50%", background: ap.color }} />
               </span>
             ))}
             {CRITERIA.map((c, k) => (
@@ -313,7 +313,7 @@ export function ProofReviews({ data, onNext }: { data: ProofData; onNext: () => 
           transition={{ delay: 0.6 }}
           style={{ fontSize: 15, fontWeight: 800, margin: "18px 0 0", padding: "8px 16px", borderRadius: 999, background: "var(--color-surface)" }}
         >
-          ✨ À ton tour
+          À ton tour
         </motion.p>
       </div>
       <NextButton onClick={onNext} />
@@ -370,7 +370,7 @@ function DemoFilm({ time }: { time: number }) {
           </div>
           <div style={{ padding: "9px 9px 12px" }}>
             <div style={{ fontSize: 12, fontWeight: 800, color: "#0f2e1d", lineHeight: 1.2 }}>Vendeur·se en CDI</div>
-            <div style={{ fontSize: 9, color: "#4b6658", marginTop: 3 }}>📍 Lyon · Débutant accepté</div>
+            <div style={{ fontSize: 9, color: "#4b6658", marginTop: 3 }}>Lyon · Débutant accepté</div>
             <div style={{ display: "flex", gap: 4, marginTop: 7 }}>
               {["CDI", "Temps plein", "Débutant"].map((x) => (
                 <span key={x} style={{ fontSize: 8, fontWeight: 800, background: "#e3f5ea", color: "#0b6b3c", borderRadius: 6, padding: "2px 5px" }}>{x}</span>
@@ -382,7 +382,7 @@ function DemoFilm({ time }: { time: number }) {
           </div>
           {time > 0.7 && (
             <div style={{ position: "absolute", top: 62, right: 8, transform: "rotate(12deg)", background: "#fff", border: "2.5px solid #13a05b", color: "#13a05b", borderRadius: 7, padding: "1px 7px", fontSize: 13, fontWeight: 900, opacity: Math.min(1, (time - 0.7) / 0.3) }}>
-              LIKE ❤️
+              LIKE
             </div>
           )}
         </div>
@@ -405,7 +405,7 @@ function DemoFilm({ time }: { time: number }) {
       {/* La lettre s'écrit */}
       {letter && (
         <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 220, damping: 22 }} style={{ position: "absolute", left: 8, right: 8, top: 52, bottom: 14, background: "#fff", borderRadius: 12, padding: "10px 9px", boxShadow: "0 8px 20px rgba(19,43,51,.14)" }}>
-          <div style={{ fontSize: 9, fontWeight: 800, color: "#0b6b3c", background: "#e3f5ea", borderRadius: 6, padding: "2px 6px", display: "inline-block" }}>✨ Lettre prête</div>
+          <div style={{ fontSize: 9, fontWeight: 800, color: "#0b6b3c", background: "#e3f5ea", borderRadius: 6, padding: "2px 6px", display: "inline-block" }}>Lettre prête</div>
           <div style={{ fontSize: 9.5, fontWeight: 800, color: "#0f2e1d", marginTop: 8 }}>Madame, Monsieur,</div>
           {lines.map((w, i) => {
             const fill = Math.min(1, Math.max(0, typed * lines.length - i));
@@ -517,7 +517,7 @@ export function PledgeDone({ contractLabel, onNext }: { contractLabel: string; o
             <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </motion.div>
-        {["🎯", "🚀", "✨"].map((e, i) => (
+        {["", "", ""].map((e, i) => (
           <motion.span
             key={e}
             aria-hidden
@@ -598,7 +598,7 @@ export function ProofWeek({ data, onNext }: { data: ProofData; onNext: () => voi
       <div className="flex flex-1 flex-col items-center justify-center text-center" style={{ position: "relative" }}>
         <Kicker>Tu n&apos;es pas seul·e</Kicker>
         <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} aria-hidden style={{ fontSize: 54, marginTop: 10 }}>
-          🇫🇷
+         
         </motion.div>
         {shown > 0 ? (
           <>
@@ -617,7 +617,7 @@ export function ProofWeek({ data, onNext }: { data: ProofData; onNext: () => voi
           transition={{ delay: 0.8 }}
           style={{ fontSize: 15, fontWeight: 800, margin: "20px 0 0", padding: "8px 16px", borderRadius: 999, background: "var(--color-accent-100)", color: "var(--color-accent-800)" }}
         >
-          ✨ Et maintenant, toi
+          Et maintenant, toi
         </motion.p>
       </div>
       <NextButton onClick={onNext} />

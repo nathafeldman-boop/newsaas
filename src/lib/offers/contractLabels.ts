@@ -47,7 +47,7 @@ export function contractNouns(lookingFor: ContractType[], possessive: "ton" | "l
   return words.length === 1 ? words[0] : `${words.slice(0, -1).join(", ")} ou ${words[words.length - 1]}`;
 }
 
-export const CONTRACT_ICON: Record<ContractType, string> = { cdi: "💼", cdd: "⏱️", alternance: "🎯", stage: "🌱", stage_scolaire: "🎒" };
+export const CONTRACT_ICON: Record<ContractType, string> = { cdi: "", cdd: "", alternance: "", stage: "", stage_scolaire: "" };
 export const CONTRACT_SUB: Record<ContractType, string> = {
   cdi: "Un premier emploi durable, ouvert aux débutants.",
   cdd: "Un contrat de quelques mois, ouvert aux débutants.",

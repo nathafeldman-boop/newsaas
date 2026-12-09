@@ -18,7 +18,7 @@ export default function CompteSupprimePage() {
       </nav>
 
       <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-5 py-10 text-center">
-        <p style={{ fontSize: 40, margin: 0 }}>✅</p>
+        <p style={{ fontSize: 40, margin: 0 }}></p>
         <h1 style={{ fontSize: 24, margin: "14px 0 0" }}>Ton compte a été supprimé</h1>
         <p
           style={{

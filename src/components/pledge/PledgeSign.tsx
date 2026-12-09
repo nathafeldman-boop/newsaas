@@ -82,7 +82,7 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
       >
         Avant de commencer
       </motion.p>
-      <h1 style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "6px 0 0" }}>Notre contrat 🤝</h1>
+      <h1 style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.2, margin: "6px 0 0" }}>Notre contrat</h1>
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -180,7 +180,7 @@ export function PledgeSign({ userId, contractLabel, onSigned }: { userId: string
       </button>
 
       <p style={{ fontSize: 15, fontWeight: 700, margin: "18px 0 0", minHeight: 22 }}>
-        {signed ? "C'est signé ✍️" : progress > 0 ? "Garde ton doigt dessus…" : "Maintiens ton doigt sur l'empreinte pour signer"}
+        {signed ? "C'est signé" : progress > 0 ? "Garde ton doigt dessus…" : "Maintiens ton doigt sur l'empreinte pour signer"}
       </p>
       <p style={{ fontSize: 11.5, margin: "10px 0 0", color: "color-mix(in srgb, var(--color-text) 50%, transparent)" }}>
         Engagement symbolique : il ne te fait rien payer et aucune empreinte n&apos;est enregistrée.

@@ -32,10 +32,10 @@ export function GuaranteeCard({
       className="card"
       style={{ marginTop: 24, width: "100%", padding: "16px 16px", textAlign: "left", fontSize: 13.5, lineHeight: 1.5 }}
     >
-      <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>🛡️ Ta garantie remboursé</p>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>Ta garantie remboursé</p>
       {status.requestedAt ? (
         <p style={{ margin: "6px 0 0" }}>
-          ✅ Demande reçue le {formatParis(new Date(status.requestedAt))}. On te rembourse sous {GUARANTEE_REFUND_DAYS} jours
+          Demande reçue le {formatParis(new Date(status.requestedAt))}. On te rembourse sous {GUARANTEE_REFUND_DAYS} jours
           sur ta carte.
         </p>
       ) : phase === "closed" ? (

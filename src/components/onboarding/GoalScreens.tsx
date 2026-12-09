@@ -15,9 +15,9 @@ import { GUARANTEE_48H_APPLICATIONS } from "@/lib/premium/guaranteeTerms";
 export type InterviewGoal = "today" | "week" | "month";
 
 const GOALS: { id: InterviewGoal; label: string; sub: string; badge: string; badgeBg: string; badgeFg: string; emoji: string }[] = [
-  { id: "today", label: "Aujourd'hui", sub: "Je veux décrocher un entretien dès maintenant", badge: "AMBITIEUX", badgeBg: "#fde68a", badgeFg: "#7c4a03", emoji: "🔥" },
-  { id: "week", label: "Cette semaine", sub: "Un entretien dans les prochains jours", badge: "GARANTIE 48 H", badgeBg: "var(--color-accent)", badgeFg: "var(--color-bg)", emoji: "🛡️" },
-  { id: "month", label: "Ce mois-ci", sub: "Pas pressé(e), je verrai bien", badge: "DÉFAITISTE", badgeBg: "#fde2e1", badgeFg: "#9f1d1d", emoji: "🐢" },
+  { id: "today", label: "Aujourd'hui", sub: "Je veux décrocher un entretien dès maintenant", badge: "AMBITIEUX", badgeBg: "#fde68a", badgeFg: "#7c4a03", emoji: "" },
+  { id: "week", label: "Cette semaine", sub: "Un entretien dans les prochains jours", badge: "GARANTIE 48 H", badgeBg: "var(--color-accent)", badgeFg: "var(--color-bg)", emoji: "" },
+  { id: "month", label: "Ce mois-ci", sub: "Pas pressé(e), je verrai bien", badge: "DÉFAITISTE", badgeBg: "#fde2e1", badgeFg: "#9f1d1d", emoji: "" },
 ];
 
 export function GoalScreen({ value, onPick }: { value: InterviewGoal | null; onPick: (goal: InterviewGoal) => void }) {
@@ -34,7 +34,7 @@ export function GoalScreen({ value, onPick }: { value: InterviewGoal | null; onP
           boxShadow: "0 12px 30px -14px rgba(15,81,50,.6)",
         }}
       >
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, opacity: 0.85 }}>🎯 TON OBJECTIF</p>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, opacity: 0.85 }}>TON OBJECTIF</p>
         <h1 style={{ margin: "8px 0 0", fontSize: 27, lineHeight: 1.15, color: "#fff" }}>Quand veux-tu ton premier entretien&nbsp;?</h1>
       </motion.div>
 
@@ -78,9 +78,7 @@ export function GoalScreen({ value, onPick }: { value: InterviewGoal | null; onP
                 {g.badge}
               </span>
               <span className="flex items-center gap-3">
-                <span aria-hidden style={{ fontSize: 30 }}>
-                  {g.emoji}
-                </span>
+                {g.emoji ? (<span aria-hidden style={{ fontSize: 30 }}>{g.emoji}</span>) : null}
                 <span className="flex flex-col">
                   <span style={{ fontSize: 19, fontWeight: 800 }}>{g.label}</span>
                   <span style={{ fontSize: 13.5, color: "color-mix(in srgb, var(--color-text) 62%, transparent)" }}>{g.sub}</span>
@@ -153,7 +151,7 @@ export function PotentialScreen({ goal, contractLabel, counts, onNext }: { goal:
       <AnimatePresence mode="wait">
         {!done ? (
           <motion.div key="scan" exit={{ opacity: 0, y: -10 }} className="flex flex-1 flex-col justify-center">
-            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, color: "var(--color-accent)" }}>⚡ CALCUL DE TON POTENTIEL</p>
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, color: "var(--color-accent)" }}>CALCUL DE TON POTENTIEL</p>
             <h1 style={{ fontSize: 26, margin: "8px 0 0", lineHeight: 1.18 }}>On analyse le marché pour toi…</h1>
             <div style={{ marginTop: 22, height: 12, borderRadius: 999, background: "color-mix(in srgb, var(--color-text) 10%, transparent)", overflow: "hidden" }}>
               <motion.div animate={{ width: `${progress}%` }} transition={{ duration: 0.6 }} style={{ height: "100%", borderRadius: 999, background: "linear-gradient(90deg, var(--color-accent), #34d399)" }} />
@@ -167,14 +165,14 @@ export function PotentialScreen({ goal, contractLabel, counts, onNext }: { goal:
                   animate={{ opacity: i <= step ? 1 : 0.3 }}
                   style={{ margin: 0, fontSize: 15, fontWeight: 600 }}
                 >
-                  {i < step ? "✅" : i === step ? "⏳" : "◻️"} {s}
+                  {i < step ? "" : i === step ? "" : "◻️"} {s}
                 </motion.p>
               ))}
             </div>
           </motion.div>
         ) : (
           <motion.div key="result" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-1 flex-col">
-            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, color: "var(--color-accent)" }}>⚡ TON POTENTIEL</p>
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, color: "var(--color-accent)" }}>TON POTENTIEL</p>
             <h1 style={{ fontSize: 26, margin: "8px 0 0", lineHeight: 1.18 }}>Tu as de quoi décrocher ton entretien.</h1>
 
             <div className="grid grid-cols-2 gap-3" style={{ marginTop: 18 }}>
@@ -210,7 +208,7 @@ export function PotentialScreen({ goal, contractLabel, counts, onNext }: { goal:
                 <Counter to={OBJECTIVE[goal].interviews} />
               </span>
               <span style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>
-                entretiens {OBJECTIVE[goal].when} : c&apos;est ton objectif. Voici comment t&apos;en donner les moyens 👇
+                entretiens {OBJECTIVE[goal].when} : c&apos;est ton objectif. Voici comment t&apos;en donner les moyens
               </span>
             </motion.div>
 
@@ -220,7 +218,7 @@ export function PotentialScreen({ goal, contractLabel, counts, onNext }: { goal:
               transition={{ delay: 0.55 }}
               style={{ marginTop: 12, borderRadius: 18, padding: "16px 16px", background: "linear-gradient(135deg, #0f5132, var(--color-accent))", color: "#fff" }}
             >
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, opacity: 0.85 }}>🚀 TON PLAN ({GOALS.find((g) => g.id === goal)?.label.toUpperCase()})</p>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, opacity: 0.85 }}>TON PLAN ({GOALS.find((g) => g.id === goal)?.label.toUpperCase()})</p>
               <p style={{ margin: "6px 0 0", fontSize: 20, fontWeight: 900 }}>{p.title}</p>
               <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.45, opacity: 0.92 }}>{p.detail}</p>
             </motion.div>

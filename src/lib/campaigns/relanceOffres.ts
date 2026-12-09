@@ -592,7 +592,7 @@ export function renderNewsEmail(p: CampaignProfile, catalog: Catalog, variant: N
       `C'est Nathan, de Stageio. Petite question : tu cherches toujours ${search} ?`,
       `Si oui, il y a en ce moment ${offersLineHtml} sur Stageio.`,
     ];
-    const after = "Et si tu as trouvé : bravo 🎉 Tu peux ignorer ce message.";
+    const after = "Et si tu as trouvé : bravo Tu peux ignorer ce message.";
     bodyHtml = `${lines.map((l) => `<p>${l}</p>`).join("\n")}\n${button(ctaUrl, "Voir mes offres")}\n<p>${after}</p>`;
     bodyText = [...lines.map(strip), "", `Voir mes offres : ${ctaUrl}`, "", after];
     signoff = ["Nathan"];
@@ -682,9 +682,9 @@ ${button(ctaUrl, "Voir toutes mes offres")}`;
       : "Ça fait un moment qu'on ne t'a pas vu sur Stageio. Voilà ce que tu as raté.";
 
     bodyHtml = `<p>${absence}</p>
-<p style="margin:20px 0 4px;font-weight:bold">📬 Les offres</p>
+<p style="margin:20px 0 4px;font-weight:bold">Les offres</p>
 <p style="margin-top:0">${offersHtml}</p>
-<p style="margin:20px 0 4px;font-weight:bold">✨ Les nouveautés</p>
+<p style="margin:20px 0 4px;font-weight:bold">Les nouveautés</p>
 <ul style="margin-top:0;padding-left:20px">
 ${news.map((n) => `<li style="margin-bottom:6px">${n.html}</li>`).join("\n")}
 </ul>

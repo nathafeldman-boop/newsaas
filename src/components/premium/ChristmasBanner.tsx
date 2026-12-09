@@ -18,7 +18,7 @@ export function ChristmasReminder({ now }: { now: number }) {
       role="note"
       style={{ margin: "12px 0 0", padding: "8px 12px", borderRadius: 12, background: "#b3261e", color: "#fff", fontSize: 13, fontWeight: 800, textAlign: "center" }}
     >
-      🎄 Offre de Noël : ces prix augmentent après Noël · plus que {days} jour{days > 1 ? "s" : ""}
+      Offre de Noël : ces prix augmentent après Noël · plus que {days} jour{days > 1 ? "s" : ""}
     </p>
   );
 }
@@ -38,7 +38,6 @@ export function ChristmasBanner({ now }: { now: number }) {
         color: "#fff",
       }}
     >
-      <span aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>🎄</span>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", opacity: 0.9 }}>
           Offre de Noël · plus que {days} jour{days > 1 ? "s" : ""}

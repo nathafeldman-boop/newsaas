@@ -36,7 +36,7 @@ export default async function ParentConsentPage({ searchParams }: { searchParams
         ) : q.merci || p!.parent_consent_at ? (
           <>
             <p className="text-4xl" style={{ margin: 0 }}>
-              ✅
+             
             </p>
             <h1 style={{ fontSize: 21, margin: "10px 0 0" }}>Merci, c&apos;est enregistré</h1>
             <p style={{ fontSize: 14, lineHeight: 1.5, margin: "8px 0 0", ...muted }}>

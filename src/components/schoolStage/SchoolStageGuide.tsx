@@ -148,7 +148,7 @@ export async function SchoolStageGuide({ level }: { level: SchoolStageLevel }) {
     <main className="mx-auto w-full max-w-[760px] px-5 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <p className="tag tag-accent" style={{ fontSize: 12.5 }}>
-        🎒 {info.label}
+        {info.label}
       </p>
       <h1 style={{ fontSize: 30, margin: "12px 0 0", lineHeight: 1.15 }}>{g.title}</h1>
       <p style={{ fontSize: 16, lineHeight: 1.55, margin: "12px 0 0", ...muted }}>{guide?.intro[0] ?? g.intro}</p>

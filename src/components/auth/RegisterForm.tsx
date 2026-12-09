@@ -148,7 +148,7 @@ export function RegisterForm({
             aria-hidden
             style={{ fontSize: 40, marginBottom: 14 }}
           >
-            📬
+           
           </motion.div>
           <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0 }}>Vérifie ta boîte mail</h1>
           <p style={{ fontSize: 14.5, lineHeight: 1.5, margin: "8px 0 26px", color: "color-mix(in srgb, var(--color-text) 65%, transparent)" }}>
@@ -219,7 +219,7 @@ export function RegisterForm({
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {referredByCode && (
           <p className="tag tag-accent" style={{ padding: "7px 12px", fontSize: 12 }}>
-            Tu as été invité·e avec le code <b>&nbsp;{referredByCode}</b> 🎉
+            Tu as été invité·e avec le code <b>&nbsp;{referredByCode}</b>
           </p>
         )}
 

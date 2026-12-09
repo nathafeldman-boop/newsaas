@@ -53,7 +53,7 @@ export async function scheduleCheckoutReminder(params: {
   const { data, error } = await resend.emails.send({
     from: `Stageio <${fromEmail}>`,
     to: params.email,
-    subject: "Tu y étais presque 👀",
+    subject: "Tu y étais presque",
     scheduledAt: new Date(Date.now() + (params.delayMs ?? CHECKOUT_REMINDER_DELAY_MS)).toISOString(),
     html: `<p>Salut${firstName ? ` ${firstName}` : ""},</p>
 <p>Tu étais à deux doigts de débloquer ${plan}. Le paiement n'a pas été finalisé : rien n'a été débité.</p>

@@ -54,7 +54,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!premium) {
     return (
       <div className="mx-auto w-full max-w-[520px] text-center" style={{ padding: "40px 0" }}>
-        <p style={{ fontSize: 40, margin: 0 }}>🎯</p>
+        <p style={{ fontSize: 40, margin: 0 }}></p>
         <h1 style={{ fontSize: 24, margin: "12px 0 0" }}>Dashboard Premium</h1>
         <p
           style={{
@@ -74,7 +74,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           className="btn btn-primary mt-5"
           style={{ whiteSpace: "nowrap" }}
         >
-          🔓 Débloquer avec Premium ({PREMIUM_PRICE_LINE})
+          Débloquer avec Premium ({PREMIUM_PRICE_LINE})
         </PremiumCtaLink>
       </div>
     );
@@ -216,7 +216,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {checklistLeft.length > 0 && (
         <div className="card elev-sm mt-6" style={{ padding: "var(--space-6)" }}>
-          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>🚀 Prêt à postuler</p>
+          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Prêt à postuler</p>
           <p style={{ fontSize: 13, margin: "4px 0 0", ...mutedText }}>
             {checklist.length - checklistLeft.length}/{checklist.length} fait. Complète le reste : tes candidatures partent ensuite en un clic.
           </p>
@@ -228,7 +228,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 className="flex items-start gap-2.5 no-underline"
                 style={{ color: "inherit", opacity: c.done ? 0.55 : 1, pointerEvents: c.done ? "none" : undefined }}
               >
-                <span aria-hidden style={{ fontSize: 15, lineHeight: 1.4 }}>{c.done ? "✅" : "⬜"}</span>
+                <span aria-hidden style={{ fontSize: 15, lineHeight: 1.4 }}>{c.done ? "" : "⬜"}</span>
                 <span style={{ fontSize: 13.5, lineHeight: 1.4 }}>
                   <strong style={{ textDecoration: c.done ? "line-through" : undefined }}>{c.label}</strong>
                   {!c.done && <span style={mutedText}> · {c.hint}</span>}
@@ -240,7 +240,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <div className="card elev-sm mt-6" style={{ padding: "var(--space-6)" }}>
-        <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>📈 Tes résultats</p>
+        <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Tes résultats</p>
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
             <p style={{ fontFamily: "var(--font-heading)", fontSize: 26, margin: 0 }}>{results.sentTotal}</p>
@@ -288,7 +288,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {interviewApps.length > 0 && (
         <div className="card elev-sm mt-5" style={{ padding: "var(--space-6)", background: "color-mix(in srgb, var(--color-accent-2) 8%, var(--color-surface))" }}>
-          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>🎤 Entretien{interviewApps.length > 1 ? "s" : ""} en vue</p>
+          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Entretien{interviewApps.length > 1 ? "s" : ""} en vue</p>
           <div className="flex flex-col gap-2.5" style={{ marginTop: 12 }}>
             {interviewApps.map((a) => {
               const offer = interviewOffers.find((o) => o.id === a.offer_id);
@@ -315,7 +315,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {results.accepted > 0 && (
         <div className="card elev-sm mt-5" style={{ padding: "var(--space-6)" }}>
-          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>🎉 Réponse positive : les prochaines étapes</p>
+          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Réponse positive : les prochaines étapes</p>
           <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: "10px 0 0" }}>
             1. Confirme ton accord par écrit à l&apos;entreprise.
             <br />
@@ -328,7 +328,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {winKind && myLink && !signed && (
         <div className="card elev-sm mt-5" style={{ padding: "var(--space-6)" }}>
-          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>💚 Un pote cherche encore ?</p>
+          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Un pote cherche encore ?</p>
           <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "6px 0 0", ...mutedText }}>
             {winKind === "signe" ? "Bravo pour ta réponse positive !" : "Bravo pour ton entretien !"} Si un ami galère à trouver son {contract}, envoie-lui ce message : il arrive sur Stageio avec ton lien.
           </p>
@@ -337,7 +337,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <div className="card elev-sm mt-5" style={{ padding: "var(--space-6)" }}>
-        <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>🏢 Candidatures spontanées</p>
+        <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Candidatures spontanées</p>
         <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "6px 0 0" }}>
           Beaucoup de contrats se signent sans annonce. Des entreprises près de chez toi recrutent des alternants dans ton métier : envoie-leur ta
           candidature en un clic.
@@ -357,13 +357,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {actionPlan.length > 0 && (
         <div className="card elev-sm mt-6" style={{ padding: "var(--space-6)" }}>
-          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>🎯 Aujourd&apos;hui</p>
+          <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>Aujourd&apos;hui</p>
           <div className="flex flex-col gap-2.5" style={{ marginTop: 12 }}>
             {actionPlan.map((item) => (
               <div key={item.text} className="flex items-start gap-2.5">
-                <span aria-hidden style={{ fontSize: 15, lineHeight: 1.4 }}>
-                  {item.icon}
-                </span>
+                {item.icon ? (<span aria-hidden style={{ fontSize: 15, lineHeight: 1.4 }}>{item.icon}</span>) : null}
                 <p style={{ fontSize: 13.5, lineHeight: 1.4, margin: 0 }}>{item.text}</p>
               </div>
             ))}
@@ -397,7 +395,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <div className="card elev-sm mt-5" style={{ padding: "var(--space-6)" }}>
         <p style={{ fontFamily: "var(--font-heading)", fontSize: 17, margin: 0 }}>
-          📋 Suivi de tes candidatures
+          Suivi de tes candidatures
         </p>
         <div className="mt-4 grid grid-cols-3 gap-4">
           <div>
@@ -459,7 +457,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           className="btn btn-secondary"
           style={{ marginTop: 10, padding: "8px 14px", fontSize: 13 }}
         >
-          ✉️ Écrire à Nathan
+          Écrire à Nathan
         </a>
       </div>
 

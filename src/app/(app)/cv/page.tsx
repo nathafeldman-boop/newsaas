@@ -41,7 +41,7 @@ export default async function CvPage() {
         style={{ flexDirection: "row", padding: "14px 16px", textDecoration: "none", color: "inherit", border: "1.5px solid var(--color-accent)", background: "var(--color-accent-100)" }}
       >
         <span aria-hidden style={{ fontSize: 28 }}>
-          📄
+         
         </span>
         <span style={{ flex: 1 }}>
           <strong style={{ display: "block", fontSize: 15 }}>Crée ton CV avec un modèle</strong>

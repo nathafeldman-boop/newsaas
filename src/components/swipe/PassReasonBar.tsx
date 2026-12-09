@@ -98,7 +98,7 @@ export function PassReasonBar({
                     className="tag tag-neutral"
                     style={{ cursor: "pointer", border: "1px solid var(--color-divider)", fontSize: 12.5, padding: "6px 10px" }}
                   >
-                    <span aria-hidden>{r.icon}</span> {r.label}
+                    {r.icon ? (<span aria-hidden>{r.icon}</span>) : null} {r.label}
                   </button>
                 ))}
               </div>
