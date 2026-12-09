@@ -25,7 +25,11 @@ export const STEP_IDS = [
   "level",
   "dispo",
   "blockers",
+  "help_blockers",
+  "find_when",
   "search_since",
+  "struggle",
+  "help_struggle",
   "urgency",
   "source",
   "proof_demo",
@@ -40,7 +44,7 @@ export const STEP_IDS = [
 ] as const;
 
 /** Écrans sans question (pas de barre de progression, pas de « Continuer » commun). */
-export const NO_CHROME_STEPS: readonly StepId[] = ["intro", "trust", "proof_offers", "proof_week", "proof_compare", "proof_reviews", "proof_demo", "urgency", "radar", "goal", "potential", "outro", "pledge", "pledge_done"];
+export const NO_CHROME_STEPS: readonly StepId[] = ["intro", "trust", "proof_offers", "proof_week", "proof_compare", "proof_reviews", "proof_demo", "urgency", "radar", "goal", "potential", "outro", "pledge", "pledge_done", "help_blockers", "help_struggle"];
 export type StepId = (typeof STEP_IDS)[number];
 
 export const STEP_LABELS: Record<StepId, string> = {
@@ -59,7 +63,11 @@ export const STEP_LABELS: Record<StepId, string> = {
   level: "Ton niveau",
   dispo: "Disponibilité",
   blockers: "Ce qui te bloque",
+  help_blockers: "Réponse : ce qui te bloque",
+  find_when: "Pour quand",
   search_since: "Depuis quand tu cherches",
+  struggle: "Là où tu as le plus de mal",
+  help_struggle: "Réponse : là où tu as le plus de mal",
   urgency: "Le temps presse",
   source: "Tu nous as connus comment",
   cv: "Ton CV",

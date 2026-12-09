@@ -1,5 +1,6 @@
 "use client";
 
+import { AnswerProof, type HelpKey } from "@/components/onboarding/AnswerProof";
 import { useEffect, useRef, useState } from "react";
 import { requestNow } from "@/lib/applications/status";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
@@ -294,7 +295,21 @@ export const SEARCH_SINCE_OPTIONS = [
   { value: "3m+", label: "Plus de 3 mois", sub: "Il faut changer de méthode" },
 ] as const;
 
-async function logOnboardingAnswer(userId: string, question: "blockers" | "search_since", answer: string | string[]) {
+export const FIND_WHEN_OPTIONS = [
+  { value: "asap", label: "Le plus vite possible", sub: "Cette semaine, idéalement" },
+  { value: "month", label: "Ce mois-ci", sub: "Avant la fin du mois" },
+  { value: "3m", label: "D'ici 3 mois", sub: "J'ai un peu de marge" },
+  { value: "later", label: "Pour la rentrée", sub: "Septembre ou plus tard" },
+] as const;
+export const STRUGGLE_OPTIONS = [
+  { value: "cv", label: "Mon CV", sub: "Il ne ressort pas" },
+  { value: "letters", label: "Les lettres", sub: "Trop longues à écrire" },
+  { value: "no_offers", label: "Trouver des offres", sub: "Pas assez près de chez moi" },
+  { value: "interview", label: "Les entretiens", sub: "Je stresse ou je bloque" },
+  { value: "follow_up", label: "Relancer et suivre", sub: "Je m'y perds" },
+] as const;
+
+async function logOnboardingAnswer(userId: string, question: "blockers" | "search_since" | "find_when" | "struggle", answer: string | string[]) {
   const { error } = await createClient()
     .from("user_events")
     .insert({ user_id: userId, event_type: "onboarding_answer", metadata: { question, answer } });
@@ -443,6 +458,8 @@ export function OnboardingWizard({
   const [heardFrom, setHeardFrom] = useState<string | null>(null);
   const [blockers, setBlockers] = useState<string[]>([]);
   const [searchSince, setSearchSince] = useState<string | null>(null);
+  const [findWhen, setFindWhen] = useState<string | null>(null);
+  const [struggle, setStruggle] = useState<HelpKey | null>(null);
   // Réseau choisi : format vu (commentaire, vidéo, carrousel…), 2e question.
   const [heardFormat, setHeardFormat] = useState<HeardFromFormat | null>(null);
   const heardOption = HEARD_FROM_OPTIONS.find((o) => o.value === heardFrom);
@@ -566,6 +583,12 @@ export function OnboardingWizard({
     if (stepId === "blockers" && blockers.length === 0) {
       return "Choisis au moins une réponse : c'est ce qui construit ton plan.";
     }
+    if (stepId === "find_when" && !findWhen) {
+      return "Dis-nous pour quand tu veux trouver.";
+    }
+    if (stepId === "struggle" && !struggle) {
+      return "Choisis là où tu as le plus de mal.";
+    }
     if (stepId === "search_since" && !searchSince) {
       return "Dis-nous depuis quand tu cherches.";
     }
@@ -647,6 +670,9 @@ export function OnboardingWizard({
     // Objectif d'entretien et potentiel (28/11) : pas pour les stages
     // scolaires (pas d'entretien d'embauche).
     while (schoolMode && (STEP_IDS[j] === "radar" || STEP_IDS[j] === "goal" || STEP_IDS[j] === "potential")) j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
+    // 9/12 (Nathan) : « Tu nous as connus comment ? » passe après le paiement
+    // (page Premium « paiement reçu », voir HeardFromCard).
+    while (STEP_IDS[j] === "source" && j > 0 && j < STEP_IDS.length - 1) j += dir;
     return j;
   }
 
@@ -1603,7 +1629,7 @@ export function OnboardingWizard({
             {stepId === "blockers" && (
               <div className="flex flex-col gap-5">
                 <StepHeader
-                  title="Qu'est-ce qui t'empêche de trouver aujourd'hui ?"
+                  title={`Qu'est-ce qui t'empêche de trouver ${lookingFor.length ? contractNouns(lookingFor, "ton") : "ton job"} ?`}
                   subtitle="Plusieurs réponses possibles. Sois honnête : c'est ce qu'on règle en premier pour toi."
                 />
                 <div className="flex flex-wrap gap-2">
@@ -1634,6 +1660,69 @@ export function OnboardingWizard({
                   })}
                 </div>
               </div>
+            )}
+
+            {stepId === "help_blockers" && (
+              <AnswerProof
+                keys={blockers as HelpKey[]}
+                activeOffers={proof.activeOffers ?? null}
+                heading="Ce qui te bloque, Stageio le règle."
+                onNext={goNext}
+              />
+            )}
+
+            {stepId === "find_when" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader
+                  title={`Tu veux trouver ${lookingFor.length ? contractNouns(lookingFor, "ton") : "ton job"} pour quand ?`}
+                  subtitle="On règle ton rythme de candidatures sur ta date."
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  {FIND_WHEN_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={findWhen === opt.value}
+                      onClick={() => {
+                        setFindWhen(opt.value);
+                        void logOnboardingAnswer(userId, "find_when", opt.value);
+                        advanceStep("find_when");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "struggle" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader title="Dans quel domaine tu as le plus de mal ?" subtitle="Une seule réponse : celle qui te freine le plus." />
+                <div className="grid grid-cols-2 gap-3">
+                  {STRUGGLE_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={struggle === opt.value}
+                      onClick={() => {
+                        setStruggle(opt.value);
+                        void logOnboardingAnswer(userId, "struggle", opt.value);
+                        advanceStep("struggle");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "help_struggle" && (
+              <AnswerProof
+                keys={struggle ? [struggle] : []}
+                activeOffers={proof.activeOffers ?? null}
+                heading="Là où tu bloques, on t'équipe."
+                onNext={goNext}
+              />
             )}
 
             {stepId === "search_since" && (

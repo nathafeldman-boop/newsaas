@@ -4,6 +4,7 @@ import { isAutoTier } from "@/lib/subscription/isPremium";
 import { AUTO_DAILY_LIMIT } from "@/lib/pricing/plans";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { reconcileFromSession } from "@/lib/stripe/reconcileCheckout";
+import { HeardFromCard } from "@/components/premium/HeardFromCard";
 
 export default async function PremiumSuccessPage({
   searchParams,
@@ -71,6 +72,7 @@ export default async function PremiumSuccessPage({
       <Link href={steps[1].href} className="btn btn-primary" style={{ marginTop: 18 }}>
         {auto ? "Swiper et postuler" : "Commencer à postuler"}
       </Link>
+      {user && <HeardFromCard userId={user.id} />}
       <p style={{ fontSize: 12.5, textAlign: "center", margin: "14px 0 0", color: "color-mix(in srgb, var(--color-text) 60%, transparent)" }}>
         Un souci, une question ? Écris-moi à <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, je réponds moi-même. Nathan
       </p>
