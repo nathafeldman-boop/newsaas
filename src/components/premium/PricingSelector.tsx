@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { createCheckoutSessionAction } from "@/app/(app)/premium/actions";
@@ -8,7 +8,6 @@ import { AccessCodeForm } from "@/components/premium/AccessCodeForm";
 import { AutoComparison, AutoHelpButton } from "@/components/premium/AutoExplainer";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
 import { ChristmasReminder } from "@/components/premium/ChristmasBanner";
-import { PledgeSign } from "@/components/pledge/PledgeSign";
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
 type Plan = "monthly" | "lifetime";
@@ -44,12 +43,11 @@ function CheckoutLegal({ lifetime }: { lifetime: boolean }) {
   );
 }
 
-function CheckoutButton({ label, onClick }: { label: string; onClick?: () => void }) {
+function CheckoutButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <button
-      type={onClick ? "button" : "submit"}
-      onClick={onClick}
+      type="submit"
       disabled={pending}
       aria-busy={pending}
       className="btn btn-block"
@@ -471,7 +469,6 @@ function OfferTabs({
 // quel plan est sélectionné au moment de soumettre, d'où ce composant "use
 // client" plutôt qu'un simple form server-only comme le reste de la page.
 function ClassicPricing({
-  userId,
   benefits,
   lifetimeAvailable,
   errorMessage,
@@ -480,7 +477,6 @@ function ClassicPricing({
   lifetimeOffer = null,
   prices = priceSheet(),
 }: {
-  userId?: string;
   benefits?: ReactNode;
   lifetimeAvailable: boolean;
   errorMessage: string | null;
@@ -511,33 +507,6 @@ function ClassicPricing({
   // (10,99 € et 39,99 €), « un mois offert » tant que 3 mois coûtent moins
   // que 2 mois au mensuel.
   const quarterFreeMonth = euroAmount(quarterlyPrice) < 2 * euroAmount(monthlyPrice);
-  // 9/12 (Nathan : « au lieu d'ouvrir le paiement, ça va d'abord lui montrer
-  // un contrat avec l'empreinte […] comme ça, s'il ouvre le paiement, c'est
-  // pour payer ») : le bouton ouvre le contrat ; une fois signé, la page
-  // Stripe s'ouvre. Signé une fois dans l'onglet : plus redemandé.
-  const formRef = useRef<HTMLFormElement>(null);
-  const [pledgeOpen, setPledgeOpen] = useState(false);
-  const [opening, setOpening] = useState(false);
-  const planPhrase = plan === "lifetime" ? `l'accès à vie (${lifetimePrice})` : plan === "quarterly" ? `3 mois de Premium (${quarterlyPrice})` : `1 mois de Premium (${monthlyPrice})`;
-  function openPayment() {
-    let alreadySigned = false;
-    try {
-      alreadySigned = sessionStorage.getItem("pay_pledge_signed") === "1";
-    } catch {
-      alreadySigned = false;
-    }
-    if (alreadySigned || !userId) formRef.current?.requestSubmit();
-    else setPledgeOpen(true);
-  }
-  function pledgeSigned() {
-    try {
-      sessionStorage.setItem("pay_pledge_signed", "1");
-    } catch {
-      // Stockage indisponible : le contrat sera seulement redemandé.
-    }
-    setOpening(true);
-    formRef.current?.requestSubmit();
-  }
   const label =
     plan === "lifetime"
       ? `Débloquer à vie · ${lifetimePrice}`
@@ -602,50 +571,10 @@ function ClassicPricing({
         </p>
       )}
 
-      <form ref={formRef} action={createCheckoutSessionAction} style={{ marginTop: 14 }}>
+      <form action={createCheckoutSessionAction} style={{ marginTop: 14 }}>
         <input type="hidden" name="plan" value={plan} />
-        <CheckoutButton label={label} onClick={openPayment} />
+        <CheckoutButton label={label} />
       </form>
-
-      {pledgeOpen && userId && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ton engagement avant le paiement"
-          style={{ position: "fixed", inset: 0, zIndex: 80, background: "#ffffff", overflowY: "auto", display: "flex", flexDirection: "column", padding: "20px 20px 32px" }}
-        >
-          <button type="button" onClick={() => setPledgeOpen(false)} className="btn btn-ghost" style={{ alignSelf: "flex-start", fontSize: 14 }} disabled={opening}>
-            ← Retour
-          </button>
-          {opening ? (
-            <p style={{ margin: "auto", fontSize: 16, fontWeight: 700 }}>Ouverture du paiement sécurisé…</p>
-          ) : (
-            <PledgeSign
-              userId={userId}
-              contractLabel=""
-              onSigned={pledgeSigned}
-              copy={{
-                kicker: "Avant le paiement",
-                title: "Ton engagement",
-                where: `checkout_${plan}`,
-                footnote: "Engagement symbolique : signer ne te fait rien payer et aucune empreinte n'est enregistrée. Le paiement se fait juste après, sur la page sécurisée Stripe.",
-                body: (
-                  <>
-                    <p style={{ margin: 0 }}>
-                      <strong>Toi, tu t&apos;engages</strong> à aller au bout de ton paiement pour {planPhrase}, puis à chercher ton
-                      alternance ou ton stage jusqu&apos;au bout : postuler chaque jour, relancer, ne rien lâcher après un refus.
-                    </p>
-                    <p style={{ margin: 0 }}>
-                      <strong>Stageio s&apos;engage</strong> à t&apos;accompagner : des offres chaque jour, une lettre de motivation prête
-                      pour chaque offre, les alertes et le simulateur d&apos;entretien.
-                    </p>
-                  </>
-                ),
-              }}
-            />
-          )}
-        </div>
-      )}
 
       <div
         className="flex flex-wrap items-center justify-center gap-2"
