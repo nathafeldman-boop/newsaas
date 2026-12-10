@@ -1,13 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { createCheckoutSessionAction } from "@/app/(app)/premium/actions";
+import { createCheckoutSessionAction, createEmbeddedCheckoutAction } from "@/app/(app)/premium/actions";
 import { AccessCodeForm } from "@/components/premium/AccessCodeForm";
 import { AutoComparison, AutoHelpButton } from "@/components/premium/AutoExplainer";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
 import { ChristmasReminder } from "@/components/premium/ChristmasBanner";
+
+// Fenêtre de paiement intégrée (test A/B du 10/12) : chargée seulement au clic.
+const EmbeddedCheckoutModal = dynamic(() => import("@/components/premium/EmbeddedCheckoutModal").then((m) => m.EmbeddedCheckoutModal), { ssr: false });
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
 type Plan = "monthly" | "lifetime";
@@ -43,11 +47,13 @@ function CheckoutLegal({ lifetime }: { lifetime: boolean }) {
   );
 }
 
-function CheckoutButton({ label }: { label: string }) {
-  const { pending } = useFormStatus();
+function CheckoutButton({ label, onClick, loading = false }: { label: string; onClick?: () => void; loading?: boolean }) {
+  const { pending: formPending } = useFormStatus();
+  const pending = formPending || loading;
   return (
     <button
-      type="submit"
+      type={onClick ? "button" : "submit"}
+      onClick={onClick}
       disabled={pending}
       aria-busy={pending}
       className="btn btn-block"
@@ -469,6 +475,7 @@ function OfferTabs({
 // quel plan est sélectionné au moment de soumettre, d'où ce composant "use
 // client" plutôt qu'un simple form server-only comme le reste de la page.
 function ClassicPricing({
+  embeddedCheckout = false,
   benefits,
   lifetimeAvailable,
   errorMessage,
@@ -477,6 +484,8 @@ function ClassicPricing({
   lifetimeOffer = null,
   prices = priceSheet(),
 }: {
+  // Test A/B du 10/12 (lib/ab/checkout.ts) : paiement dans une fenêtre de l'appli.
+  embeddedCheckout?: boolean;
   benefits?: ReactNode;
   lifetimeAvailable: boolean;
   errorMessage: string | null;
@@ -507,6 +516,28 @@ function ClassicPricing({
   // (10,99 € et 39,99 €), « un mois offert » tant que 3 mois coûtent moins
   // que 2 mois au mensuel.
   const quarterFreeMonth = euroAmount(quarterlyPrice) < 2 * euroAmount(monthlyPrice);
+  // Fenêtre de paiement : la clé de session Stripe, ou null (fenêtre fermée).
+  const [checkoutSecret, setCheckoutSecret] = useState<string | null>(null);
+  const [checkoutLifetime, setCheckoutLifetime] = useState(false);
+  const [opening, setOpening] = useState(false);
+  async function openEmbeddedCheckout() {
+    if (opening) return;
+    setOpening(true);
+    try {
+      const res = await createEmbeddedCheckoutAction(plan);
+      if ("clientSecret" in res) {
+        setCheckoutLifetime(plan === "lifetime");
+        setCheckoutSecret(res.clientSecret);
+        setOpening(false);
+      } else {
+        window.location.assign(res.redirectTo);
+      }
+    } catch {
+      // Échec réseau : la page Stripe habituelle, pour ne jamais bloquer un paiement.
+      setOpening(false);
+      (document.getElementById("checkout-form") as HTMLFormElement | null)?.requestSubmit();
+    }
+  }
   const label =
     plan === "lifetime"
       ? `Débloquer à vie · ${lifetimePrice}`
@@ -571,10 +602,14 @@ function ClassicPricing({
         </p>
       )}
 
-      <form action={createCheckoutSessionAction} style={{ marginTop: 14 }}>
+      <form id="checkout-form" action={createCheckoutSessionAction} style={{ marginTop: 14 }}>
         <input type="hidden" name="plan" value={plan} />
-        <CheckoutButton label={label} />
+        <CheckoutButton label={label} onClick={embeddedCheckout ? () => void openEmbeddedCheckout() : undefined} loading={opening} />
       </form>
+      {checkoutSecret && (
+        // Fermée : comme un retour de Stripe sans payer, les boutons redeviennent normaux.
+        <EmbeddedCheckoutModal key={checkoutSecret} clientSecret={checkoutSecret} lifetime={checkoutLifetime} onClose={() => setCheckoutSecret(null)} />
+      )}
 
       <div
         className="flex flex-wrap items-center justify-center gap-2"
@@ -596,6 +631,7 @@ function ClassicPricing({
 
 type SelectorProps = {
   userId?: string;
+  embeddedCheckout?: boolean;
   benefits?: ReactNode;
   lifetimeAvailable: boolean;
   // Stageio Auto proposée seulement si elle peut servir (isAutoOfferAvailable).

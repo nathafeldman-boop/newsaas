@@ -13,6 +13,7 @@ import { AUTO_DAILY_LIMIT } from "@/lib/pricing/plans";
 import { refreshStaleSubscription } from "@/lib/stripe/refreshStaleSubscription";
 import { createPortalSessionAction } from "./actions";
 import { PricingSelector } from "@/components/premium/PricingSelector";
+import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, priceSheet } from "@/lib/pricing/plans";
@@ -190,6 +191,7 @@ export default async function PremiumPage({
   const pricing = (
             <PricingSelector
               userId={user.id}
+              embeddedCheckout={embeddedCheckoutEnabled(user.id)}
               benefits={<BenefitsGrid />}
               welcomeEndsAt={welcome?.endsAt ?? null}
               welcomeActive={welcome?.active ?? false}

@@ -62,7 +62,9 @@ type DbClient = Awaited<ReturnType<typeof createClient>> | ReturnType<typeof cre
 // de Stripe se fait sur des pages publiques (/paiement-recu, ou cancelUrl si
 // la personne revient sans payer), et rien n'est jamais prélevé sans passer
 // par la page de paiement Stripe.
-export type CheckoutOptions = { guest?: { cancelUrl: string } };
+// embedded (10/12, test A/B, voir lib/ab/checkout.ts) : paiement dans une
+// fenêtre de l'appli (Stripe Embedded Checkout) au lieu de la page Stripe.
+export type CheckoutOptions = { guest?: { cancelUrl: string }; embedded?: boolean };
 
 const GUEST_SUCCESS_URL = `${SITE_URL}/paiement-recu?session_id={CHECKOUT_SESSION_ID}`;
 
@@ -74,7 +76,7 @@ const GUEST_SUCCESS_URL = `${SITE_URL}/paiement-recu?session_id={CHECKOUT_SESSIO
 // (branding_settings), jamais sur le compte. Sous le bouton payer, ce qui
 // rassure : paiement sécurisé, accès immédiat, sans engagement (mensuel) ou
 // paiement unique (à vie), et la garantie quand l'étudiant l'a vue.
-async function checkoutPresentation(lifetime: boolean): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
+async function checkoutPresentation(lifetime: boolean, embedded = false): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
   const message = [
     // 9/12 au soir (Nathan : « améliore la page de paiement, c'est là où ça
     // bute ») : texte raccourci. La renonciation expresse au délai de
@@ -85,10 +87,12 @@ async function checkoutPresentation(lifetime: boolean): Promise<Pick<Stripe.Chec
     .filter(Boolean)
     .join(" ");
   return {
+    // Fenêtre intégrée (10/12) : fond noir et bouton blanc, comme la fenêtre de
+    // l'appli. Réglé sur la session seulement, jamais sur le compte Stripe.
     branding_settings: {
       display_name: "Stageio",
-      button_color: "#0f9c56",
-      background_color: "#ffffff",
+      button_color: embedded ? "#ffffff" : "#0f9c56",
+      background_color: embedded ? "#0a0a0a" : "#ffffff",
       border_style: "rounded",
       font_family: "inter",
       icon: { type: "url", url: `${SITE_URL}/logo.png` },
@@ -101,13 +105,14 @@ async function checkoutPresentation(lifetime: boolean): Promise<Pick<Stripe.Chec
 // paiement s'ouvre quand même, sans lui : jamais de paiement bloqué pour ça.
 async function createCheckoutSession(params: Stripe.Checkout.SessionCreateParams, lifetime: boolean): Promise<Stripe.Checkout.Session> {
   const stripe = getStripeClient();
+  const embedded = params.ui_mode === "embedded_page";
   try {
-    return await stripe.checkout.sessions.create({ ...params, ...(await checkoutPresentation(lifetime)) });
+    return await stripe.checkout.sessions.create({ ...params, ...(await checkoutPresentation(lifetime, embedded)) });
   } catch (err) {
     if (!(err instanceof Stripe.errors.StripeInvalidRequestError)) throw err;
     console.error("startCheckout: habillage Stageio refusé par Stripe, page standard", err.message);
     // Le texte légal (CGV, renonciation à la rétractation) reste affiché.
-    const { custom_text } = await checkoutPresentation(lifetime);
+    const { custom_text } = await checkoutPresentation(lifetime, embedded);
     return stripe.checkout.sessions.create({ ...params, custom_text });
   }
 }
@@ -118,7 +123,7 @@ export async function startCheckout(
   user: { id: string; email: string | null },
   plan: unknown,
   options: CheckoutOptions = {},
-): Promise<{ url: string } | { error: CheckoutError }> {
+): Promise<{ url: string; clientSecret?: string } | { error: CheckoutError }> {
   const supabase: DbClient = options.guest ? createAdminClient() : await createClient();
 
   // Stageio Auto n'est plus vendu (26/11, Nathan : « supprime l'abonnement
@@ -211,7 +216,19 @@ export async function startCheckout(
 
   const customerId = await getOrCreateStripeCustomer(user.id, user.email, supabase);
 
+  const successUrl = options.guest ? GUEST_SUCCESS_URL : `${SITE_URL}/premium/success?session_id={CHECKOUT_SESSION_ID}`;
+  // Fenêtre intégrée : Stripe renvoie sur return_url après le paiement (même
+  // page que success_url) ; pas de cancel_url, on ferme la fenêtre.
+  const embedded = !!options.embedded && !options.guest;
+  const returnPages: Pick<Stripe.Checkout.SessionCreateParams, "ui_mode" | "return_url" | "success_url" | "cancel_url"> = embedded
+    ? { ui_mode: "embedded_page", return_url: successUrl }
+    : {
+        success_url: successUrl,
+        // Retour sans payer : droit au paywall, sans repasser par l'engagement.
+        cancel_url: options.guest ? options.guest.cancelUrl : `${SITE_URL}/premium?retour=paiement`,
+      };
   const session = await createCheckoutSession({
+    ...returnPages,
     mode: isLifetime ? "payment" : "subscription",
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
@@ -234,9 +251,6 @@ export async function startCheckout(
     // resynchronise l'abonnement (ou l'achat à vie) à la volée si le
     // webhook Stripe n'est jamais arrivé ou a échoué (voir ce fichier pour
     // le contexte -- un paiement réel resté sans effet, découvert en prod).
-    success_url: options.guest ? GUEST_SUCCESS_URL : `${SITE_URL}/premium/success?session_id={CHECKOUT_SESSION_ID}`,
-    // Retour sans payer : droit au paywall, sans repasser par l'engagement.
-    cancel_url: options.guest ? options.guest.cancelUrl : `${SITE_URL}/premium?retour=paiement`,
     client_reference_id: user.id,
     ...(isLifetime
       ? {
@@ -254,13 +268,14 @@ export async function startCheckout(
       : { subscription_data: { metadata: { supabase_user_id: user.id } } }),
   }, isLifetime);
 
-  if (!session.url) return { error: "checkout_failed" };
+  if (embedded ? !session.client_secret : !session.url) return { error: "checkout_failed" };
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
   // Noté (Chemin de Léo), et relance programmée à +10 min si le paiement
   // n'aboutit pas (annulée par le webhook sinon). Après la redirection.
-  const checkoutUrl = session.url;
-  after(() => recordCheckoutOpened({ userId: user.id, email: user.email, checkoutUrl, lifetime: isLifetime, welcome, promo, priceId }));
-  return { url: checkoutUrl };
+  // Fenêtre intégrée : pas de page Stripe à rouvrir, la relance ramène aux formules.
+  const checkoutUrl = session.url ?? `${SITE_URL}/premium?source=relance_paiement`;
+  after(() => recordCheckoutOpened({ userId: user.id, email: user.email, checkoutUrl, lifetime: isLifetime, welcome, promo, priceId, embedded }));
+  return embedded && session.client_secret ? { url: checkoutUrl, clientSecret: session.client_secret } : { url: checkoutUrl };
 }
 
 // Prix de bienvenue au moment du clic (10 minutes, ou offre 48 h par email),

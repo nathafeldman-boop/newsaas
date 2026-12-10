@@ -26,6 +26,24 @@ export async function createCheckoutSessionAction(formData: FormData) {
   redirect(result.url);
 }
 
+// Paiement dans une fenêtre de l'appli (test A/B du 10/12, lib/ab/checkout.ts) :
+// mêmes garde-fous que createCheckoutSessionAction, mais renvoie la clé de la
+// session au lieu de rediriger. En cas de refus : l'adresse où envoyer la
+// personne (connexion, accord parental, message d'erreur du paywall).
+export async function createEmbeddedCheckoutAction(plan: string): Promise<{ clientSecret: string } | { redirectTo: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { redirectTo: "/login?next=/premium" };
+  const { data: p } = await supabase.from("profiles").select("birth_date").eq("id", user.id).maybeSingle();
+  if ((ageOn(p?.birth_date) ?? 99) < CONSENT_AGE && (await cookies()).get("parent_pays")?.value !== "1") return { redirectTo: "/premium?error=parent" };
+  const result = await startCheckout({ id: user.id, email: user.email ?? null }, plan, { embedded: true });
+  if ("error" in result) return { redirectTo: `/premium?error=${result.error}` };
+  // Pas de clé (fenêtre refusée par Stripe) : la page Stripe habituelle.
+  return result.clientSecret ? { clientSecret: result.clientSecret } : { redirectTo: result.url };
+}
+
 export async function createPortalSessionAction() {
   const supabase = await createClient();
   const {

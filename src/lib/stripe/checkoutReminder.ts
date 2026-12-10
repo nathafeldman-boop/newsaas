@@ -37,6 +37,8 @@ export async function recordCheckoutOpened(params: {
   promo?: boolean;
   // Prix Stripe de la session (onglet Tests de l'admin : qui a ouvert le paiement à quel prix).
   priceId?: string;
+  // Test A/B du paiement (10/12) : fenêtre intégrée ou page Stripe.
+  embedded?: boolean;
 }): Promise<void> {
   const admin = createAdminClient();
   const openedAt = Date.now();
@@ -61,7 +63,7 @@ export async function recordCheckoutOpened(params: {
   const { error } = await admin.from("user_events").insert({
     user_id: params.userId,
     event_type: "checkout_opened",
-    metadata: { plan: params.lifetime ? "lifetime" : "monthly", welcome: params.welcome, promo: params.promo ?? false, priceId: params.priceId ?? null, reminderEmailId },
+    metadata: { plan: params.lifetime ? "lifetime" : "monthly", welcome: params.welcome, promo: params.promo ?? false, priceId: params.priceId ?? null, reminderEmailId, embedded: params.embedded ?? false },
   });
   if (error) console.error("recordCheckoutOpened: event insert failed", error);
 
