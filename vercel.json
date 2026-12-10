@@ -61,10 +61,6 @@
       "schedule": "30 5 * * *"
     },
     {
-      "path": "/api/cron/google-indexing",
-      "schedule": "50 5 * * *"
-    },
-    {
       "path": "/api/cron/refund-guarantee-reminder",
       "schedule": "41 7 * * *"
     },
@@ -83,10 +79,6 @@
     {
       "path": "/api/cron/sync-france-travail-emplois?mode=fresh",
       "schedule": "17 * * * *"
-    },
-    {
-      "path": "/api/cron/sync-france-travail-emplois?mode=seo",
-      "schedule": "23 1-23/6 * * *"
     },
     {
       "path": "/api/cron/seo-loop",
