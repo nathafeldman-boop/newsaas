@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 
@@ -17,6 +18,12 @@ function getStripe(): Promise<Stripe | null> {
 }
 
 export function EmbeddedCheckoutModal({ clientSecret, lifetime, onClose }: { clientSecret: string; lifetime: boolean; onClose: () => void }) {
+  // Rendue directement dans <body> (10/12, Nathan : « elle est baissée, avec du
+  // blanc au-dessus ») : dans la page des prix, un bloc animé (transform)
+  // servait de repère à position: fixed, et la fenêtre n'était plus calée sur l'écran.
+  const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMounted(true), []);
   // Page de fond figée pendant le paiement ; Échap ferme la fenêtre.
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -31,7 +38,8 @@ export function EmbeddedCheckoutModal({ clientSecret, lifetime, onClose }: { cli
     };
   }, [onClose]);
 
-  return (
+  if (!mounted) return null;
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -53,9 +61,9 @@ export function EmbeddedCheckoutModal({ clientSecret, lifetime, onClose }: { cli
       }}
     >
       <style>{`
-        .embedded-checkout-window { width: 100%; height: 100%; border-radius: 0; }
+        .embedded-checkout-window { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
         @media (min-width: 640px) {
-          .embedded-checkout-window { max-width: 480px; height: 92vh; border-radius: 22px; }
+          .embedded-checkout-window { max-width: 480px; height: 100vh; height: 100dvh; border-radius: 0; }
         }
       `}</style>
       <div
@@ -104,6 +112,7 @@ export function EmbeddedCheckoutModal({ clientSecret, lifetime, onClose }: { cli
           </EmbeddedCheckoutProvider>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
