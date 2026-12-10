@@ -1,6 +1,7 @@
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { after } from "next/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { deviceFromUserAgent } from "@/lib/analytics/lpVisit";
 import { redirect } from "next/navigation";
 import { requestNow } from "@/lib/applications/status";
 import { createClient } from "@/lib/supabase/server";
@@ -68,6 +69,17 @@ export default async function OnboardingPage() {
   // Groupe du test A/B d'entrée (lib/ab/entry.ts), noté avec la page d'arrivée.
   const abRaw = (await cookies()).get("ab_entry")?.value;
   const abEntry = abRaw === "lp" || abRaw === "inscription" ? abRaw : null;
+  // Appareil de l'inscription (10/12) : noté une fois, sur un compte créé dans les 24 h.
+  if (profile && !(profile as { signup_device?: string | null }).signup_device && requestNow() - Date.parse(profile.created_at) < 86_400_000) {
+    const device = deviceFromUserAgent((await headers()).get("user-agent"));
+    after(async () => {
+      const db = createAdminClient() as unknown as {
+        from: (t: string) => { update: (v: object) => { eq: (c: string, v: string) => { is: (c: string, v: null) => PromiseLike<{ error: { message: string } | null }> } } };
+      };
+      const { error } = await db.from("profiles").update({ signup_device: device }).eq("id", user.id).is("signup_device", null);
+      if (error) console.error("onboarding: appareil non noté", error.message);
+    });
+  }
   if (profile && !profile.landing_path && landing && requestNow() - Date.parse(profile.created_at) < 86_400_000) {
     after(async () => {
       const { error } = await createAdminClient().from("profiles").update({ landing_path: landing.slice(0, 200), ab_entry: abEntry }).eq("id", user.id).is("landing_path", null);

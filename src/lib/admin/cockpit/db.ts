@@ -156,3 +156,45 @@ export async function lpVisitsIn(r: Range): Promise<number> {
   if (error) throw new Error(error.message);
   return count ?? 0;
 }
+
+export type DeviceCounts = { mobile: number; tablet: number; desktop: number; unknown: number };
+export type DeviceBreakdown = { visits: DeviceCounts; signups: DeviceCounts; payers: DeviceCounts };
+
+/** Téléphone ou PC (10/12) : visites de l'accueil, inscrits et payants de la période. */
+export async function deviceBreakdownIn(r: Range): Promise<DeviceBreakdown> {
+  // Colonnes hors des types générés : client non typé.
+  type Q = {
+    select: (c: string) => Q;
+    gte: (c: string, v: string) => Q;
+    lt: (c: string, v: string) => Q;
+    eq: (c: string, v: string) => Q;
+    in: (c: string, v: string[]) => Q;
+    limit: (n: number) => PromiseLike<{ data: Record<string, string | null>[] | null; error: { message: string } | null }>;
+  };
+  const db = createAdminClient() as unknown as { from: (t: string) => Q };
+  const start = new Date(r.start).toISOString();
+  const end = new Date(r.end).toISOString();
+  const empty = (): DeviceCounts => ({ mobile: 0, tablet: 0, desktop: 0, unknown: 0 });
+  const tally = (rows: (string | null | undefined)[]) => {
+    const c = empty();
+    for (const d of rows) {
+      if (d === "mobile" || d === "tablet" || d === "desktop") c[d] += 1;
+      else c.unknown += 1;
+    }
+    return c;
+  };
+  const [visits, signups, paid] = await Promise.all([
+    db.from("lp_visits").select("device").gte("created_at", start).lt("created_at", end).limit(50_000),
+    db.from("profiles").select("signup_device").gte("created_at", start).lt("created_at", end).limit(50_000),
+    db.from("user_events").select("user_id").eq("event_type", "subscription_started").gte("created_at", start).lt("created_at", end).limit(5_000),
+  ]);
+  for (const res of [visits, signups, paid]) if (res.error) throw new Error(res.error.message);
+  const payerIds = [...new Set((paid.data ?? []).map((row) => row.user_id).filter((x): x is string => !!x))];
+  const payers = payerIds.length ? await db.from("profiles").select("signup_device").in("id", payerIds).limit(5_000) : { data: [], error: null };
+  if (payers.error) throw new Error(payers.error.message);
+  return {
+    visits: tally((visits.data ?? []).map((row) => row.device)),
+    signups: tally((signups.data ?? []).map((row) => row.signup_device)),
+    payers: tally((payers.data ?? []).map((row) => row.signup_device)),
+  };
+}

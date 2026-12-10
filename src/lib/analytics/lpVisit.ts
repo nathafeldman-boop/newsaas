@@ -42,3 +42,13 @@ export function referrerHost(referrer: string | null | undefined): string | null
     return null;
   }
 }
+
+export type Device = "mobile" | "tablet" | "desktop";
+
+/** Téléphone, tablette ou ordinateur, d'après le navigateur (10/12). */
+export function deviceFromUserAgent(userAgent: string | null): Device {
+  const ua = userAgent ?? "";
+  if (/iPad|Tablet|PlayBook|Silk|Kindle|(Android(?!.*Mobile))/i.test(ua)) return "tablet";
+  if (/Mobi|iPhone|iPod|Android|BlackBerry|Opera Mini|IEMobile/i.test(ua)) return "mobile";
+  return "desktop";
+}

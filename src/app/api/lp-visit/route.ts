@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { clientIp, ipFingerprint, isBotUserAgent, parisDay, referrerHost } from "@/lib/analytics/lpVisit";
+import { clientIp, deviceFromUserAgent, ipFingerprint, isBotUserAgent, parisDay, referrerHost } from "@/lib/analytics/lpVisit";
 
 // Signal envoyé par la page d'accueil une fois affichée (LpVisitBeacon).
 // Une seule ligne par personne et par jour : la base refuse le doublon
@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
     user_id: userId,
     utm_source: request.cookies.get("utm_source")?.value?.slice(0, 60) ?? null,
     referrer_host: referrerHost(body?.referrer),
+    device: deviceFromUserAgent(ua),
   });
   // 23505 : déjà comptée aujourd'hui (IP, navigateur ou compte), c'est voulu.
   if (error && error.code !== "23505") console.error("lp-visit: insert failed", error.message);

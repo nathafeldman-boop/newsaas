@@ -5,7 +5,7 @@ import { PeriodBar } from "@/components/admin/cockpit/PeriodBar";
 import { LineChart } from "@/components/admin/cockpit/LineChart";
 import { BarChart } from "@/components/admin/cockpit/BarChart";
 import { SERIES_COLORS } from "@/components/admin/cockpit/chartUtils";
-import { activeSince, lpVisitsIn, profilesByIds, signupsIn } from "@/lib/admin/cockpit/db";
+import { activeSince, deviceBreakdownIn, lpVisitsIn, profilesByIds, signupsIn, type DeviceCounts } from "@/lib/admin/cockpit/db";
 import { delta, euros, int, parsePeriod, pct, periodRanges } from "@/lib/admin/cockpit/format";
 import { loadSnapshot, nowMs } from "@/lib/admin/cockpit/load";
 import {
@@ -80,6 +80,14 @@ export default async function CockpitOverviewPage({
   // Visites de la page d'accueil (9/12) : une par personne et par jour.
   const [lpCur, lpPrev] = await Promise.all([lpVisitsIn(current).catch(() => null), lpVisitsIn(previous).catch(() => null)]);
   const lpSignupRate = lpCur && signupsCur ? signupsCur.length / lpCur : null;
+  // Téléphone ou PC (10/12) : noté depuis le 10/12 au soir, « inconnu » avant.
+  const devices = await deviceBreakdownIn(current).catch(() => null);
+  const deviceLine = (c: DeviceCounts) => {
+    const known = c.mobile + c.tablet + c.desktop;
+    if (known === 0) return "pas encore de données";
+    const share = (n: number) => `${Math.round((n / known) * 100)} %`;
+    return `téléphone ${share(c.mobile)} (${c.mobile}) · PC ${share(c.desktop)} (${c.desktop})${c.tablet ? ` · tablette ${share(c.tablet)} (${c.tablet})` : ""}`;
+  };
   // Créateurs (20/11, Nathan : « combien on doit aux créateurs, s'ils se sont
   // inscrits ») : inscriptions sur la période, et gains d'après les vues
   // relevées et le tarif de chaque vidéo (lib/creators/earnings.ts).
@@ -307,6 +315,14 @@ export default async function CockpitOverviewPage({
             value={lpSignupRate === null ? "—" : pct(lpSignupRate)}
             definition="Comptes créés sur la période divisés par les visites de la page d'accueil. Indicatif : on peut aussi s'inscrire depuis une fiche offre ou un guide, sans passer par l'accueil."
             source="Profils et lp_visits"
+          />
+          <Kpi
+            accent="green"
+            label="Téléphone ou PC"
+            value={devices && devices.signups.mobile + devices.signups.tablet + devices.signups.desktop > 0 ? `${Math.round((devices.signups.mobile / (devices.signups.mobile + devices.signups.tablet + devices.signups.desktop)) * 100)} % sur téléphone` : "—"}
+            sub={devices ? `Inscrits : ${deviceLine(devices.signups)} · Visites : ${deviceLine(devices.visits)} · Payants : ${deviceLine(devices.payers)}` : undefined}
+            definition="Inscrits de la période selon l'appareil de l'inscription, puis visites de la page d'accueil et payants. Noté depuis le 10 décembre au soir : les comptes d'avant n'ont pas d'appareil et ne sont pas comptés dans les pourcentages."
+            source="Navigateur à l'inscription et à la visite (profiles.signup_device, lp_visits.device)"
           />
         </KpiGrid>
       </Section>
