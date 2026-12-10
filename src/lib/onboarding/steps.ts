@@ -34,17 +34,23 @@ export const STEP_IDS = [
   "source",
   "proof_demo",
   "proof_week",
-  "radar",
-  "goal",
-  "potential",
+  // 10/12 (Nathan) : « Tu veux qu'on commence par quoi ? » puis un parcours
+  // selon la réponse (entretiens, CV ou offres), et le paywall à la fin.
+  "start_with",
+  "interview_exp",
+  "interview_fear",
+  "cv_status",
+  "cv_template",
   "cv",
+  "radar",
+  "potential",
   "outro",
   "pledge",
   "pledge_done",
 ] as const;
 
 /** Écrans sans question (pas de barre de progression, pas de « Continuer » commun). */
-export const NO_CHROME_STEPS: readonly StepId[] = ["intro", "trust", "proof_offers", "proof_week", "proof_compare", "proof_reviews", "proof_demo", "urgency", "radar", "goal", "potential", "outro", "pledge", "pledge_done", "help_blockers", "help_struggle"];
+export const NO_CHROME_STEPS: readonly StepId[] = ["intro", "trust", "proof_offers", "proof_week", "proof_compare", "proof_reviews", "proof_demo", "urgency", "radar", "potential", "outro", "pledge", "pledge_done", "help_blockers", "help_struggle"];
 export type StepId = (typeof STEP_IDS)[number];
 
 export const STEP_LABELS: Record<StepId, string> = {
@@ -78,7 +84,11 @@ export const STEP_LABELS: Record<StepId, string> = {
   pledge: "Contrat à l'empreinte",
   pledge_done: "Contrat signé",
   radar: "Radar : recherche d'entreprises",
-  goal: "Objectif : premier entretien",
+  start_with: "On commence par quoi",
+  interview_exp: "Entretiens déjà passés",
+  interview_fear: "Ce qui stresse en entretien",
+  cv_status: "Où en est ton CV",
+  cv_template: "Modèle de CV",
   potential: "Calcul du potentiel",
 };
 
@@ -94,7 +104,7 @@ export const STEP_LABELS: Record<StepId, string> = {
 export const STEPS_A: readonly StepId[] = STEP_IDS.filter((s) => !["quick_job", "quick_criteria", "proof_offers", "urgency", "proof_week", "potential"].includes(s));
 // 28/11 (Nathan) : « calcul du potentiel » et écrans de confiance retirés ;
 // on garde « Quand veux-tu ton premier entretien ? ».
-export const STEPS_B: readonly StepId[] = ["quick_job", "proof_offers", "quick_criteria", "proof_reviews", "proof_week", "radar", "goal", "cv", "outro", "pledge", "pledge_done"];
+export const STEPS_B: readonly StepId[] = ["quick_job", "proof_offers", "quick_criteria", "proof_reviews", "proof_week", "start_with", "interview_exp", "interview_fear", "cv_status", "cv_template", "cv", "radar", "outro", "pledge", "pledge_done"];
 
 /** Début du test : les comptes créés avant gardent l'onboarding A. */
 export const AB_ONBOARDING_START = "2026-11-19T18:35:00Z";

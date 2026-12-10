@@ -29,8 +29,9 @@ import { NO_CHROME_STEPS, STEPS_A, STEPS_B, STEP_LABELS, type StepId } from "@/l
 import { PledgeDone, ProofCompare, ProofDemo, ProofOffers, ProofReviews, ProofWeek, type ProofData, RadarScreen } from "@/components/onboarding/ProofScreens";
 import { PledgeSign } from "@/components/pledge/PledgeSign";
 import { UrgencyScreen } from "@/components/onboarding/UrgencyScreen";
-import { logButtonClick } from "@/lib/analytics/logButtonClick";
-import { GoalScreen, PotentialScreen, type InterviewGoal, type PotentialCounts } from "@/components/onboarding/GoalScreens";
+import { PotentialScreen, type InterviewGoal, type PotentialCounts } from "@/components/onboarding/GoalScreens";
+import { CvSheet } from "@/components/tools/CvSheet";
+import { CV_DESIGN_PREF_KEY, CV_EXAMPLES } from "@/lib/tools/cvExamples";
 import { forgetSignupCity, readSignupCity } from "@/lib/signup/intentStorage";
 import { useDemo } from "@/lib/demo/demoMode";
 
@@ -305,7 +306,37 @@ export const STRUGGLE_OPTIONS = [
   { value: "follow_up", label: "Relancer et suivre", sub: "Je m'y perds" },
 ] as const;
 
-async function logOnboardingAnswer(userId: string, question: "blockers" | "search_since" | "find_when" | "struggle", answer: string | string[]) {
+// 10/12 (Nathan) : « Tu veux qu'on commence par quoi ? » et les questions
+// de chaque parcours (entretiens, CV). Le parcours « offres » montre ensuite
+// la recherche d'entreprises et les offres trouvées.
+export const START_WITH_OPTIONS = [
+  { value: "apply", label: "Postuler à des offres", sub: "On trouve les offres près de chez toi" },
+  { value: "cv", label: "Faire mon CV", sub: "Un CV clair, lisible par les recruteurs" },
+  { value: "interview", label: "M'entraîner aux entretiens", sub: "Les questions qu'on va te poser" },
+] as const;
+export type StartWith = (typeof START_WITH_OPTIONS)[number]["value"];
+export const INTERVIEW_EXP_OPTIONS = [
+  { value: "never", label: "Jamais", sub: "Ce sera mon premier" },
+  { value: "few", label: "1 ou 2 fois", sub: "Je connais un peu" },
+  { value: "many", label: "Plusieurs fois", sub: "Je veux être plus à l'aise" },
+] as const;
+export const INTERVIEW_FEAR_OPTIONS = [
+  { value: "intro", label: "Me présenter", sub: "« Parlez-moi de vous »" },
+  { value: "tricky", label: "Les questions pièges", sub: "Défauts, salaire, pourquoi nous" },
+  { value: "stress", label: "Le stress", sub: "Je perds mes moyens" },
+  { value: "ask", label: "Mes questions à la fin", sub: "Je ne sais pas quoi demander" },
+] as const;
+export const CV_STATUS_OPTIONS = [
+  { value: "none", label: "Je n'en ai pas", sub: "On part de zéro" },
+  { value: "unhappy", label: "J'en ai un", sub: "Mais il ne me plaît pas" },
+  { value: "ok", label: "J'en ai un qui me va", sub: "Je veux juste l'améliorer" },
+] as const;
+
+async function logOnboardingAnswer(
+  userId: string,
+  question: "blockers" | "search_since" | "find_when" | "struggle" | "start_with" | "interview_exp" | "interview_fear" | "cv_status" | "cv_template",
+  answer: string | string[],
+) {
   const { error } = await createClient()
     .from("user_events")
     .insert({ user_id: userId, event_type: "onboarding_answer", metadata: { question, answer } });
@@ -360,7 +391,13 @@ export function OnboardingWizard({
   const [direction, setDirection] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const stepId = STEP_IDS[stepIndex];
-  const [interviewGoal, setInterviewGoal] = useState<InterviewGoal | null>(null);
+  // Objectif « premier entretien » retiré le 10/12 : le calcul du potentiel garde la semaine.
+  const interviewGoal: InterviewGoal | null = null;
+  const [startWith, setStartWith] = useState<StartWith | null>(null);
+  const [interviewExp, setInterviewExp] = useState<string | null>(null);
+  const [interviewFear, setInterviewFear] = useState<string | null>(null);
+  const [cvStatus, setCvStatus] = useState<string | null>(null);
+  const [cvTemplate, setCvTemplate] = useState<string | null>(null);
   const [potentialCounts, setPotentialCounts] = useState<PotentialCounts | null>(null);
 
   // Séquence de l'étape "outro" (voir design mobile) : sauvegarde réelle du
@@ -492,6 +529,8 @@ export function OnboardingWizard({
         if (d.availabilityLabel !== undefined) setAvailabilityLabel(d.availabilityLabel);
         if (d.heardFrom !== undefined) setHeardFrom(d.heardFrom);
         if (d.heardFormat !== undefined) setHeardFormat(d.heardFormat);
+        if (START_WITH_OPTIONS.some((o) => o.value === d.startWith)) setStartWith(d.startWith);
+        if (typeof d.cvStatus === "string") setCvStatus(d.cvStatus);
         const steps = variant === "a" && d.showSkipped ? STEPS_A : STEP_IDS;
         const outro = steps.indexOf("outro");
         const idx = typeof d.step === "string" ? steps.indexOf(d.step) : -1;
@@ -510,13 +549,13 @@ export function OnboardingWizard({
         draftKey,
         JSON.stringify({
           v: 1, at: requestNow(), variant, step: stepId, showSkipped, skills, sectors, city, lookingFor, schoolLevel, birthDate,
-          targetJobs, mobility, educationLevel, experienceLevel, availabilityLabel, heardFrom, heardFormat,
+          targetJobs, mobility, educationLevel, experienceLevel, availabilityLabel, heardFrom, heardFormat, startWith, cvStatus,
         }),
       );
     } catch {
       // idem
     }
-  }, [draftReady, demo, draftKey, variant, stepId, showSkipped, skills, sectors, city, lookingFor, schoolLevel, birthDate, targetJobs, mobility, educationLevel, experienceLevel, availabilityLabel, heardFrom, heardFormat]);
+  }, [draftReady, demo, draftKey, variant, stepId, showSkipped, skills, sectors, city, lookingFor, schoolLevel, birthDate, targetJobs, mobility, educationLevel, experienceLevel, availabilityLabel, heardFrom, heardFormat, startWith, cvStatus]);
 
   useEffect(() => {
     void logOnboardingEvent(userId, "onboarding_step_viewed", stepId);
@@ -579,6 +618,11 @@ export function OnboardingWizard({
     if (stepId === "blockers" && blockers.length === 0) {
       return "Choisis au moins une réponse : c'est ce qui construit ton plan.";
     }
+    if (stepId === "start_with" && !startWith) return "Choisis par quoi on commence.";
+    if (stepId === "interview_exp" && !interviewExp) return "Choisis une réponse.";
+    if (stepId === "interview_fear" && !interviewFear) return "Choisis une réponse.";
+    if (stepId === "cv_status" && !cvStatus) return "Choisis une réponse.";
+    if (stepId === "cv_template" && !cvTemplate) return "Choisis un modèle.";
     if (stepId === "find_when" && !findWhen) {
       return "Dis-nous pour quand tu veux trouver.";
     }
@@ -665,11 +709,23 @@ export function OnboardingWizard({
     if (schoolMode && STEP_IDS[j] === "level") j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
     // Objectif d'entretien et potentiel (28/11) : pas pour les stages
     // scolaires (pas d'entretien d'embauche).
-    while (schoolMode && (STEP_IDS[j] === "radar" || STEP_IDS[j] === "goal" || STEP_IDS[j] === "potential")) j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
+    while (schoolMode && (STEP_IDS[j] === "radar" || STEP_IDS[j] === "potential")) j = Math.min(Math.max(j + dir, 0), STEP_IDS.length - 1);
     // 9/12 (Nathan) : « Tu nous as connus comment ? » passe après le paiement
     // (page Premium « paiement reçu », voir HeardFromCard).
     while (STEP_IDS[j] === "source" && j > 0 && j < STEP_IDS.length - 1) j += dir;
+    // 10/12 : parcours selon « Tu veux qu'on commence par quoi ? ».
+    while (j > 0 && j < STEP_IDS.length - 1 && skippedByBranch(STEP_IDS[j])) j += dir;
     return j;
+  }
+
+  function skippedByBranch(s: StepId): boolean {
+    if (s === "start_with") return schoolMode;
+    if (s === "interview_exp" || s === "interview_fear") return schoolMode || startWith !== "interview";
+    if (s === "cv_status" || s === "cv_template") return schoolMode || startWith !== "cv";
+    // Envoi du CV : seulement s'il en a un (parcours CV) ; élèves : comme avant.
+    if (s === "cv") return !schoolMode && !(startWith === "cv" && cvStatus !== "none");
+    if (s === "radar" || s === "potential") return schoolMode || startWith !== "apply";
+    return false;
   }
 
   // Avance sans repasser par validateCurrentStep() (qui lirait l'ancienne
@@ -1407,16 +1463,6 @@ export function OnboardingWizard({
             {stepId === "proof_demo" && <ProofDemo data={proof} onNext={goNext} />}
             {stepId === "urgency" && <UrgencyScreen lookingFor={lookingFor} onNext={goNext} />}
             {stepId === "radar" && <RadarScreen onNext={goNext} />}
-            {stepId === "goal" && (
-              <GoalScreen
-                value={interviewGoal}
-                onPick={(g) => {
-                  setInterviewGoal(g);
-                  void logButtonClick(userId, "interview_goal", { goal: g });
-                  advanceStep("goal");
-                }}
-              />
-            )}
             {stepId === "potential" && (
               <PotentialScreen goal={interviewGoal ?? "week"} contractLabel={lookingFor.length === 1 ? ({ alternance: "d'alternance", stage: "de stage", cdi: "en CDI", cdd: "en CDD", stage_scolaire: "de stage" } as const)[lookingFor[0]] : ""} counts={potentialCounts} onNext={goNext} />
             )}
@@ -1434,11 +1480,12 @@ export function OnboardingWizard({
                     demo.onFinishOnboarding();
                     return;
                   }
-                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                  // 9/12 (Nathan) : d'abord le tuto du swipe, puis les avis et le paywall
-                  // (voir SwipeDeck, finishTuto). paywallAtEnd n'est plus utilisé ici.
+                  // 10/12 (Nathan : « dès qu'ils finissent l'onboarding, tu mets le
+                  // paywall ») : directement la page Premium (avis, prix de
+                  // bienvenue de 10 minutes, formules).
                   void paywallAtEnd;
-                  window.location.href = "/swipe";
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                  window.location.href = "/premium?source=onboarding";
                 }}
               />
             )}
@@ -1662,6 +1709,136 @@ export function OnboardingWizard({
                 heading="Ce qui te bloque, Stageio le règle."
                 onNext={goNext}
               />
+            )}
+
+            {stepId === "start_with" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader title={"Tu veux qu'on commence par quoi ?"} subtitle={"Tu auras tout ensuite : on commence par ce qui t'aide le plus maintenant."} />
+                <div className="flex flex-col gap-3">
+                  {START_WITH_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={startWith === opt.value}
+                      onClick={() => {
+                        setStartWith(opt.value);
+                        void logOnboardingAnswer(userId, "start_with", opt.value);
+                        advanceStep("start_with");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "interview_exp" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader title={"Tu as déjà passé un entretien ?"} subtitle={"On adapte tes entraînements à ton niveau."} />
+                <div className="flex flex-col gap-3">
+                  {INTERVIEW_EXP_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={interviewExp === opt.value}
+                      onClick={() => {
+                        setInterviewExp(opt.value);
+                        void logOnboardingAnswer(userId, "interview_exp", opt.value);
+                        advanceStep("interview_exp");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "interview_fear" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader title={"Qu'est-ce qui te stresse le plus en entretien ?"} subtitle={"On commence par là : plus de 900 questions pour t'entraîner."} />
+                <div className="grid grid-cols-2 gap-3">
+                  {INTERVIEW_FEAR_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={interviewFear === opt.value}
+                      onClick={() => {
+                        setInterviewFear(opt.value);
+                        void logOnboardingAnswer(userId, "interview_fear", opt.value);
+                        advanceStep("interview_fear");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "cv_status" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader title={"Où en est ton CV ?"} subtitle={"On part de là où tu en es."} />
+                <div className="flex flex-col gap-3">
+                  {CV_STATUS_OPTIONS.map((opt) => (
+                    <TileOption
+                      key={opt.value}
+                      label={opt.label}
+                      sub={opt.sub}
+                      active={cvStatus === opt.value}
+                      onClick={() => {
+                        setCvStatus(opt.value);
+                        void logOnboardingAnswer(userId, "cv_status", opt.value);
+                        advanceStep("cv_status");
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stepId === "cv_template" && (
+              <div className="flex flex-col gap-4">
+                <StepHeader title="Choisis le modèle de ton CV" subtitle="Tous lisibles par les logiciels de tri des recruteurs. Tu mets tes infos juste après." />
+                <div className="grid grid-cols-2 gap-3">
+                  {CV_EXAMPLES.map((ex) => {
+                    const active = cvTemplate === ex.id;
+                    return (
+                      <button
+                        key={ex.id}
+                        type="button"
+                        onClick={() => {
+                          setCvTemplate(ex.id);
+                          try {
+                            localStorage.setItem(CV_DESIGN_PREF_KEY, JSON.stringify(ex.design));
+                          } catch {
+                            // stockage indisponible : modèle par défaut dans l'outil CV
+                          }
+                          void logOnboardingAnswer(userId, "cv_template", ex.id);
+                          advanceStep("cv_template");
+                        }}
+                        aria-pressed={active}
+                        style={{
+                          padding: 6,
+                          borderRadius: 22,
+                          border: `2px solid ${active ? "var(--color-accent)" : "var(--color-divider)"}`,
+                          background: "#ffffff",
+                          cursor: "pointer",
+                          textAlign: "left",
+                        }}
+                      >
+                        <div aria-hidden style={{ height: 196, overflow: "hidden", borderRadius: 16, pointerEvents: "none" }}>
+                          <div style={{ width: 440, transform: "scale(0.34)", transformOrigin: "top left" }}>
+                            <CvSheet cv={ex.cv} design={ex.design} />
+                          </div>
+                        </div>
+                        <span style={{ display: "block", padding: "8px 6px 4px", fontSize: 13.5, fontWeight: 700 }}>{ex.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p style={{ margin: 0, fontSize: 12, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}>
+                  Exemples avec des personnes imaginaires.
+                </p>
+              </div>
             )}
 
             {stepId === "find_when" && (
@@ -1962,7 +2139,9 @@ export function OnboardingWizard({
                       fontSize: 30,
                     }}
                   >
-                   
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                      <path d="M20 6L9 17l-5-5" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </motion.div>
                   <h1 style={{ fontSize: 26, margin: "14px 0 0" }}>Tout est prêt !</h1>
                   <p
@@ -1973,7 +2152,7 @@ export function OnboardingWizard({
                       color: "color-mix(in srgb, var(--color-text) 65%, transparent)",
                     }}
                   >
-                    {foundCount === null ? (
+                    {foundCount === null || !(schoolMode || startWith === "apply") ? (
                       <>
                         Tes offres sont prêtes, triées selon <Highlight delay={0.35}>ton profil</Highlight>.
                       </>

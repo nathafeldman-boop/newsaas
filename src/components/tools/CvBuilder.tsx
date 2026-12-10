@@ -16,6 +16,7 @@ import {
   type CvInput,
 } from "@/lib/tools/cv";
 import { CV_COLORS, CV_LAYOUTS, DEFAULT_CV_DESIGN, type CvDesign, type CvLayout } from "@/lib/tools/cvDesigns";
+import { CV_DESIGN_PREF_KEY } from "@/lib/tools/cvExamples";
 import { prefersReducedMotion } from "@/lib/fx/events";
 
 type TextField =
@@ -282,8 +283,15 @@ export function CvBuilder({
       setDesign(draft.design);
       setMetier(draft.metier);
       setMetierSkills(draft.metierSkills);
-    } else if (defaultMetier) {
-      void prepare(defaultMetier, initial?.contract ?? defaultContract);
+    } else {
+      // Modèle choisi dans l'onboarding (10/12, voir lib/tools/cvExamples.ts).
+      try {
+        const pref = JSON.parse(window.localStorage.getItem(CV_DESIGN_PREF_KEY) ?? "null") as CvDesign | null;
+        if (pref && CV_LAYOUTS.some((l) => l.id === pref.layout) && typeof pref.color === "string") setDesign(pref);
+      } catch {
+        // pas de modèle choisi : modèle par défaut
+      }
+      if (defaultMetier) void prepare(defaultMetier, initial?.contract ?? defaultContract);
     }
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
