@@ -155,12 +155,13 @@ export default function CGVPage() {
       </Section>
 
       <div id="remboursement" style={{ scrollMarginTop: 80 }}>
-        <Section title="Pas de remboursement après le paiement">
+        <Section title="Pas de remboursement après le paiement, sauf garantie 1 mois">
           <p>
             <strong>Pour les achats à partir du 10 décembre 2026</strong>, quelle que soit la formule (mensuelle,
-            trimestrielle ou à vie), aucune garantie de remboursement n&apos;est proposée : l&apos;accès étant fourni
-            immédiatement et le droit de rétractation n&apos;étant pas applicable (voir ci-dessus), les sommes payées ne
-            sont pas remboursées, ni en totalité ni au prorata. Pour les formules mensuelle et trimestrielle, tu peux
+            trimestrielle ou à vie), l&apos;accès étant fourni immédiatement et le droit de rétractation n&apos;étant pas
+            applicable (voir ci-dessus), les sommes payées ne sont pas remboursées, ni en totalité ni au prorata, en dehors
+            de la garantie 1 mois décrite à la section &laquo;&nbsp;Garantie&nbsp;&raquo; pour les achats faits à partir
+            du 11 décembre 2026 à 16 h (heure de Paris). Pour les formules mensuelle et trimestrielle, tu peux
             résilier à tout moment pour arrêter les prochains prélèvements (voir &laquo;&nbsp;Résiliation&nbsp;&raquo;).
           </p>
           <p style={{ marginTop: 8 }}>
@@ -177,6 +178,44 @@ export default function CGVPage() {
       </div>
 
       <div id="garantie" style={{ scrollMarginTop: 80 }}>
+        <Section title="Garantie 1 mois : pas d'entretien, remboursé (achats à partir du 11 décembre 2026, 16 h)">
+          <p>
+            <strong>Pour les achats faits à partir du 11 décembre 2026 à 16 h (heure de Paris)</strong>, quelle que soit la
+            formule Premium (mensuelle, trimestrielle ou à vie) : si tu n&apos;obtiens aucun entretien pendant les 30 jours
+            qui suivent ton premier paiement, Stageio te rembourse ce premier paiement en intégralité, aux conditions
+            suivantes, toutes cumulatives :
+          </p>
+          <ul style={{ margin: "8px 0 0", paddingLeft: 20, listStyle: "disc" }}>
+            <li>
+              avoir gardé Premium pendant ces 30 jours (formule mensuelle ou trimestrielle : abonnement ni résilié ni
+              suspendu pendant cette période) ;
+            </li>
+            <li>
+              avoir envoyé au moins 200 candidatures avec Stageio pendant ces 30 jours (décompte enregistré par Stageio et
+              affiché sur la page Premium) ; pour les offres où la candidature se fait sur le site du recruteur, joindre à
+              la demande une capture d&apos;écran de chaque candidature envoyée ;
+            </li>
+            <li>avoir complété son profil et son CV sur Stageio ;</li>
+            <li>
+              n&apos;avoir obtenu aucun entretien d&apos;embauche (en personne, par téléphone ou en visio, pour une
+              alternance, un stage ou un emploi) pendant ces 30 jours, ce que l&apos;utilisateur certifie sur l&apos;honneur
+              au moment de sa demande ; une fausse déclaration entraîne le refus ou la restitution du remboursement ;
+            </li>
+            <li>
+              faire la demande avec le bouton &laquo;&nbsp;Demander mon remboursement&nbsp;&raquo; de la page Premium,{" "}
+              <strong>dans les 12 heures qui suivent la fin de ces 30 jours</strong>. La date et l&apos;heure exactes de début
+              et de fin de cette période sont affichées sur la page Premium dès l&apos;achat, et un email de rappel est envoyé
+              la veille à l&apos;adresse du compte. Aucune demande n&apos;est recevable en dehors de cette période.
+            </li>
+          </ul>
+          <p style={{ marginTop: 8 }}>
+            Le remboursement porte sur le premier paiement, sur le moyen de paiement utilisé, sous 14 jours après
+            l&apos;acceptation de la demande. Il met fin à l&apos;accès Premium et, pour une formule à renouvellement,
+            résilie l&apos;abonnement. Une seule garantie par personne. Les accès Premium offerts (codes d&apos;accès,
+            parrainage) en sont exclus. Cette garantie s&apos;ajoute aux droits que la loi te reconnaît et ne les réduit en
+            rien.
+          </p>
+        </Section>
         <Section title="Garantie 48 h : pas d'entretien, remboursé (achats du 26 novembre au 9 décembre 2026)">
           <p>
             <strong>Pour les achats faits du 26 novembre 2026 au 9 décembre 2026 inclus</strong> (cette garantie

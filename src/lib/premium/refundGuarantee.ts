@@ -5,6 +5,10 @@ import {
   guaranteeCoversPurchase,
   guaranteeWindow,
   guarantee48Window,
+  guarantee1mWindow,
+  GUARANTEE_1M,
+  GUARANTEE_48H_APPLICATIONS,
+  isOneMonthGuaranteePurchase,
   isNewGuaranteePurchase,
   SENT_APPLICATION_STATUSES,
 } from "@/lib/premium/guaranteeTerms";
@@ -66,6 +70,10 @@ export async function getGuaranteeStatus(
 }
 
 export type Guarantee48Status = {
+  /** « 48h » : achats du 26/11 au 9/12 ; « 1m » : achats à partir du 11/12 (GUARANTEE_1M). */
+  kind: "48h" | "1m";
+  /** Candidatures à envoyer avant deadline. */
+  required: number;
   paidAt: Date;
   /** Fin des 48 h pour envoyer les candidatures. */
   deadline: Date;
@@ -94,7 +102,8 @@ export async function getGuarantee48Status(
   if (!activatedAt || !PAID_STATUSES.includes(profile.subscription_status ?? "") || !(profile.total_paid_cents ?? 0)) return null;
   if (!isNewGuaranteePurchase(activatedAt)) return null;
   if (!guaranteeCoversPurchase(profile.subscription_status, activatedAt)) return null;
-  const { deadline, opensAt, closesAt } = guarantee48Window(activatedAt);
+  const oneMonth = isOneMonthGuaranteePurchase(activatedAt);
+  const { deadline, opensAt, closesAt } = oneMonth ? guarantee1mWindow(activatedAt) : guarantee48Window(activatedAt);
   const admin = createAdminClient();
   const [{ count, error }, { data: requested, error: requestedError }] = await Promise.all([
     admin
@@ -115,6 +124,8 @@ export async function getGuarantee48Status(
   if (error) throw new Error(error.message);
   if (requestedError) throw new Error(requestedError.message);
   return {
+    kind: oneMonth ? "1m" : "48h",
+    required: oneMonth ? GUARANTEE_1M.applications : GUARANTEE_48H_APPLICATIONS,
     paidAt: new Date(activatedAt),
     deadline,
     opensAt,

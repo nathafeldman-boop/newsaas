@@ -1,6 +1,6 @@
 import { requestRefund48Action } from "@/app/(app)/premium/guarantee-actions";
 import type { Guarantee48Status } from "@/lib/premium/refundGuarantee";
-import { GUARANTEE_48H_APPLICATIONS, GUARANTEE_REFUND_DAYS, formatParis } from "@/lib/premium/guaranteeTerms";
+import { GUARANTEE_REFUND_DAYS, formatParis } from "@/lib/premium/guaranteeTerms";
 
 // 4/12 (Nathan) : jauge de la garantie 48 h sur la page Premium. Le bouton de
 // demande n'apparaît que si tous les critères sont remplis et pendant la
@@ -25,18 +25,22 @@ function Row({ ok, label }: { ok: boolean; label: string }) {
 }
 
 export function Guarantee48Card({ status, refund, now }: { status: Guarantee48Status; refund: string | null; now: number }) {
+  // 11/12 : même carte pour la garantie 1 mois (200 candidatures en 30 jours).
+  const required = status.required;
+  const period = status.kind === "1m" ? "le premier mois" : "les 48 h";
+  const name = status.kind === "1m" ? "Ta garantie 1 mois" : "Ta garantie 48 h";
   const apps = Math.min(status.applications, 999);
-  const appsOk = status.applications >= GUARANTEE_48H_APPLICATIONS;
+  const appsOk = status.applications >= required;
   const allOk = appsOk && status.cvDone && status.profileDone;
   const missing: string[] = [];
-  if (!appsOk) missing.push(`${GUARANTEE_48H_APPLICATIONS - status.applications} candidature(s)`);
+  if (!appsOk) missing.push(`${required - status.applications} candidature(s)`);
   if (!status.cvDone) missing.push("ton CV");
   if (!status.profileDone) missing.push("ton profil complet");
   const phase = now < status.opensAt.getTime() ? "running" : now <= status.closesAt.getTime() ? "open" : "closed";
 
   return (
     <div className="card" style={{ marginTop: 24, width: "100%", padding: "16px 16px", textAlign: "left", fontSize: 13.5, lineHeight: 1.5 }}>
-      <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>Ta garantie 48 h</p>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>{name}</p>
       {status.requestedAt ? (
         <p style={{ margin: "6px 0 0" }}>
           Demande reçue le {formatParis(new Date(status.requestedAt))}. On vérifie tes candidatures et on te répond par email
@@ -50,17 +54,17 @@ export function Guarantee48Card({ status, refund, now }: { status: Guarantee48St
             {phase === "running" ? (
               <>Envoie tes candidatures avant le <strong>{formatParis(status.deadline)}</strong>.</>
             ) : (
-              <>Tes 48 h sont passées. Demande possible jusqu&apos;au <strong>{formatParis(status.closesAt)}</strong>.</>
+              <>{status.kind === "1m" ? "Ton premier mois est passé" : "Tes 48 h sont passées"}. Demande possible jusqu&apos;au <strong>{formatParis(status.closesAt)}</strong>.</>
             )}
           </p>
           <p style={{ margin: "8px 0 0", color: muted }}>
-            Candidatures envoyées : <strong>{apps}</strong> / {GUARANTEE_48H_APPLICATIONS}
+            Candidatures envoyées : <strong>{apps}</strong> / {required}
           </p>
           <div aria-hidden style={{ marginTop: 6, height: 6, borderRadius: 99, background: "var(--color-divider)", overflow: "hidden" }}>
-            <div style={{ width: `${Math.min(100, (status.applications / GUARANTEE_48H_APPLICATIONS) * 100)}%`, height: "100%", background: "var(--color-accent)" }} />
+            <div style={{ width: `${Math.min(100, (status.applications / required) * 100)}%`, height: "100%", background: "var(--color-accent)" }} />
           </div>
           <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0" }}>
-            <Row ok={appsOk} label={`${GUARANTEE_48H_APPLICATIONS} candidatures envoyées avec Stageio dans les 48 h`} />
+            <Row ok={appsOk} label={`${required} candidatures envoyées avec Stageio dans ${period}`} />
             <Row ok={status.cvDone} label="CV ajouté sur Stageio" />
             <Row ok={status.profileDone} label="Profil complété" />
           </ul>
@@ -68,7 +72,7 @@ export function Guarantee48Card({ status, refund, now }: { status: Guarantee48St
             <form action={requestRefund48Action} style={{ marginTop: 12 }}>
               <label className="flex items-start gap-2" style={{ fontSize: 13, cursor: "pointer" }}>
                 <input type="checkbox" name="no_interview" required style={{ marginTop: 3 }} />
-                <span>Je certifie sur l&apos;honneur n&apos;avoir obtenu aucun entretien dans les 48 h suivant mon paiement.</span>
+                <span>Je certifie sur l&apos;honneur n&apos;avoir obtenu aucun entretien dans {status.kind === "1m" ? "le mois" : "les 48 h"} suivant mon paiement{status.kind === "1m" ? ", et ne pas avoir résilié" : ""}.</span>
               </label>
               <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 12, height: 46, borderRadius: 999, fontWeight: 700 }}>
                 Demander mon remboursement

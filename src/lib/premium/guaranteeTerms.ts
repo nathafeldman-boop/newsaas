@@ -71,9 +71,41 @@ export const LIFETIME_GUARANTEE_END = Date.parse("2026-10-31T00:00:00+01:00");
  */
 export const GUARANTEE_END = Date.parse("2026-12-10T00:00:00+01:00");
 
-/** Cet achat ouvre-t-il droit à la garantie (hors accès à vie récents et achats à partir du 10/12) ? */
+// Garantie 1 mois (11/12, Nathan : « une garantie de remboursement de 1 mois
+// […] mets les mêmes que celui de 2 mois », avec 200 candidatures) : pour les
+// achats à partir de GUARANTEE_1M.start, toutes les formules. Mêmes règles que
+// la garantie « 2 mois » d'octobre (Premium gardé tout le mois, aucun
+// entretien certifié sur l'honneur, demande dans les 12 h qui suivent la fin
+// du mois, rappel par email la veille), avec 200 candidatures envoyées avec
+// Stageio, CV et profil complétés. Jauge et bouton : ceux de la garantie 48 h.
+export const GUARANTEE_1M = {
+  start: Date.parse("2026-12-11T16:00:00+01:00"),
+  days: 30,
+  applications: 200,
+  requestHours: 12,
+};
+
+export function isOneMonthGuaranteePurchase(activatedAt: string | null): boolean {
+  return !!activatedAt && Date.parse(activatedAt) >= GUARANTEE_1M.start;
+}
+
+/** Fenêtre de demande de la garantie 1 mois : les 12 h qui suivent les 30 jours. */
+export function guarantee1mWindow(paidAt: string): { deadline: Date; opensAt: Date; closesAt: Date } {
+  const deadline = new Date(Date.parse(paidAt) + GUARANTEE_1M.days * 86_400_000);
+  return { deadline, opensAt: deadline, closesAt: new Date(deadline.getTime() + GUARANTEE_1M.requestHours * 3_600_000) };
+}
+
+export const GUARANTEE_1M_TEXT = {
+  title: "Pas d'entretien en 1 mois ? On te rembourse.",
+  hook: `Tu envoies au moins ${GUARANTEE_1M.applications} candidatures avec Stageio pendant ton premier mois et tu n'obtiens aucun entretien : on te rembourse ce premier paiement.`,
+  mention: "Sous conditions, voir les CGV",
+  link: "/legal/cgv#garantie",
+};
+
+/** Cet achat ouvre-t-il droit à une garantie (hors accès à vie récents, et rien entre le 10/12 et le début de la garantie 1 mois) ? */
 export function guaranteeCoversPurchase(subscriptionStatus: string | null, activatedAt: string): boolean {
   const paid = Date.parse(activatedAt);
+  if (paid >= GUARANTEE_1M.start) return true;
   if (paid >= GUARANTEE_END) return false;
   return subscriptionStatus !== "lifetime" || paid < LIFETIME_GUARANTEE_END;
 }

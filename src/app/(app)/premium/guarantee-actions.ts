@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
 import { getGuarantee48Status, getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
 import {
-  GUARANTEE_48H_APPLICATIONS,
   GUARANTEE_MIN_LIKES,
   GUARANTEE_MONTHS,
   GUARANTEE_OFFERED_EVENT,
@@ -139,10 +138,10 @@ export async function requestRefund48Action(formData: FormData) {
   if (status.requestedAt) redirect("/premium?refund=requested");
   const now = Date.now();
   if (now < status.opensAt.getTime() || now > status.closesAt.getTime()) redirect("/premium?refund=outside_window");
-  if (status.applications < GUARANTEE_48H_APPLICATIONS || !status.cvDone || !status.profileDone) redirect("/premium?refund=not_eligible");
+  if (status.applications < status.required || !status.cvDone || !status.profileDone) redirect("/premium?refund=not_eligible");
 
   await logServerEvent(admin, user.id, GUARANTEE_REQUESTED_EVENT, {
-    guarantee: "48h",
+    guarantee: status.kind,
     applications: status.applications,
     premium_activated_at: profile.premium_activated_at,
     total_paid_cents: profile.total_paid_cents,
@@ -153,12 +152,12 @@ export async function requestRefund48Action(formData: FormData) {
     await resend.emails.send({
       from: `Stageio <${fromEmail}>`,
       to: SUPPORT_EMAIL,
-      subject: `Garantie 48 h : demande de remboursement de ${profile.email ?? user.id}`,
-      html: `<p>Demande (garantie 48 h) le ${formatParis(new Date(now))}.</p>
+      subject: `Garantie ${status.kind === "1m" ? "1 mois" : "48 h"} : demande de remboursement de ${profile.email ?? user.id}`,
+      html: `<p>Demande (garantie ${status.kind === "1m" ? "1 mois" : "48 h"}) le ${formatParis(new Date(now))}.</p>
 <ul>
 <li>Compte : ${profile.full_name ?? "—"} — ${profile.email ?? "—"} (id ${user.id})</li>
 <li>Premier paiement : ${formatParis(status.paidAt)}</li>
-<li>Candidatures envoyées dans les 48 h : ${status.applications}</li>
+<li>Candidatures envoyées dans ${status.kind === "1m" ? "le premier mois" : "les 48 h"} : ${status.applications} / ${status.required}</li>
 <li>Client Stripe : ${profile.stripe_customer_id ?? "—"}</li>
 <li>Aucun entretien : certifié sur l'honneur</li>
 </ul>

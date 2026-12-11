@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
-import { getGuaranteeStatus } from "@/lib/premium/refundGuarantee";
-import { GUARANTEE_MIN_LIKES, GUARANTEE_MONTHS, GUARANTEE_REMINDED_EVENT, formatParis } from "@/lib/premium/guaranteeTerms";
+import { getGuarantee48Status, getGuaranteeStatus } from "@/lib/premium/refundGuarantee";
+import { GUARANTEE_1M, GUARANTEE_MIN_LIKES, GUARANTEE_MONTHS, GUARANTEE_REMINDED_EVENT, formatParis } from "@/lib/premium/guaranteeTerms";
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -91,7 +91,51 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const summary = { candidates: profiles?.length ?? 0, emailed, errors: errors.length };
+  // Garantie 1 mois (11/12) : même rappel, la veille des 12 h de demande.
+  const from1m = new Date(startedAt - (GUARANTEE_1M.days + 1) * DAY_MS).toISOString();
+  const to1m = new Date(startedAt - (GUARANTEE_1M.days - 2) * DAY_MS).toISOString();
+  const { data: profiles1m, error: error1m } = await admin
+    .from("profiles")
+    .select("id, email, full_name, subscription_status, premium_activated_at, total_paid_cents, cv_path, onboarding_completed")
+    .in("subscription_status", ["active", "lifetime"])
+    .gt("total_paid_cents", 0)
+    .gte("premium_activated_at", from1m)
+    .lte("premium_activated_at", to1m)
+    .not("email", "is", null);
+  if (error1m) errors.push(`1m: ${error1m.message}`);
+  for (const profile of profiles1m ?? []) {
+    if (Date.now() - startedAt > TIME_BUDGET_MS) break;
+    try {
+      const status = await getGuarantee48Status(profile.id, profile);
+      if (!status || status.kind !== "1m" || status.requestedAt) continue;
+      if (status.closesAt.getTime() <= startedAt || status.opensAt.getTime() > startedAt + LOOKAHEAD_MS) continue;
+      const { data: reminded } = await admin
+        .from("user_events")
+        .select("id")
+        .eq("user_id", profile.id)
+        .eq("event_type", GUARANTEE_REMINDED_EVENT)
+        .gte("created_at", profile.premium_activated_at!)
+        .limit(1);
+      if (reminded?.length) continue;
+      const missing = Math.max(0, status.required - status.applications);
+      await resend.emails.send({
+        from: `Stageio <${fromEmail}>`,
+        to: profile.email!,
+        subject: "Ta garantie Stageio 1 mois : ta période de demande arrive",
+        html: `<p>Bonjour${profile.full_name ? ` ${profile.full_name.split(" ")[0]}` : ""},</p>
+<p>Tu as la garantie Stageio 1 mois : si tu n'as obtenu aucun entretien pendant ton premier mois, on te rembourse ce premier paiement.</p>
+<p><strong>Tu peux faire ta demande du ${formatParis(status.opensAt)} au ${formatParis(status.closesAt)} (heure de Paris)</strong>, depuis ta page Premium : <a href="${SITE_URL}/premium">${SITE_URL}/premium</a></p>
+<p>Conditions : au moins ${status.required} candidatures envoyées avec Stageio pendant le mois (tu en as ${status.applications}${missing > 0 ? `, il t'en manque ${missing}` : ""}), CV et profil complétés, abonnement non résilié. Détail : ${SITE_URL}/legal/cgv#garantie</p>
+<p>Et si tu as décroché un entretien entre-temps, bravo, ne lâche rien</p>`,
+      });
+      await logServerEvent(admin, profile.id, GUARANTEE_REMINDED_EVENT);
+      emailed++;
+    } catch (err) {
+      errors.push(`profile ${profile.id}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  const summary = { candidates: (profiles?.length ?? 0) + (profiles1m?.length ?? 0), emailed, errors: errors.length };
   console.log(`refund-guarantee-reminder: ${JSON.stringify(summary)}`);
   if (errors.length > 0) console.error(`refund-guarantee-reminder errors: ${errors.slice(0, 10).join(" | ")}`);
   return NextResponse.json({ ...summary, errors });

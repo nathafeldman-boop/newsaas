@@ -12,6 +12,7 @@ import { ChristmasReminder } from "@/components/premium/ChristmasBanner";
 
 // Fenêtre de paiement intégrée (test A/B du 10/12) : chargée seulement au clic.
 const EmbeddedCheckoutModal = dynamic(() => import("@/components/premium/EmbeddedCheckoutModal").then((m) => m.EmbeddedCheckoutModal), { ssr: false });
+import { GUARANTEE_1M_TEXT } from "@/lib/premium/guaranteeTerms";
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
 
 type Plan = "monthly" | "lifetime";
@@ -40,8 +41,8 @@ function CheckoutLegal({ lifetime }: { lifetime: boolean }) {
       <Link href="/legal/cgv" style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
         conditions générales de vente
       </Link>{" "}
-      et tu demandes l&apos;accès immédiat à ton abonnement : tu renonces expressément à ton droit de rétractation de 14 jours, et
-      aucun remboursement n&apos;est possible après le paiement.
+      et tu demandes l&apos;accès immédiat à ton abonnement : tu renonces expressément à ton droit de rétractation de 14 jours.
+      Aucun remboursement après le paiement, sauf garantie 1 mois (sous conditions).
       {lifetime ? "" : " Tu peux résilier à tout moment pour arrêter les prochains prélèvements."}
     </p>
   );
@@ -621,6 +622,15 @@ function ClassicPricing({
         <span style={{ opacity: 0.5 }}>·</span>
         <AccessCodeForm />
       </div>
+
+      {/* Garantie 1 mois (11/12) : rappelée sous le bouton, conditions dans les CGV. */}
+      <p style={{ margin: "12px 0 0", padding: "10px 12px", borderRadius: 14, background: "var(--color-accent-100, #e6f6ee)", fontSize: 13, lineHeight: 1.45, textAlign: "center" }}>
+        <strong>{GUARANTEE_1M_TEXT.title}</strong> {GUARANTEE_1M_TEXT.hook}{" "}
+        <Link href={GUARANTEE_1M_TEXT.link} style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
+          {GUARANTEE_1M_TEXT.mention}
+        </Link>
+        .
+      </p>
 
       <CheckoutLegal lifetime={plan === "lifetime"} />
 
