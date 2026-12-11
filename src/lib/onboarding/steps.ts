@@ -24,33 +24,21 @@ export const STEP_IDS = [
   "mobility",
   "level",
   "dispo",
-  "blockers",
-  "help_blockers",
-  "find_when",
-  "search_since",
-  "struggle",
-  "help_struggle",
   "urgency",
   "source",
   "proof_demo",
   "proof_week",
-  // 10/12 (Nathan) : « Tu veux qu'on commence par quoi ? » puis un parcours
-  // selon la réponse (entretiens, CV ou offres), et le paywall à la fin.
-  "start_with",
-  "interview_exp",
-  "interview_fear",
-  "cv_status",
-  "cv_template",
-  "cv",
   "radar",
+  "goal",
   "potential",
+  "cv",
   "outro",
   "pledge",
   "pledge_done",
 ] as const;
 
 /** Écrans sans question (pas de barre de progression, pas de « Continuer » commun). */
-export const NO_CHROME_STEPS: readonly StepId[] = ["intro", "trust", "proof_offers", "proof_week", "proof_compare", "proof_reviews", "proof_demo", "urgency", "radar", "potential", "outro", "pledge", "pledge_done", "help_blockers", "help_struggle"];
+export const NO_CHROME_STEPS: readonly StepId[] = ["intro", "trust", "proof_offers", "proof_week", "proof_compare", "proof_reviews", "proof_demo", "urgency", "radar", "goal", "potential", "outro", "pledge", "pledge_done"];
 export type StepId = (typeof STEP_IDS)[number];
 
 export const STEP_LABELS: Record<StepId, string> = {
@@ -68,12 +56,6 @@ export const STEP_LABELS: Record<StepId, string> = {
   mobility: "Mobilité",
   level: "Ton niveau",
   dispo: "Disponibilité",
-  blockers: "Ce qui te bloque",
-  help_blockers: "Réponse : ce qui te bloque",
-  find_when: "Pour quand",
-  search_since: "Depuis quand tu cherches",
-  struggle: "Là où tu as le plus de mal",
-  help_struggle: "Réponse : là où tu as le plus de mal",
   urgency: "Le temps presse",
   source: "Tu nous as connus comment",
   cv: "Ton CV",
@@ -84,11 +66,7 @@ export const STEP_LABELS: Record<StepId, string> = {
   pledge: "Contrat à l'empreinte",
   pledge_done: "Contrat signé",
   radar: "Radar : recherche d'entreprises",
-  start_with: "On commence par quoi",
-  interview_exp: "Entretiens déjà passés",
-  interview_fear: "Ce qui stresse en entretien",
-  cv_status: "Où en est ton CV",
-  cv_template: "Modèle de CV",
+  goal: "Objectif : premier entretien",
   potential: "Calcul du potentiel",
 };
 
@@ -101,16 +79,10 @@ export const STEP_LABELS: Record<StepId, string> = {
 // un seul écran, puis la suite habituelle (CV, récap, contrat, swipe).
 // 20/11 (Nathan : « remets le parcours du 31/10 ») : A = les écrans du 31/10,
 // sans les preuves ajoutées depuis (offres en ligne, urgence, offres de la semaine).
-// 10/12 (Nathan : « on pose plusieurs fois la même question ») : retirés
-// « Dans quel domaine tu as le plus de mal ? » (doublon de « ce qui
-// t'empêche de trouver » et de « par quoi on commence ») et « Pour quand ? »
-// (doublon de la disponibilité).
-export const STEPS_A: readonly StepId[] = STEP_IDS.filter(
-  (s) => !["quick_job", "quick_criteria", "proof_offers", "urgency", "proof_week", "potential", "struggle", "help_struggle", "find_when"].includes(s),
-);
+export const STEPS_A: readonly StepId[] = STEP_IDS.filter((s) => !["quick_job", "quick_criteria", "proof_offers", "urgency", "proof_week", "potential"].includes(s));
 // 28/11 (Nathan) : « calcul du potentiel » et écrans de confiance retirés ;
 // on garde « Quand veux-tu ton premier entretien ? ».
-export const STEPS_B: readonly StepId[] = ["quick_job", "proof_offers", "quick_criteria", "proof_reviews", "proof_week", "start_with", "interview_exp", "interview_fear", "cv_status", "cv_template", "cv", "radar", "outro", "pledge", "pledge_done"];
+export const STEPS_B: readonly StepId[] = ["quick_job", "proof_offers", "quick_criteria", "proof_reviews", "proof_week", "radar", "goal", "cv", "outro", "pledge", "pledge_done"];
 
 /** Début du test : les comptes créés avant gardent l'onboarding A. */
 export const AB_ONBOARDING_START = "2026-11-19T18:35:00Z";

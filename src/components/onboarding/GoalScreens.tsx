@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, animate } from "framer-motion";
-import type { ContractType } from "@/types/database";
 import { GUARANTEE_48H_APPLICATIONS } from "@/lib/premium/guaranteeTerms";
 
 // Fin d'onboarding (28/11, Nathan) : « quand veux-tu ton premier
@@ -10,13 +9,13 @@ import { GUARANTEE_48H_APPLICATIONS } from "@/lib/premium/guaranteeTerms";
 // aucun nombre d'entretiens (aucune donnée réelle là-dessus) : il montre
 // des chiffres comptés en base pour la personne (offres qui lui
 // correspondent, arrivées cette semaine) et le plan d'action qui découle de
-// son objectif.
+// son objectif, adossé à la garantie 48 h.
 
 export type InterviewGoal = "today" | "week" | "month";
 
 const GOALS: { id: InterviewGoal; label: string; sub: string; badge: string; badgeBg: string; badgeFg: string; emoji: string }[] = [
   { id: "today", label: "Aujourd'hui", sub: "Je veux décrocher un entretien dès maintenant", badge: "AMBITIEUX", badgeBg: "#fde68a", badgeFg: "#7c4a03", emoji: "" },
-  { id: "week", label: "Cette semaine", sub: "Un entretien dans les prochains jours", badge: "GARANTIE 48 H", badgeBg: "var(--color-accent)", badgeFg: "var(--color-bg)", emoji: "" },
+  { id: "week", label: "Cette semaine", sub: "Un entretien dans les prochains jours", badge: "RECOMMANDÉ", badgeBg: "var(--color-accent)", badgeFg: "var(--color-bg)", emoji: "" },
   { id: "month", label: "Ce mois-ci", sub: "Pas pressé(e), je verrai bien", badge: "DÉFAITISTE", badgeBg: "#fde2e1", badgeFg: "#9f1d1d", emoji: "" },
 ];
 
@@ -120,7 +119,7 @@ function Counter({ to }: { to: number }) {
 // vingtaine dans la semaine, une quarantaine dans le mois ») : affiché comme
 // l'OBJECTIF que la personne se fixe, jamais comme un résultat calculé ou
 // promis (aucune donnée réelle sur les entretiens obtenus). Le plan
-// d'action, lui, est un fait produit.
+// d'action, lui, est un fait produit. 11/12 : plus de garantie de remboursement.
 const OBJECTIVE: Record<InterviewGoal, { interviews: number; when: string }> = {
   today: { interviews: 2, when: "d'ici demain" },
   week: { interviews: 20, when: "cette semaine" },
@@ -131,7 +130,7 @@ function plan(goal: InterviewGoal): { title: string; detail: string } {
   if (goal === "today")
     return { title: `${GUARANTEE_48H_APPLICATIONS / 2} candidatures dès aujourd'hui`, detail: `Postule vite : les candidatures des premières heures sont lues en premier.` };
   if (goal === "week")
-    return { title: `${GUARANTEE_48H_APPLICATIONS} candidatures en 48 h`, detail: "C'est le rythme qui donne le plus de réponses : les premières candidatures sont lues en premier." };
+    return { title: `${GUARANTEE_48H_APPLICATIONS} candidatures en 48 h`, detail: "C'est le bon rythme : les candidatures des premiers jours sont lues en premier." };
   return { title: "Des candidatures chaque jour", detail: "Chaque jour sans postuler, d'autres prennent les places." };
 }
 
