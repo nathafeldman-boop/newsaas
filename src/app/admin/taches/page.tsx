@@ -17,10 +17,21 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   await requireAdminPage();
   const sp = await searchParams;
   const today = parisDay(nowMs());
-  const day = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : today;
   const admin = createAdminClient() as unknown as {
-    from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => { order: (c: string) => { order: (c: string) => PromiseLike<{ data: Task[] | null; error: { message: string } | null }> } } } };
+    from: (t: string) => {
+      select: (c: string) => {
+        eq: (c: string, v: string) => { order: (c: string) => { order: (c: string) => PromiseLike<{ data: Task[] | null; error: { message: string } | null }> } };
+        gte: (c: string, v: string) => { order: (c: string) => { limit: (n: number) => PromiseLike<{ data: { day: string }[] | null }> } };
+      };
+    };
   };
+  // Sans jour choisi : aujourd'hui, ou le prochain jour qui a des tâches si
+  // aujourd'hui est vide (11/12 : les tâches du lendemain n'apparaissaient pas).
+  let day = sp.d && /^\d{4}-\d{2}-\d{2}$/.test(sp.d) ? sp.d : today;
+  if (!sp.d) {
+    const { data: next } = await admin.from("admin_tasks").select("day").gte("day", today).order("day").limit(1);
+    if (next?.[0]?.day) day = next[0].day;
+  }
   const { data, error } = await admin.from("admin_tasks").select("id, day, assignee, title, detail, minutes, done_at").eq("day", day).order("position").order("id");
   const title = label(day);
 
