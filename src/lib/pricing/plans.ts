@@ -139,7 +139,7 @@ export const PRICE_TEST_START = Date.parse("2026-10-29T00:10:00Z");
 // du premier octet de l'identifiant du compte (indépendant du test de page
 // de paiement, qui lit le dernier). PLAN_PRICES = groupe A (pages sans compte).
 export type PriceGroup = "a" | "b";
-export const PRICE_AB_START = Date.parse("2026-12-12T00:00:00+01:00");
+export const PRICE_AB_START = Date.parse("2026-12-11T18:30:00Z"); // mise en ligne (« lance », 11/12 vers 19 h 30)
 export function priceGroup(userId: string | null | undefined): PriceGroup {
   if (!userId) return "a";
   const byte = parseInt(userId.replace(/-/g, "").slice(0, 2), 16);
