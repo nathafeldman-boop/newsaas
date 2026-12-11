@@ -1,4 +1,4 @@
-import { PLAN_PRICES, PRICE_TEST_START } from "@/lib/pricing/plans";
+import { PRICE_AB_START, PRICE_TEST_START } from "@/lib/pricing/plans";
 
 // Date approximative de mise en ligne de la hausse de +30 % (Nathan, 25/11) : à corriger au déploiement.
 export const PRICE_RAISE_30_START = Date.parse("2026-11-25T17:52:00Z");
@@ -31,11 +31,12 @@ export const PRICE_TESTS: PriceTest[] = [
     title: "Bienvenue à 10,99 €/mois, 19,99 € les 3 mois, 39,99 € à vie (+ comparaisons sous les prix)",
     start: PRICE_DEC_START,
     plannedMs: 7 * 24 * 60 * 60 * 1000,
-    end: null,
+    // Remplacé par le test A/B des prix du 12/12 (voir PRICE_AB_START).
+    end: PRICE_AB_START,
     changes: [
-      { label: "Premium mensuel", before: "12,99 € puis 20,79 €", after: `${PLAN_PRICES.monthly.welcome} puis ${PLAN_PRICES.monthly.regular}` },
-      { label: "Premium trimestriel", before: "25 € puis 35,20 €", after: `${PLAN_PRICES.quarterly.welcome} puis ${PLAN_PRICES.quarterly.regular}` },
-      { label: "Premium à vie", before: "50 € puis 80 €", after: `${PLAN_PRICES.lifetime.welcome} puis ${PLAN_PRICES.lifetime.regular}` },
+      { label: "Premium mensuel", before: "12,99 € puis 20,79 €", after: "10,99 € puis 20,79 €" },
+      { label: "Premium trimestriel", before: "25 € puis 35,20 €", after: "19,99 € puis 35,20 €" },
+      { label: "Premium à vie", before: "50 € puis 80 €", after: "39,99 € puis 80 €" },
     ],
   },
   {

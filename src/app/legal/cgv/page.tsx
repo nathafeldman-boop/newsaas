@@ -48,8 +48,11 @@ export default function CGVPage() {
         </p>
         <p style={{ marginTop: 8 }}>
           <strong>Prix de bienvenue :</strong> pendant 10 minutes à compter du premier affichage de la page Premium
-          sur son compte, l&apos;utilisateur peut souscrire au prix de 10,99&nbsp;€ / mois, de 19,99&nbsp;€ pour
-          3 mois ou de 39,99&nbsp;€ pour l&apos;accès à vie (depuis le 9 décembre 2026 ; avant : 12,99&nbsp;€ / mois, 25&nbsp;€ pour 3 mois, 22&nbsp;€ du 26 novembre au 2 décembre 2026, et 50&nbsp;€ à vie ; 7,99&nbsp;€ / mois pour un délai ouvert avant le 29 octobre 2026). Le prix de bienvenue souscrit pendant ce délai reste celui de l&apos;abonnement (pas
+          sur son compte, l&apos;utilisateur peut souscrire au prix de bienvenue affiché sur sa page Premium. Depuis le
+          12 décembre 2026, deux grilles sont testées, attribuées au hasard à chaque compte et fixes pour ce compte :
+          9,99&nbsp;€ / mois, 20&nbsp;€ pour 3 mois et 40&nbsp;€ pour l&apos;accès à vie, ou 15&nbsp;€ / mois, 28&nbsp;€ pour
+          3 mois et 70&nbsp;€ pour l&apos;accès à vie (du 9 au 11 décembre 2026 : 10,99&nbsp;€ / mois, 19,99&nbsp;€ pour 3 mois
+          et 39,99&nbsp;€ à vie ; avant : 12,99&nbsp;€ / mois, 25&nbsp;€ pour 3 mois, 22&nbsp;€ du 26 novembre au 2 décembre 2026, et 50&nbsp;€ à vie ; 7,99&nbsp;€ / mois pour un délai ouvert avant le 29 octobre 2026). Le prix de bienvenue souscrit pendant ce délai reste celui de l&apos;abonnement (pas
           d&apos;augmentation au renouvellement). Le délai restant est affiché sur la page Premium ; passé ce
           délai, les prix ci-dessus s&apos;appliquent. Les destinataires de l&apos;email « nouveautés » envoyé à
           partir du 23 octobre 2026 bénéficient d&apos;un nouveau délai de 10 minutes, à compter de leur première

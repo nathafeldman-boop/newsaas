@@ -16,7 +16,7 @@ import { PricingSelector } from "@/components/premium/PricingSelector";
 import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
-import { lifetimeOfferFor, priceSheet } from "@/lib/pricing/plans";
+import { lifetimeOfferFor, priceGroup, priceSheet } from "@/lib/pricing/plans";
 import { PaywallPledge } from "@/components/premium/PaywallPledge";
 import { PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
 import { ChristmasBanner } from "@/components/premium/ChristmasBanner";
@@ -145,7 +145,7 @@ export default async function PremiumPage({
   const welcome = !premium && !paymentIssue ? await getWelcomeState(user.id) : null;
   const lifetimeOffer = welcome ? lifetimeOfferFor(welcome.flashEndsAt) : null;
   // Test de prix du 29/10 : une offre ouverte avant garde 7,99 €/mois.
-  const prices = priceSheet(welcome?.legacy ?? false);
+  const prices = priceSheet(welcome?.legacy ?? false, priceGroup(user.id));
 
   const guarantee = premium && profile ? await loadGuarantee(user.id, profile) : null;
   const guarantee48 =

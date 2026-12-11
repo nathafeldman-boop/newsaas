@@ -133,11 +133,34 @@ export const PRICE_TEST_START = Date.parse("2026-10-29T00:10:00Z");
 // stageio_premium_monthly_1099, _quarterly_1999, _lifetime_3999), mêmes
 // 10 minutes, mêmes prix ensuite. Les prix d'avant (12,99 €, 25 €, 50 €)
 // restent reconnus (PREVIOUS_DEC_WELCOME_PRICE_IDS).
+// 12/12 (Nathan : « tu gardes le prix à 9,99 € et à 50 % des autres tu mets
+// 15 € […] pour l'une 10, 20 et 40, pour l'autre 15, 28 et 70 ») : test A/B
+// des prix de bienvenue (mêmes 10 minutes, mêmes prix ensuite). Groupe tiré
+// du premier octet de l'identifiant du compte (indépendant du test de page
+// de paiement, qui lit le dernier). PLAN_PRICES = groupe A (pages sans compte).
+export type PriceGroup = "a" | "b";
+export const PRICE_AB_START = Date.parse("2026-12-12T00:00:00+01:00");
+export function priceGroup(userId: string | null | undefined): PriceGroup {
+  if (!userId) return "a";
+  const byte = parseInt(userId.replace(/-/g, "").slice(0, 2), 16);
+  return Number.isNaN(byte) || byte % 2 === 0 ? "a" : "b";
+}
+
 export const PLAN_PRICES = {
-  monthly: { welcome: "10,99 €", regular: "20,79 €" },
-  quarterly: { welcome: "19,99 €", regular: "35,20 €" },
-  lifetime: { welcome: "39,99 €", regular: "80 €" },
+  monthly: { welcome: "9,99 €", regular: "20,79 €" },
+  quarterly: { welcome: "20 €", regular: "35,20 €" },
+  lifetime: { welcome: "40 €", regular: "80 €" },
 } as const;
+
+export const PLAN_PRICES_B = {
+  monthly: { welcome: "15 €", regular: "20,79 €" },
+  quarterly: { welcome: "28 €", regular: "35,20 €" },
+  lifetime: { welcome: "70 €", regular: "80 €" },
+} as const;
+
+export function planPricesFor(group: PriceGroup) {
+  return group === "b" ? PLAN_PRICES_B : PLAN_PRICES;
+}
 
 /** « 40 € à vie ou 9,99 €/mois » : rappel du prix dans les écrans réservés à Premium. */
 export const PREMIUM_PRICE_LINE = `${PLAN_PRICES.lifetime.welcome} à vie ou ${PLAN_PRICES.monthly.welcome}/mois`;
@@ -158,7 +181,26 @@ export const PREVIOUS_MONTHLY_WELCOME = {
 // c'est le prix des paiements à vie de bienvenue d'avant la promo), est écrit
 // ici lui aussi : la variable STRIPE_PRICE_ID_LIFETIME ne sert plus qu'à
 // reconnaître les achats (voir creditAffiliateCommission).
+// Prix de bienvenue du test A/B du 12/12 : groupe A (9,99 € : prix du
+// 29/10, toujours actif ; 20 € et 40 € créés le 12/12) et groupe B (15 €,
+// 28 €, 70 €, créés le 12/12). Clés stageio_premium_monthly_999 / _1500,
+// _quarterly_2000 / _2800, _lifetime_4000 / _7000.
 export const WELCOME_PRICE_IDS = {
+  monthly: "price_1UVgQ8Rd6r34OMU6ryHQt9VZ",
+  quarterly: "price_1UlYNjRd6r34OMU6vwi7oD2P",
+  lifetime: "price_1UlYPpRd6r34OMU6k2dDqFBi",
+};
+export const WELCOME_PRICE_IDS_B = {
+  monthly: "price_1UlYMZRd6r34OMU6Sq3sgHJy",
+  quarterly: "price_1UlYNnRd6r34OMU6fsE02rsg",
+  lifetime: "price_1UlYPuRd6r34OMU6PX86cpLM",
+};
+export function welcomePriceIdsFor(group: PriceGroup) {
+  return group === "b" ? WELCOME_PRICE_IDS_B : WELCOME_PRICE_IDS;
+}
+
+/** Prix de bienvenue du 9 au 12/12 (10,99 €/mois, 19,99 € les 3 mois, 39,99 € à vie), toujours reconnus. */
+export const PREVIOUS_DEC9_WELCOME_PRICE_IDS = {
   monthly: "price_1UkmsxRd6r34OMU6Jsnhb3TE",
   quarterly: "price_1Ukmt2Rd6r34OMU6ctWJiEw7",
   lifetime: "price_1Ukmt7Rd6r34OMU6Gff3cR5b",
@@ -208,6 +250,8 @@ export function premiumMonthlyPriceIds(): string[] {
     PREVIOUS_MONTHLY_WELCOME.priceId,
     PREVIOUS_70_PRICE_IDS.welcomeMonthly,
     WELCOME_PRICE_IDS.monthly,
+    WELCOME_PRICE_IDS_B.monthly,
+    PREVIOUS_DEC9_WELCOME_PRICE_IDS.monthly,
     PREVIOUS_DEC_WELCOME_PRICE_IDS.monthly,
     PREVIOUS_REGULAR_MONTHLY_PRICE_ID,
     PREVIOUS_60_PRICE_IDS.monthly,
@@ -220,7 +264,7 @@ export function premiumMonthlyPriceIds(): string[] {
 /** Prix du trimestriel Premium (26/11). */
 export function premiumQuarterlyPriceIds(): string[] {
   // price_1Ug40k… : 22 € de bienvenue du 26/11 au 3/12, toujours reconnu.
-  return [WELCOME_PRICE_IDS.quarterly, PREVIOUS_DEC_WELCOME_PRICE_IDS.quarterly, "price_1Ug40kRd6r34OMU6hHufgQji", REGULAR_PRICE_IDS.quarterly];
+  return [WELCOME_PRICE_IDS.quarterly, WELCOME_PRICE_IDS_B.quarterly, PREVIOUS_DEC9_WELCOME_PRICE_IDS.quarterly, PREVIOUS_DEC_WELCOME_PRICE_IDS.quarterly, "price_1Ug40kRd6r34OMU6hHufgQji", REGULAR_PRICE_IDS.quarterly];
 }
 
 // Offre ouverte avant le début du test (offre 48 h reçue par email, ou
@@ -259,11 +303,12 @@ export type PriceSheet = {
   auto: { monthly: { welcome: string; regular: string }; lifetime: { welcome: string; regular: string } };
 };
 
-export function priceSheet(legacy = false): PriceSheet {
+export function priceSheet(legacy = false, group: PriceGroup = "a"): PriceSheet {
+  const p = planPricesFor(group);
   return {
-    monthly: { welcome: legacy ? PREVIOUS_MONTHLY_WELCOME.price : PLAN_PRICES.monthly.welcome, regular: PLAN_PRICES.monthly.regular },
-    quarterly: { ...PLAN_PRICES.quarterly },
-    lifetime: { ...PLAN_PRICES.lifetime },
+    monthly: { welcome: legacy ? PREVIOUS_MONTHLY_WELCOME.price : p.monthly.welcome, regular: p.monthly.regular },
+    quarterly: { ...p.quarterly },
+    lifetime: { ...p.lifetime },
     auto: { monthly: { ...AUTO_PRICES.monthly }, lifetime: { ...AUTO_PRICES.lifetime } },
   };
 }

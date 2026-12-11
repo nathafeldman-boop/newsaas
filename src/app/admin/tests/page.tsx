@@ -9,6 +9,7 @@ import { emailOfferAmong, loadArmEvents } from "@/lib/admin/priceTestData";
 import { armStats, PLAN_LABELS, probabilityTestBetter, purchasesIn, verdictFor, type ArmStats, type BuyerPlan, type Verdict } from "@/lib/admin/priceTestStats";
 import { PRICE_TESTS, type PriceTest } from "@/lib/pricing/tests";
 import { PAYWALL_TEST, paywallVariant, type PaywallVariant } from "@/lib/premium/paywallTest";
+import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
 
 // Tests de prix (29/10, Nathan : « un onglet test, et à chaque test [...]
 // tu mettras les stats, si c'est concluant ou pas »). Chaque test est
@@ -61,9 +62,10 @@ export default async function TestsPage() {
       </Card>
     );
   }
-  const [results, paywallAb] = await Promise.all([
+  const [results, paywallAb, priceAb] = await Promise.all([
     Promise.all(PRICE_TESTS.map((t) => testResult(snap, t, now))),
     paywallAbResult(snap, now),
+    priceAbResult(snap, now),
   ]);
 
   return (
@@ -73,6 +75,7 @@ export default async function TestsPage() {
         Chaque test est comparé aux mêmes heures juste avant son début. Le chiffre qui tranche : l&apos;argent encaissé par personne qui voit le
         paywall. Un prix plus haut peut faire moins de payants mais plus d&apos;argent ; seul ce chiffre dit lequel l&apos;emporte.
       </p>
+      <PriceAbBlock rows={priceAb} />
       <PaywallAbBlock rows={paywallAb} />
       {results.map((r) => (
         <TestBlock key={r.test.id} {...r} />
@@ -108,6 +111,89 @@ async function paywallAbResult(snap: StripeSnapshot, now: number): Promise<AbRow
     row.cents += p.cents;
   }
   return [rows.mensuel, rows.a_vie];
+}
+
+// Test A/B des prix de bienvenue (12/12) : groupe A 9,99 / 20 / 40 €,
+// groupe B 15 / 28 / 70 € (lib/pricing/plans.ts, priceGroup).
+type PriceRow = { group: PriceGroup; viewers: number; checkouts: number; buyers: number; cents: number };
+
+async function priceAbResult(snap: StripeSnapshot, now: number): Promise<PriceRow[] | null> {
+  if (now <= PRICE_AB_START) return [];
+  const range = { start: PRICE_AB_START, end: now };
+  const events = await withTimeout(
+    loadArmEvents(new Date(PRICE_AB_START).toISOString(), new Date(now).toISOString()).catch(() => null),
+    20_000,
+    null,
+  ).then((r) => r.value);
+  if (!events) return null;
+  const viewers = new Set(events.viewers);
+  const rows: Record<PriceGroup, PriceRow> = {
+    a: { group: "a", viewers: 0, checkouts: 0, buyers: 0, cents: 0 },
+    b: { group: "b", viewers: 0, checkouts: 0, buyers: 0, cents: 0 },
+  };
+  for (const u of viewers) rows[priceGroup(u)].viewers++;
+  for (const u of new Set(events.checkouts)) if (viewers.has(u)) rows[priceGroup(u)].checkouts++;
+  for (const p of purchasesIn(snap, range)) {
+    if (!p.first || !p.userId) continue;
+    const row = rows[priceGroup(p.userId)];
+    row.buyers++;
+    row.cents += p.cents;
+  }
+  return [rows.a, rows.b];
+}
+
+const GROUP_LABEL: Record<PriceGroup, string> = {
+  a: `A · ${PLAN_PRICES.monthly.welcome}/mois, ${PLAN_PRICES.quarterly.welcome} les 3 mois, ${PLAN_PRICES.lifetime.welcome} à vie`,
+  b: `B · ${PLAN_PRICES_B.monthly.welcome}/mois, ${PLAN_PRICES_B.quarterly.welcome} les 3 mois, ${PLAN_PRICES_B.lifetime.welcome} à vie`,
+};
+
+function PriceAbBlock({ rows }: { rows: PriceRow[] | null }) {
+  return (
+    <Section title="Test A/B des prix de bienvenue" subtitle={`Depuis le ${dateTime(PRICE_AB_START)} · la moitié des comptes chacun, mêmes prix après les 10 minutes`}>
+      {!rows ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture des événements impossible pour l&apos;instant : recharge dans quelques minutes.</p>
+      ) : rows.length === 0 ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Le test n&apos;a pas encore commencé.</p>
+      ) : (
+        <Card>
+          <div style={{ overflowX: "auto" }}>
+            <table className="cockpit-table" style={{ width: "100%", fontSize: 13 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>Groupe</th>
+                  <th>Ont vu le paywall</th>
+                  <th>Ont ouvert le paiement</th>
+                  <th>Ont payé</th>
+                  <th>Encaissé</th>
+                  <th>Par personne</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.group}>
+                    <td style={{ textAlign: "left", fontWeight: 600 }}>{GROUP_LABEL[r.group]}</td>
+                    <td>{int(r.viewers)}</td>
+                    <td>
+                      {int(r.checkouts)} ({pct(r.viewers ? r.checkouts / r.viewers : null)})
+                    </td>
+                    <td>
+                      {int(r.buyers)} ({pct(r.viewers ? r.buyers / r.viewers : null)})
+                    </td>
+                    <td>{euros(r.cents)}</td>
+                    <td>{r.viewers ? euros(Math.round(r.cents / r.viewers), { decimals: true }) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ fontSize: 12, lineHeight: 1.55, margin: "10px 0 0", ...muted }}>
+            Le chiffre qui tranche : l&apos;encaissé par personne qui voit le paywall (premier paiement seulement). Pas de verdict avant environ
+            300 personnes par groupe : en dessous, l&apos;écart peut venir du hasard.
+          </p>
+        </Card>
+      )}
+    </Section>
+  );
 }
 
 const VARIANT_LABEL: Record<PaywallVariant, string> = { mensuel: "A · onglet Mensuel (comme avant)", a_vie: "B · onglet À vie ouvert" };

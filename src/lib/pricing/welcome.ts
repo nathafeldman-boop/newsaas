@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
+import { emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, priceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
 import { LASTCALL_CAMPAIGN_EVENT, NEWS_CAMPAIGN_EVENT, OFFER48_CAMPAIGN_EVENT } from "@/lib/campaigns/relanceOffres";
 import { PRICES_SEEN_EVENT, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
 
@@ -98,10 +98,10 @@ export async function getFlashEndsAt(userId: string): Promise<number | null> {
 // État au moment de l'affichage (hors du corps du composant : rendu pur).
 // Pendant l'offre 48 h, le prix de bienvenue dure jusqu'à la fin de l'offre.
 // legacy : offre ouverte avant le test de prix du 29/10, tenue à 7,99 €/mois.
-export async function getWelcomeState(userId: string): Promise<{ endsAt: number; active: boolean; flashEndsAt: number | null; legacy: boolean }> {
+export async function getWelcomeState(userId: string): Promise<{ endsAt: number; active: boolean; flashEndsAt: number | null; legacy: boolean; group: PriceGroup }> {
   const [welcomeEndsAt, flash] = await Promise.all([getWelcomeEndsAt(userId), getFlashEndsAt(userId)]);
   const now = Date.now();
   const flashEndsAt = flash !== null && now < flash ? flash : null;
   const endsAt = Math.max(welcomeEndsAt, flashEndsAt ?? 0);
-  return { endsAt, active: now < endsAt, flashEndsAt, legacy: isLegacyOffer(offerWindowStart(welcomeEndsAt, flashEndsAt, now)) };
+  return { endsAt, active: now < endsAt, flashEndsAt, legacy: isLegacyOffer(offerWindowStart(welcomeEndsAt, flashEndsAt, now)), group: priceGroup(userId) };
 }

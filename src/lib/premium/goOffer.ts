@@ -1,4 +1,4 @@
-import { AUTO_DAILY_LIMIT, AUTO_PRICES, FLASH_OFFER, lifetimeOfferFor, priceSheet } from "@/lib/pricing/plans";
+import { AUTO_DAILY_LIMIT, AUTO_PRICES, FLASH_OFFER, lifetimeOfferFor, priceSheet, type PriceGroup } from "@/lib/pricing/plans";
 
 // Page /paiement (lien de paiement d'un email ouvert sans être connecté) :
 // la formule et le prix que startCheckout va encaisser, mêmes règles que le
@@ -14,7 +14,7 @@ export function isGoCheckoutPlan(plan: unknown): plan is GoCheckoutPlan {
 export const GO_CHOICE = "choix";
 export const GO_CHOICE_PLANS: readonly GoCheckoutPlan[] = ["lifetime", "monthly"];
 
-export type GoWelcome = { active: boolean; endsAt: number; flashEndsAt: number | null; legacy: boolean };
+export type GoWelcome = { active: boolean; endsAt: number; flashEndsAt: number | null; legacy: boolean; group?: PriceGroup };
 
 export type GoPlanOffer = {
   title: string;
@@ -37,7 +37,7 @@ const PREMIUM_BENEFITS = ["Likes et candidatures illimités", "Une lettre de mot
 // welcome : état du prix de bienvenue du compte (getWelcomeState), null pour
 // un compte déjà Premium (pas de prix de bienvenue, comme au paywall).
 export function goPlanOffer(plan: GoCheckoutPlan, welcome: GoWelcome | null, now: number = Date.now()): GoPlanOffer {
-  const prices = priceSheet(welcome?.legacy ?? false);
+  const prices = priceSheet(welcome?.legacy ?? false, welcome?.group ?? "a");
   const active = !!welcome && welcome.active && now < welcome.endsAt;
   const flash = active && welcome.flashEndsAt !== null && now < welcome.flashEndsAt;
   const endsAt = active ? welcome.endsAt : null;

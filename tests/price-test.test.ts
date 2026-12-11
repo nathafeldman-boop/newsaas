@@ -1,6 +1,7 @@
 // Test de prix du 29/10 : prix (+60 % après la bienvenue), offres ouvertes avant tenues à 7,99 €, statistiques de l'onglet Tests.
 // Lancer : npx tsx --tsconfig tsconfig.json tests/price-test.test.ts
 import assert from "node:assert/strict";
+import { PLAN_PRICES_B, priceGroup, welcomePriceIdsFor } from "../src/lib/pricing/plans";
 import {
   AUTO_MONTHLY_PRICE_IDS,
   AUTO_PRICES,
@@ -26,9 +27,9 @@ import type { InvoiceRecord, StripeSnapshot, SubRecord } from "../src/lib/admin/
 const cents = (price: string) => Math.round(Number(price.replace(/[^\d,]/g, "").replace(",", ".")) * 100);
 
 // Prix demandés : 9,99 € de bienvenue, puis au moins +60 % ; Auto 17,99 € / 80 € puis +60 %.
-assert.equal(PLAN_PRICES.monthly.welcome, "10,99 €");
+assert.equal(PLAN_PRICES.monthly.welcome, "9,99 €");
 assert.equal(PLAN_PRICES.monthly.regular, "20,79 €");
-assert.deepEqual(PLAN_PRICES.quarterly, { welcome: "19,99 €", regular: "35,20 €" });
+assert.deepEqual(PLAN_PRICES.quarterly, { welcome: "20 €", regular: "35,20 €" });
 assert.deepEqual(AUTO_PRICES, { monthly: { welcome: "23,39 €", regular: "39,77 €" }, lifetime: { welcome: "104 €", regular: "176,80 €" } });
 for (const [w, r] of [
   [PLAN_PRICES.monthly.welcome, PLAN_PRICES.monthly.regular],
@@ -37,20 +38,22 @@ for (const [w, r] of [
 ]) {
   assert.ok(cents(r) >= cents(w) * 1.6, `${r} doit faire au moins +60 % sur ${w}`);
 }
-assert.equal(PREMIUM_PRICE_LINE, "39,99 € à vie ou 10,99 €/mois");
+assert.equal(PREMIUM_PRICE_LINE, "40 € à vie ou 9,99 €/mois");
 
 // Accès à vie Premium de bienvenue : 39,99 € depuis le 9/12, le prix Stripe réellement encaissé (3 999 centimes), écrit ici (plus lu d'une variable d'environnement).
-assert.equal(PLAN_PRICES.lifetime.welcome, "39,99 €");
+assert.equal(PLAN_PRICES.lifetime.welcome, "40 €");
 assert.equal(PLAN_PRICES.lifetime.regular, "80 €");
-assert.equal(cents(PLAN_PRICES.lifetime.welcome), 3999);
-assert.equal(WELCOME_PRICE_IDS.lifetime, "price_1Ukmt7Rd6r34OMU6Gff3cR5b");
-assert.equal(WELCOME_PRICE_IDS.quarterly, "price_1Ukmt2Rd6r34OMU6ctWJiEw7");
+assert.equal(cents(PLAN_PRICES.lifetime.welcome), 4000);
+assert.equal(WELCOME_PRICE_IDS.lifetime, "price_1UlYPpRd6r34OMU6k2dDqFBi");
+assert.equal(WELCOME_PRICE_IDS.quarterly, "price_1UlYNjRd6r34OMU6vwi7oD2P");
 assert.ok(premiumQuarterlyPriceIds().includes("price_1UiiMkRd6r34OMU6Kbmo4iTf"), "le 25 € reste reconnu");
 assert.ok(premiumMonthlyPriceIds().includes("price_1UfhSMRd6r34OMU6NryIV3Cf"), "le 12,99 € reste reconnu");
-assert.ok(cents(PLAN_PRICES.quarterly.welcome) < 2 * cents(PLAN_PRICES.monthly.welcome), "3 mois moins chers que 2 mois : « un mois offert » reste vrai");
+// 12/12 : groupe A, 20 € les 3 mois > 2 × 9,99 € : le paywall n'affiche pas « un mois offert » (calculé, PricingSelector) ; groupe B oui.
+assert.ok(!(cents(PLAN_PRICES.quarterly.welcome) < 2 * cents(PLAN_PRICES.monthly.welcome)), "groupe A : pas de « mois offert »");
+assert.ok(cents(PLAN_PRICES_B.quarterly.welcome) < 2 * cents(PLAN_PRICES_B.monthly.welcome), "groupe B : 3 mois moins chers que 2 mois");
 assert.notEqual(WELCOME_PRICE_IDS.lifetime, REGULAR_PRICE_IDS.lifetime);
-assert.equal(priceSheet().lifetime.welcome, "39,99 €");
-assert.equal(priceSheet(true).lifetime.welcome, "39,99 €", "une offre ouverte avant le test garde 7,99 € au mensuel, pas à vie");
+assert.equal(priceSheet().lifetime.welcome, "40 €");
+assert.equal(priceSheet(true).lifetime.welcome, "40 €", "une offre ouverte avant le test garde 7,99 € au mensuel, pas à vie");
 
 // Identifiants Stripe : écrits en dur, reconnus partout (anciens compris).
 for (const id of [WELCOME_PRICE_IDS.monthly, REGULAR_PRICE_IDS.monthly, AUTO_REGULAR_PRICE_IDS.monthly, AUTO_REGULAR_PRICE_IDS.lifetime]) assert.match(id, /^price_/);
@@ -153,3 +156,14 @@ assert.match(mid.title, /^Tendance pour l'instant/);
 assert.match(verdictFor(stats(200, Array(MIN_BUYERS).fill(799)), stats(200, Array(MIN_BUYERS).fill(999)), 0.95, true).detail, /\+25 %/);
 
 console.log("price-test: ok");
+
+// Test A/B des prix de bienvenue (12/12) : groupe fixe par compte, A = 9,99 / 20 / 40 €, B = 15 / 28 / 70 €.
+{
+  assert.equal(priceGroup("00aaaaaa-0000-4000-8000-000000000000"), "a");
+  assert.equal(priceGroup("01aaaaaa-0000-4000-8000-000000000000"), "b");
+  assert.equal(priceGroup(null), "a");
+  assert.deepEqual([priceSheet(false, "b").monthly.welcome, priceSheet(false, "b").quarterly.welcome, priceSheet(false, "b").lifetime.welcome], ["15 €", "28 €", "70 €"]);
+  assert.equal(priceSheet(false, "b").monthly.regular, "20,79 €");
+  assert.equal(welcomePriceIdsFor("b").monthly, "price_1UlYMZRd6r34OMU6Sq3sgHJy");
+  assert.equal(welcomePriceIdsFor("a").monthly, "price_1UVgQ8Rd6r34OMU6ryHQt9VZ");
+}

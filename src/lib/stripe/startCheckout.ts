@@ -10,7 +10,8 @@ import {
   offerWindowStart,
   PREVIOUS_MONTHLY_WELCOME,
   REGULAR_PRICE_IDS,
-  WELCOME_PRICE_IDS,
+  priceGroup,
+  welcomePriceIdsFor,
 } from "@/lib/pricing/plans";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { syncSubscriptionToProfile } from "@/lib/stripe/syncSubscription";
@@ -188,16 +189,19 @@ export async function startCheckout(
   const promo = isLifetime && (flash || (welcome && now <= LIFETIME_PROMO.endsAt + 60_000));
   // Trimestriel (26/11, 19,99 € depuis le 9/12) : 19,99 € les 3 mois pendant le chrono, 35,20 € ensuite.
   const isQuarterly = plan === "quarterly";
+  // Test A/B des prix de bienvenue (12/12) : groupe du compte.
+  const group = priceGroup(user.id);
+  const welcomeIds = welcomePriceIdsFor(group);
   const rawPriceId = promo
     ? LIFETIME_PROMO.priceId
     : welcome
     ? isLifetime
-      ? WELCOME_PRICE_IDS.lifetime
+      ? welcomeIds.lifetime
       : isQuarterly
-        ? WELCOME_PRICE_IDS.quarterly
+        ? welcomeIds.quarterly
         : legacy
           ? PREVIOUS_MONTHLY_WELCOME.priceId
-          : WELCOME_PRICE_IDS.monthly
+          : welcomeIds.monthly
     : isLifetime
       ? REGULAR_PRICE_IDS.lifetime
       : isQuarterly
