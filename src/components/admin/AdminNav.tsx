@@ -12,6 +12,7 @@ const GROUPS = [
     title: "Pilotage",
     links: [
       { href: "/admin", label: "Vue d'ensemble" },
+      { href: "/admin/taches", label: "Tâches" },
       { href: "/admin/objectifs", label: "Objectifs" },
       { href: "/admin/historique", label: "Historique" },
       { href: "/admin/tests", label: "Tests de prix" },
