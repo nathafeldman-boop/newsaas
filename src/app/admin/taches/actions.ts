@@ -1,57 +1,53 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { assertAdminSession } from "@/lib/admin/accessCode";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Tâches du dashboard (11/12) : cocher, ajouter, supprimer.
+// Tâches du dashboard (11/12) : cocher, ajouter, supprimer, sans recharger la
+// page (la liste se met à jour tout de suite à l'écran, voir TaskBoard).
+export type Task = { id: number; day: string; assignee: string; title: string; detail: string | null; minutes: number | null; done_at: string | null };
+type Res = { error: { message: string } | null };
 type Db = {
   from: (t: string) => {
-    update: (row: object) => { eq: (c: string, v: unknown) => PromiseLike<{ error: { message: string } | null }> };
-    insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
-    delete: () => { eq: (c: string, v: unknown) => PromiseLike<{ error: { message: string } | null }> };
+    update: (row: object) => { eq: (c: string, v: unknown) => PromiseLike<Res> };
+    insert: (row: object) => { select: (c: string) => { single: () => PromiseLike<Res & { data: Task | null }> } };
+    delete: () => { eq: (c: string, v: unknown) => PromiseLike<Res> };
   };
 };
 const db = () => createAdminClient() as unknown as Db;
 const ASSIGNEES = ["nathan", "marceau", "claude"];
+const COLUMNS = "id, day, assignee, title, detail, minutes, done_at";
 
-function back(day: string) {
+export async function setTaskDoneAction(id: number, done: boolean): Promise<{ ok: boolean }> {
+  await assertAdminSession();
+  if (!Number.isInteger(id)) return { ok: false };
+  const { error } = await db().from("admin_tasks").update({ done_at: done ? new Date().toISOString() : null }).eq("id", id);
+  if (error) console.error("setTaskDoneAction", error);
   revalidatePath("/admin/taches");
-  redirect(`/admin/taches?d=${day}`);
+  return { ok: !error };
 }
 
-export async function toggleTaskAction(formData: FormData) {
+export async function addTaskAction(input: { day: string; assignee: string; title: string; detail?: string; minutes?: number | null }): Promise<{ task: Task | null }> {
   await assertAdminSession();
-  const id = Number(formData.get("id"));
-  const day = String(formData.get("day") ?? "");
-  const done = formData.get("done") === "1";
-  if (!Number.isInteger(id)) return;
-  const { error } = await db().from("admin_tasks").update({ done_at: done ? null : new Date().toISOString() }).eq("id", id);
-  if (error) console.error("toggleTaskAction", error);
-  back(day);
-}
-
-export async function addTaskAction(formData: FormData) {
-  await assertAdminSession();
-  const day = String(formData.get("day") ?? "");
-  const assignee = String(formData.get("assignee") ?? "");
-  const title = String(formData.get("title") ?? "").trim().slice(0, 200);
-  const detail = String(formData.get("detail") ?? "").trim().slice(0, 1000) || null;
-  const minutes = Number(formData.get("minutes")) || null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !ASSIGNEES.includes(assignee) || !title) back(day);
-  const { error } = await db().from("admin_tasks").insert({ day, assignee, title, detail, minutes, position: 1000 });
+  const title = input.title.trim().slice(0, 200);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.day) || !ASSIGNEES.includes(input.assignee) || !title) return { task: null };
+  const minutes = input.minutes && input.minutes > 0 && input.minutes <= 600 ? Math.round(input.minutes) : null;
+  const { data, error } = await db()
+    .from("admin_tasks")
+    .insert({ day: input.day, assignee: input.assignee, title, detail: input.detail?.trim().slice(0, 1000) || null, minutes, position: 1000 })
+    .select(COLUMNS)
+    .single();
   if (error) console.error("addTaskAction", error);
-  back(day);
+  revalidatePath("/admin/taches");
+  return { task: data ?? null };
 }
 
-export async function deleteTaskAction(formData: FormData) {
+export async function deleteTaskAction(id: number): Promise<{ ok: boolean }> {
   await assertAdminSession();
-  const id = Number(formData.get("id"));
-  const day = String(formData.get("day") ?? "");
-  if (Number.isInteger(id)) {
-    const { error } = await db().from("admin_tasks").delete().eq("id", id);
-    if (error) console.error("deleteTaskAction", error);
-  }
-  back(day);
+  if (!Number.isInteger(id)) return { ok: false };
+  const { error } = await db().from("admin_tasks").delete().eq("id", id);
+  if (error) console.error("deleteTaskAction", error);
+  revalidatePath("/admin/taches");
+  return { ok: !error };
 }

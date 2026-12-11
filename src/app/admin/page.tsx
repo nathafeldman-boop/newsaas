@@ -25,14 +25,8 @@ import { requireAdminPage } from "@/lib/admin/accessCode";
 import { TodayLive } from "@/components/admin/cockpit/TodayLive";
 import { TodayMoneySeo } from "@/components/admin/cockpit/TodayMoneySeo";
 import { startOfParisDay } from "@/lib/admin/cockpit/format";
-import { CreatorsPanel } from "@/components/admin/cockpit/CreatorsPanel";
 import { Funnel, type FunnelData } from "@/components/admin/cockpit/Funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { loadCreatorData, loadCreatorRoster, type CreatorData } from "@/lib/creators/store";
-import { earningsEur, rpmOf } from "@/lib/creators/earnings";
-import { loadRpmDefaults, ratesFor } from "@/lib/creators/rates";
-import { startSimulationAction } from "@/app/admin/simulation/actions";
-import { rpmEuros, viewsGainedIn } from "@/lib/creators/tiktokViews";
 import { autoOfferBlockers } from "@/lib/admin/autoStatus";
 import { dailyGoalFrom } from "@/lib/admin/dailyGoal";
 import { loadSavedGoals } from "@/lib/admin/goalsData";
@@ -47,28 +41,22 @@ export const maxDuration = 60;
 export default async function CockpitOverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ p?: string; createurs?: string; n?: string; ko?: string }>;
+  searchParams: Promise<{ p?: string }>;
 }) {
   await requireAdminPage();
-  const { p, createurs, n, ko } = await searchParams;
+  const { p } = await searchParams;
   const period = parsePeriod(p);
   const now = nowMs();
   const { current, previous } = periodRanges(period, now);
   const { snap, error } = await loadSnapshot();
 
-  const [signupsCur, signupsPrev, active7, active30, autoBlockers, savedGoals, creatorData, creatorRoster, rpmDefaults] = await Promise.all([
+  const [signupsCur, signupsPrev, active7, active30, autoBlockers, savedGoals] = await Promise.all([
     signupsIn(current).catch(() => null),
     signupsIn(previous).catch(() => null),
     activeSince(now - 7 * DAY_MS).catch(() => null),
     activeSince(now - 30 * DAY_MS).catch(() => null),
     autoOfferBlockers().catch(() => [] as string[]),
     loadSavedGoals().catch(() => null),
-    loadCreatorData().catch((err): CreatorData | null => {
-      console.error("cockpit: vidéos créateurs illisibles", err);
-      return null;
-    }),
-    loadCreatorRoster().catch(() => []),
-    loadRpmDefaults(),
   ]);
   // Entonnoir (20/11) : fonction SQL admin_funnel, comptes créés sur la période.
   const funnelOf = async (r: { start: number; end: number }): Promise<FunnelData | null> => {
@@ -89,35 +77,6 @@ export default async function CockpitOverviewPage({
     const share = (n: number) => `${Math.round((n / known) * 100)} %`;
     return `téléphone ${share(c.mobile)} (${c.mobile}) · PC ${share(c.desktop)} (${c.desktop})${c.tablet ? ` · tablette ${share(c.tablet)} (${c.tablet})` : ""}`;
   };
-  // Créateurs (20/11, Nathan : « combien on doit aux créateurs, s'ils se sont
-  // inscrits ») : inscriptions sur la période, et gains d'après les vues
-  // relevées et le tarif de chaque vidéo (lib/creators/earnings.ts).
-  const inRange = (iso: string, r: { start: number; end: number }) => {
-    const t = Date.parse(iso);
-    return t >= r.start && t < r.end;
-  };
-  const creatorsCur = creatorRoster.filter((c) => inRange(c.created_at, current)).length;
-  const creatorsPrev = creatorRoster.filter((c) => inRange(c.created_at, previous)).length;
-  const creatorVideos = (creatorData?.videos ?? []).filter((v) => v.creator_id);
-  const creatorsWithVideo = new Set(creatorVideos.map((v) => v.creator_id)).size;
-  // Tarif de chaque vidéo : celui de son créateur (à part ou par défaut), réglé dans /admin/createurs.
-  const creatorRates = new Map(creatorRoster.map((c) => [c.id, ratesFor(c, rpmDefaults)]));
-  const rpmOfVideo = (v: (typeof creatorVideos)[number]) =>
-    rpmOf({ kind: v.kind ?? null, declared_face: v.declared_face ?? null, approved_face: v.approved_face ?? null }, creatorRates.get(v.creator_id!) ?? rpmDefaults);
-  const owedTotal = creatorVideos.reduce((sum, v) => sum + earningsEur(v.views ?? 0, rpmOfVideo(v)), 0);
-  const owedIn = (r: { start: number; end: number }) =>
-    creatorVideos.reduce(
-      (sum, v) =>
-        sum +
-        earningsEur(
-          viewsGainedIn((creatorData?.snapshots ?? []).filter((x) => x.video_id === v.id), r),
-          rpmOfVideo(v),
-        ),
-      0,
-    );
-  const owedCur = owedIn(current);
-  const owedPrev = owedIn(previous);
-  const lastCreator = creatorRoster[0] ?? null;
   const autoAlert =
     autoBlockers.length > 0
       ? { tone: "is-bad", text: `Stageio Auto n'est pas proposée : ${autoBlockers.join(" ; ")}`, href: "/admin/sante" }
@@ -160,32 +119,6 @@ export default async function CockpitOverviewPage({
   const series = mrrSeries(paid, current);
   const daily = dailyRevenue(snap, current);
 
-  // Créateurs TikTok (16/11) : vues gagnées sur la période par les vidéos
-  // suivies, et RPM = encaissé ÷ milliers de vues. Le RPM brut compte tout
-  // l'encaissé (Facebook, emails…) ; le RPM « en plus » retire le rythme
-  // d'encaissement des 14 jours qui ont précédé la première vidéo suivie.
-  const creatorViewsCur = creatorData ? viewsGainedIn(creatorData.snapshots, current) : 0;
-  const creatorViewsPrev = creatorData ? viewsGainedIn(creatorData.snapshots, previous) : 0;
-  const grossCur = revCur.recurringCents + revCur.oneTimeCents;
-  const grossPrev = revPrev.recurringCents + revPrev.oneTimeCents;
-  const firstVideoAt = creatorData?.videos.length ? Math.min(...creatorData.videos.map((v) => Date.parse(v.added_at))) : null;
-  let extraCur: number | null = null;
-  if (firstVideoAt !== null) {
-    const base = revenueIn(snap, { start: firstVideoAt - 14 * DAY_MS, end: firstVideoAt });
-    const basePerDay = (base.recurringCents + base.oneTimeCents) / 14;
-    const tracked = { start: Math.max(current.start, firstVideoAt), end: current.end };
-    if (tracked.end > tracked.start) {
-      const rev = revenueIn(snap, tracked);
-      extraCur = rev.recurringCents + rev.oneTimeCents - basePerDay * ((tracked.end - tracked.start) / DAY_MS);
-    }
-  }
-  const rpmCur = rpmEuros(grossCur, creatorViewsCur);
-  const rpmPrev = rpmEuros(grossPrev, creatorViewsPrev);
-  const rpmExtra = extraCur !== null ? rpmEuros(Math.max(0, extraCur), creatorViewsCur) : null;
-  const gainedByVideo = new Map(
-    (creatorData?.videos ?? []).map((v) => [v.id, viewsGainedIn(creatorData!.snapshots.filter((s) => s.video_id === v.id), current)]),
-  );
-  const rpmFmt = (x: number | null) => (x === null ? "—" : `${x.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
 
   // Conversion : inscrits de la période qui ont payé (abonnement ou accès à vie), à n'importe quelle date depuis.
   const payerIds = new Set<string>([
@@ -229,14 +162,6 @@ export default async function CockpitOverviewPage({
       </Suspense>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <h1 style={{ fontSize: 24, fontWeight: 700, margin: "0 0 4px" }}>Vue d&apos;ensemble</h1>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <a href="/admin/demo?v=a" target="_blank" rel="noreferrer" className="btn btn-primary" style={{ fontSize: 13 }}>
-            🎬 Simulation A · onboarding actuel
-          </a>
-          <a href="/admin/demo?v=b" target="_blank" rel="noreferrer" className="btn btn-primary" style={{ fontSize: 13 }}>
-            🎬 Simulation B · parcours court
-          </a>
-        </div>
       </div>
       <p style={{ margin: "0 0 16px", fontSize: 13, color: "var(--color-neutral-600)" }}>
         Comment se porte Stageio : {period} derniers jours, comparés aux {period} jours d&apos;avant.
@@ -332,70 +257,7 @@ export default async function CockpitOverviewPage({
         {funnelCur ? <Funnel data={funnelCur} prev={funnelPrev} /> : <Insufficient />}
       </Section>
 
-      <Section title="Simulation du parcours" subtitle="La vraie app avec un compte de test neuf : rejoue le parcours d'un inscrit, gratuit ou Premium.">
-        <div className="flex flex-wrap gap-2">
-          {(["gratuit", "premium"] as const).map((kind) => (
-            <form key={kind} action={startSimulationAction}>
-              <input type="hidden" name="kind" value={kind} />
-              <button type="submit" className={`btn${kind === "gratuit" ? " btn-primary" : ""}`} style={{ fontSize: 14 }}>
-                {kind === "gratuit" ? "▶ Parcours non Premium" : "▶ Parcours Premium"}
-              </button>
-            </form>
-          ))}
-          <a href="/admin/simulation" className="btn" style={{ fontSize: 14 }}>
-            Ouvrir la simulation
-          </a>
-        </div>
-      </Section>
 
-      <Section title="Créateurs TikTok" subtitle="Vues des vidéos collées en bas de page, relevées toutes les 3 h.">
-        <KpiGrid>
-          <Kpi
-            accent="green"
-            href="#createurs"
-            cta="Voir les vidéos"
-            label="Vues sur la période"
-            value={int(creatorViewsCur)}
-            delta={delta(creatorViewsCur, creatorViewsPrev, (x) => int(x))}
-            sub={`${creatorData?.videos.length ?? 0} vidéo${(creatorData?.videos.length ?? 0) > 1 ? "s" : ""} suivie${(creatorData?.videos.length ?? 0) > 1 ? "s" : ""}`}
-            definition="Vues gagnées pendant la période par toutes les vidéos suivies : vues au dernier relevé de la période moins vues au dernier relevé d'avant. Une vidéo relevée pour la première fois pendant la période compte toutes ses vues."
-            source="Pages publiques TikTok, relevé toutes les 3 h"
-          />
-          <Kpi
-            accent="green"
-            href="#createurs"
-            cta="Voir les vidéos"
-            label="RPM"
-            value={rpmFmt(rpmCur)}
-            delta={rpmCur !== null && rpmPrev !== null ? delta(rpmCur, rpmPrev, (x) => rpmFmt(x)) : undefined}
-            sub={`En plus du rythme d'avant : ${rpmFmt(rpmExtra)} · repères : 2 € minimum, 4 €+ parfait`}
-            definition="Encaissé sur la période (abonnements + accès à vie, brut) ÷ (vues créateurs ÷ 1000). Il compte aussi ce qu'apportent Facebook, les emails et Google. « En plus du rythme d'avant » retire l'encaissement quotidien moyen des 14 jours avant la première vidéo suivie : c'est l'estimation du revenu dû aux créateurs."
-            source="Stripe + relevés TikTok"
-          />
-          <Kpi
-            accent="green"
-            href="/admin/createurs"
-            cta="Voir les créateurs"
-            label="Créateurs inscrits"
-            value={int(creatorRoster.length)}
-            delta={delta(creatorsCur, creatorsPrev, (x) => int(x))}
-            sub={`${int(creatorsCur)} sur la période · ${int(creatorsWithVideo)} avec au moins une vidéo${lastCreator ? ` · dernier : ${lastCreator.name}, ${new Date(lastCreator.created_at).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}` : ""}`}
-            definition="Comptes créés sur stageio.fr/createurs/inscription. La variation compare les inscriptions de la période à celles de la période d'avant."
-            source="Table creators"
-          />
-          <Kpi
-            accent="green"
-            href="/admin/createurs"
-            cta="Détail par créateur"
-            label="Dû aux créateurs (période)"
-            value={euros(owedCur)}
-            delta={delta(owedCur, owedPrev, (x) => euros(x))}
-            sub={`Total gagné depuis le début : ${euros(owedTotal)} (aucun versement n'est encore noté)`}
-            definition="Vues gagnées sur la période par chaque vidéo d'un créateur inscrit × son tarif pour 1 000 vues : carrousel 0,50 €, vidéo faceless 1 €, vidéo face 1,50 € (type validé par Stageio, sinon déclaré). Le total compte toutes les vues relevées. Les versements déjà faits ne sont pas déduits."
-            source="Relevés TikTok + tarifs créateurs"
-          />
-        </KpiGrid>
-      </Section>
 
       <Section title="Abonnements">
         <KpiGrid>
@@ -498,15 +360,6 @@ export default async function CockpitOverviewPage({
         </div>
       </Section>
 
-      <CreatorsPanel
-        videos={creatorData?.videos ?? []}
-        gained={gainedByVideo}
-        now={now}
-        notice={createurs}
-        added={n ? Number(n) : undefined}
-        rejected={ko ? Number(ko) : undefined}
-        missingTable={creatorData?.missingTable ?? false}
-      />
 
       <p style={{ marginTop: 24, fontSize: 12, color: "var(--color-neutral-500)" }}>
         Détail : <Link href={`/admin/revenus?p=${period}`}>revenus</Link> · <Link href={`/admin/abonnements?p=${period}`}>abonnements et churn</Link> ·{" "}

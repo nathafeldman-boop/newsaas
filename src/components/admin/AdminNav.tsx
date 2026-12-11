@@ -7,57 +7,49 @@ import { cn } from "@/lib/utils";
 // Navigation de l'admin, regroupée par question (« comment va Stageio »,
 // « qui sont les clients », « d'où viennent-ils »…). Barre latérale sur
 // ordinateur, bandeau défilant sur téléphone.
+// 11/12 (Nathan : « enlève le maximum de trucs inutiles, garde tout ce qui
+// fait gagner de l'argent ») : Tâches et Vue d'ensemble en premier, le reste
+// réduit aux pages utiles pour les ventes. Les autres pages existent encore
+// (adresse directe) mais ne sont plus dans le menu.
 const GROUPS = [
   {
-    title: "Pilotage",
+    title: "Au quotidien",
     links: [
-      { href: "/admin", label: "Vue d'ensemble" },
       { href: "/admin/taches", label: "Tâches" },
+      { href: "/admin", label: "Vue d'ensemble" },
+    ],
+  },
+  {
+    title: "Argent",
+    links: [
+      { href: "/admin/revenus", label: "Revenus et MRR" },
       { href: "/admin/objectifs", label: "Objectifs" },
-      { href: "/admin/historique", label: "Historique" },
+      { href: "/admin/acquisition", label: "Conversion et paywall" },
       { href: "/admin/tests", label: "Tests de prix" },
-      { href: "/admin/simulateur", label: "Simulateur" },
-      { href: "/admin/simulation", label: "Simulation du parcours" },
+      { href: "/admin/abonnements", label: "Abonnements et churn" },
+    ],
+  },
+  {
+    title: "Trafic",
+    links: [
       { href: "/admin/trafic", label: "Trafic et sources" },
       { href: "/admin/inscriptions", label: "Inscriptions jour par jour" },
-      { href: "/admin/online", label: "En ligne maintenant" },
-      { href: "/admin/revenus", label: "Revenus et MRR" },
-      { href: "/admin/abonnements", label: "Abonnements et churn" },
-      { href: "/admin/cohortes", label: "Cohortes" },
-      { href: "/admin/fonctionnalites", label: "Fonctionnalités" },
     ],
   },
   {
     title: "Clients",
     links: [
-      { href: "/admin/users", label: "Utilisateurs" },
       { href: "/admin/premium", label: "Payants" },
-      { href: "/admin/satisfaction", label: "Satisfaction" },
+      { href: "/admin/users", label: "Utilisateurs" },
       { href: "/admin/annulations", label: "Motifs d'annulation" },
       { href: "/admin/remboursements", label: "Remboursements" },
-      { href: "/admin/retention", label: "Rétention (SOP)" },
-      { href: "/admin/stripe", label: "Ventes cumulées" },
     ],
   },
   {
-    title: "Acquisition",
-    links: [
-      { href: "/admin/acquisition", label: "Conversion et paywall" },
-      { href: "/admin/canaux", label: "Revenus par canal" },
-      { href: "/admin/rpm", label: "RPM" },
-      { href: "/admin/affiliates", label: "Affiliés" },
-      { href: "/admin/emails", label: "E-mails et relances" },
-      { href: "/admin/relance", label: "Pilotage des envois" },
-      { href: "/admin/linkedin", label: "Publications LinkedIn" },
-    ],
-  },
-  {
-    title: "Exploitation",
+    title: "Technique",
     links: [
       { href: "/admin/sante", label: "Santé et données" },
       { href: "/admin/offres", label: "Offres" },
-      { href: "/admin/la-bonne-alternance", label: "La bonne alternance" },
-      { href: "/admin/codes", label: "Codes" },
     ],
   },
 ];
