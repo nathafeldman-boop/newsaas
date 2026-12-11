@@ -79,7 +79,8 @@ export const STEP_LABELS: Record<StepId, string> = {
 // un seul écran, puis la suite habituelle (CV, récap, contrat, swipe).
 // 20/11 (Nathan : « remets le parcours du 31/10 ») : A = les écrans du 31/10,
 // sans les preuves ajoutées depuis (offres en ligne, urgence, offres de la semaine).
-export const STEPS_A: readonly StepId[] = STEP_IDS.filter((s) => !["quick_job", "quick_criteria", "proof_offers", "urgency", "proof_week", "potential"].includes(s));
+// 11/12 (Nathan) : « Quand veux-tu ton premier entretien ? » retiré.
+export const STEPS_A: readonly StepId[] = STEP_IDS.filter((s) => !["quick_job", "quick_criteria", "proof_offers", "urgency", "proof_week", "potential", "goal"].includes(s));
 // 28/11 (Nathan) : « calcul du potentiel » et écrans de confiance retirés ;
 // on garde « Quand veux-tu ton premier entretien ? ».
 export const STEPS_B: readonly StepId[] = ["quick_job", "proof_offers", "quick_criteria", "proof_reviews", "proof_week", "radar", "goal", "cv", "outro", "pledge", "pledge_done"];
