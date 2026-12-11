@@ -34,7 +34,6 @@ import { loadRpmDefaults, ratesFor } from "@/lib/creators/rates";
 import { startSimulationAction } from "@/app/admin/simulation/actions";
 import { rpmEuros, viewsGainedIn } from "@/lib/creators/tiktokViews";
 import { autoOfferBlockers } from "@/lib/admin/autoStatus";
-import { DailyGoalGauge } from "@/components/admin/goals/DailyGoalGauge";
 import { dailyGoalFrom } from "@/lib/admin/dailyGoal";
 import { loadSavedGoals } from "@/lib/admin/goalsData";
 import { monthRange } from "@/lib/admin/cockpit/format";
@@ -222,14 +221,9 @@ export default async function CockpitOverviewPage({
   const todayGoal = dailyGoalFrom(snap, thisMonth.range, goalFor(thisMonth.key, savedGoals?.goals ?? {}), now);
   const todayStart = startOfParisDay(now);
   const yesterdayCents = revenueIn(snap, { start: startOfParisDay(todayStart - 3_600_000), end: todayStart }).netCents;
-  const dayLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(now);
-  const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "Europe/Paris" }).format(now);
 
   return (
     <div>
-      <div style={{ marginBottom: 20 }}>
-        <DailyGoalGauge goal={todayGoal} dayLabel={dayLabel} monthName={monthName} />
-      </div>
       <Suspense fallback={null}>
         <TodayMoneySeo todayCents={todayGoal.todayCents} todayPayments={todayGoal.todayPayments} yesterdayCents={yesterdayCents} />
       </Suspense>
