@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnswerProof, type HelpKey } from "@/components/onboarding/AnswerProof";
 import { requestNow } from "@/lib/applications/status";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
@@ -255,6 +256,26 @@ function withDeadline<T>(promise: PromiseLike<T>, ms: number): Promise<T | null>
   ]);
 }
 
+// 11/12 (Nathan : « mets pourquoi tu ne trouves pas, puis la preuve ») : question
+// et écran de réponse repris du 9/12.
+export const BLOCKER_OPTIONS = [
+  { value: "no_answer", label: "Aucune réponse à mes candidatures" },
+  { value: "cv", label: "Mon CV ne ressort pas" },
+  { value: "letters", label: "Les lettres me prennent trop de temps" },
+  { value: "no_offers", label: "Pas d'offres près de chez moi" },
+  { value: "school", label: "Mon école ne m'aide pas" },
+  { value: "interview", label: "Je bloque en entretien" },
+  { value: "time", label: "Je n'ai pas le temps de chercher" },
+  { value: "network", label: "Je n'ai pas de réseau" },
+  { value: "start", label: "Je ne sais pas par où commencer" },
+] as const;
+async function logOnboardingAnswer(userId: string, question: "blockers", answer: string[]) {
+  const { error } = await createClient()
+    .from("user_events")
+    .insert({ user_id: userId, event_type: "onboarding_answer", metadata: { question, answer } });
+  if (error) console.error("onboarding answer event failed", error, { question });
+}
+
 async function logOnboardingEvent(
   userId: string,
   type: "onboarding_step_viewed" | "onboarding_step_completed",
@@ -314,6 +335,7 @@ export function OnboardingWizard({
   const PROGRESS_STEPS: StepId[] = STEP_IDS.filter((s) => !NO_CHROME_STEPS.includes(s));
   const demo = useDemo();
   const [stepIndex, setStepIndex] = useState(0);
+  const [blockers, setBlockers] = useState<string[]>([]);
   const [direction, setDirection] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const stepId = STEP_IDS[stepIndex];
@@ -526,6 +548,9 @@ export function OnboardingWizard({
     if (stepId === "level" && !experienceLevel) {
       return "Indique ton niveau d'expérience.";
     }
+    if (stepId === "blockers" && blockers.length === 0) {
+      return "Choisis au moins une réponse : c'est ce qui construit ton plan.";
+    }
     if (stepId === "dispo" && !availabilityLabel) {
       return "Indique ta disponibilité.";
     }
@@ -585,6 +610,7 @@ export function OnboardingWizard({
       return;
     }
     setError(null);
+    if (stepId === "blockers") void logOnboardingAnswer(userId, "blockers", blockers);
     void logOnboardingEvent(userId, "onboarding_step_completed", stepId);
     setDirection(1);
     setStepIndex((i) => nextIndex(i, 1));
@@ -1374,6 +1400,51 @@ export function OnboardingWizard({
                   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                   window.location.href = paywallAtEnd ? "/premium?source=onboarding_end" : "/swipe";
                 }}
+              />
+            )}
+
+            {stepId === "blockers" && (
+              <div className="flex flex-col gap-5">
+                <StepHeader
+                  title={`Qu'est-ce qui t'empêche de trouver ${lookingFor.length ? contractNouns(lookingFor, "ton") : "ton job"} ?`}
+                  subtitle="Plusieurs réponses possibles. Sois honnête : c'est ce qu'on règle en premier pour toi."
+                />
+                <div className="flex flex-wrap gap-2">
+                  {BLOCKER_OPTIONS.map((opt) => {
+                    const on = blockers.includes(opt.value);
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setBlockers((prev) => (on ? prev.filter((v) => v !== opt.value) : [...prev, opt.value]))}
+                        style={{
+                          minHeight: 44,
+                          padding: "10px 14px",
+                          borderRadius: 999,
+                          fontSize: 14,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          textAlign: "left",
+                          border: `1.5px solid ${on ? "var(--color-accent)" : "var(--color-divider)"}`,
+                          background: on ? "var(--color-accent)" : "var(--color-surface)",
+                          color: on ? "var(--color-bg)" : "var(--color-text)",
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {stepId === "help_blockers" && (
+              <AnswerProof
+                keys={blockers as HelpKey[]}
+                activeOffers={proof.activeOffers ?? null}
+                heading="Ce qui te bloque, Stageio le règle."
+                onNext={goNext}
               />
             )}
 
