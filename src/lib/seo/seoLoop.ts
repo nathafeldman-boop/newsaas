@@ -76,3 +76,28 @@ export async function weeklyComparison(account: ServiceAccount, now = Date.now()
   const rows = compareWeeks(current, previous);
   return { site, rows, types: summarizeByType(rows) };
 }
+
+export type DayTotals = { date: string; clicks: number; impressions: number; position: number };
+
+/**
+ * Clics et impressions Google par jour (11/12, Nathan : voir le SEO dans le
+ * dashboard). dataState "all" : inclut les données fraîches du jour, encore
+ * partielles. Les jours de Search Console sont en heure du Pacifique.
+ */
+export async function dailyTotals(account: ServiceAccount, days = 8, now = Date.now()): Promise<DayTotals[]> {
+  const token = await accessToken(account, SCOPE);
+  const site = await siteUrl(token);
+  const res = await fetch(`${API}/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      startDate: day(new Date(now - days * 86_400_000)),
+      endDate: day(new Date(now + 86_400_000)),
+      dimensions: ["date"],
+      dataState: "all",
+    }),
+  });
+  if (!res.ok) throw new Error(`Search Console query HTTP ${res.status} : ${(await res.text()).slice(0, 200)}`);
+  const rows = ((await res.json()) as { rows?: { keys: string[]; clicks: number; impressions: number; position: number }[] }).rows ?? [];
+  return rows.map((r) => ({ date: r.keys[0], clicks: r.clicks, impressions: r.impressions, position: r.position })).sort((a, b) => a.date.localeCompare(b.date));
+}

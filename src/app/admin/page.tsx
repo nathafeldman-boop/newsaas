@@ -23,6 +23,8 @@ import {
 } from "@/lib/admin/cockpit/metrics";
 import { requireAdminPage } from "@/lib/admin/accessCode";
 import { TodayLive } from "@/components/admin/cockpit/TodayLive";
+import { TodayMoneySeo } from "@/components/admin/cockpit/TodayMoneySeo";
+import { startOfParisDay } from "@/lib/admin/cockpit/format";
 import { CreatorsPanel } from "@/components/admin/cockpit/CreatorsPanel";
 import { Funnel, type FunnelData } from "@/components/admin/cockpit/Funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -218,6 +220,8 @@ export default async function CockpitOverviewPage({
   // l'objectif du mois. Revenu total et défi d'un an : onglet Objectifs.
   const thisMonth = monthRange(undefined, now);
   const todayGoal = dailyGoalFrom(snap, thisMonth.range, goalFor(thisMonth.key, savedGoals?.goals ?? {}), now);
+  const todayStart = startOfParisDay(now);
+  const yesterdayCents = revenueIn(snap, { start: startOfParisDay(todayStart - 3_600_000), end: todayStart }).netCents;
   const dayLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(now);
   const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "Europe/Paris" }).format(now);
 
@@ -226,6 +230,9 @@ export default async function CockpitOverviewPage({
       <div style={{ marginBottom: 20 }}>
         <DailyGoalGauge goal={todayGoal} dayLabel={dayLabel} monthName={monthName} />
       </div>
+      <Suspense fallback={null}>
+        <TodayMoneySeo todayCents={todayGoal.todayCents} todayPayments={todayGoal.todayPayments} yesterdayCents={yesterdayCents} />
+      </Suspense>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <h1 style={{ fontSize: 24, fontWeight: 700, margin: "0 0 4px" }}>Vue d&apos;ensemble</h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
