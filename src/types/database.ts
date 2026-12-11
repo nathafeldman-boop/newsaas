@@ -516,6 +516,12 @@ export type Database = {
         Update: Partial<UserEvent>;
         Relationships: [];
       };
+      active_days: {
+        Row: { user_id: string; day: string; created_at: string };
+        Insert: { user_id: string; day: string; created_at?: string };
+        Update: Partial<{ user_id: string; day: string; created_at: string }>;
+        Relationships: [];
+      };
       revenue_goals: {
         Row: RevenueGoal;
         Insert: Partial<RevenueGoal> & { month: string; target_cents: number };

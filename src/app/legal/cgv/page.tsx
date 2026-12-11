@@ -197,6 +197,11 @@ export default function CGVPage() {
             </li>
             <li>avoir complété son profil et son CV sur Stageio ;</li>
             <li>
+              s&apos;être connecté à Stageio au moins 20 jours de suite pendant ces 30 jours (un jour compte dès que
+              l&apos;utilisateur ouvre Stageio connecté à son compte ce jour-là, heure de Paris ; les jours enregistrés et la
+              plus longue suite sont affichés sur la page Premium) ;
+            </li>
+            <li>
               n&apos;avoir obtenu aucun entretien d&apos;embauche (en personne, par téléphone ou en visio, pour une
               alternance, un stage ou un emploi) pendant ces 30 jours, ce que l&apos;utilisateur certifie sur l&apos;honneur
               au moment de sa demande ; une fausse déclaration entraîne le refus ou la restitution du remboursement ;

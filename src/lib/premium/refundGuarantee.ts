@@ -9,6 +9,8 @@ import {
   GUARANTEE_1M,
   GUARANTEE_48H_APPLICATIONS,
   isOneMonthGuaranteePurchase,
+  longestStreak,
+  parisDay,
   isNewGuaranteePurchase,
   SENT_APPLICATION_STATUSES,
 } from "@/lib/premium/guaranteeTerms";
@@ -82,6 +84,8 @@ export type Guarantee48Status = {
   applications: number;
   cvDone: boolean;
   profileDone: boolean;
+  /** Garantie 1 mois : plus longue suite de jours de connexion pendant les 30 jours (null pour la 48 h). */
+  streak: number | null;
   requestedAt: string | null;
 };
 
@@ -123,6 +127,17 @@ export async function getGuarantee48Status(
   ]);
   if (error) throw new Error(error.message);
   if (requestedError) throw new Error(requestedError.message);
+  let streak: number | null = null;
+  if (oneMonth) {
+    const { data: days, error: daysError } = await admin
+      .from("active_days")
+      .select("day")
+      .eq("user_id", userId)
+      .gte("day", parisDay(new Date(activatedAt)))
+      .lte("day", parisDay(deadline));
+    if (daysError) console.error("guarantee: active_days read failed", daysError);
+    streak = longestStreak((days ?? []).map((d: { day: string }) => d.day));
+  }
   return {
     kind: oneMonth ? "1m" : "48h",
     required: oneMonth ? GUARANTEE_1M.applications : GUARANTEE_48H_APPLICATIONS,
@@ -133,6 +148,7 @@ export async function getGuarantee48Status(
     applications: count ?? 0,
     cvDone: !!profile.cv_path,
     profileDone: !!profile.onboarding_completed,
+    streak,
     requestedAt: requested?.[0]?.created_at ?? null,
   };
 }

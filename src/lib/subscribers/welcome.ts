@@ -67,7 +67,7 @@ export function renderWelcomeEmail(profile: WelcomeProfile, tier: WelcomeTier) {
     : "Ton abonnement est sans engagement : tu le gères ou le résilies quand tu veux depuis ton Profil («\u00a0Gérer ou résilier mon abonnement\u00a0»).";
   // Confirmation sur support durable (art. L221-13 C. conso, 9/12) : accord
   // pour l'accès immédiat et renonciation au droit de rétractation.
-  const legal = `En payant, tu as accepté les CGV (${SITE_URL}/legal/cgv), demandé l'accès immédiat à ${product} et renoncé expressément à ton droit de rétractation de 14 jours. Garantie 1 mois : si tu envoies au moins 200 candidatures avec Stageio pendant ton premier mois sans obtenir d'entretien, tu peux demander le remboursement de ce premier paiement dans les 12 heures qui suivent ces 30 jours, depuis la page Premium (conditions : ${SITE_URL}/legal/cgv#garantie).`;
+  const legal = `En payant, tu as accepté les CGV (${SITE_URL}/legal/cgv), demandé l'accès immédiat à ${product} et renoncé expressément à ton droit de rétractation de 14 jours. Garantie 1 mois : si tu envoies au moins 200 candidatures avec Stageio pendant ton premier mois et te connectes 20 jours de suite sans obtenir d'entretien, tu peux demander le remboursement de ce premier paiement dans les 12 heures qui suivent ces 30 jours, depuis la page Premium (conditions : ${SITE_URL}/legal/cgv#garantie).`;
 
   const subject = `${first ? `${first}, b` : "B"}ienvenue dans ${product} : tes 3 premières étapes`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">

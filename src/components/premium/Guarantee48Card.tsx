@@ -1,6 +1,6 @@
 import { requestRefund48Action } from "@/app/(app)/premium/guarantee-actions";
 import type { Guarantee48Status } from "@/lib/premium/refundGuarantee";
-import { GUARANTEE_REFUND_DAYS, formatParis } from "@/lib/premium/guaranteeTerms";
+import { GUARANTEE_1M, GUARANTEE_REFUND_DAYS, formatParis } from "@/lib/premium/guaranteeTerms";
 
 // 4/12 (Nathan) : jauge de la garantie 48 h sur la page Premium. Le bouton de
 // demande n'apparaît que si tous les critères sont remplis et pendant la
@@ -31,11 +31,14 @@ export function Guarantee48Card({ status, refund, now }: { status: Guarantee48St
   const name = status.kind === "1m" ? "Ta garantie 1 mois" : "Ta garantie 48 h";
   const apps = Math.min(status.applications, 999);
   const appsOk = status.applications >= required;
-  const allOk = appsOk && status.cvDone && status.profileDone;
+  const streakNeeded = status.kind === "1m" ? GUARANTEE_1M.streakDays : 0;
+  const streakOk = status.streak === null || status.streak >= streakNeeded;
+  const allOk = appsOk && status.cvDone && status.profileDone && streakOk;
   const missing: string[] = [];
   if (!appsOk) missing.push(`${required - status.applications} candidature(s)`);
   if (!status.cvDone) missing.push("ton CV");
   if (!status.profileDone) missing.push("ton profil complet");
+  if (!streakOk) missing.push(`${streakNeeded} jours de connexion de suite`);
   const phase = now < status.opensAt.getTime() ? "running" : now <= status.closesAt.getTime() ? "open" : "closed";
 
   return (
@@ -67,6 +70,9 @@ export function Guarantee48Card({ status, refund, now }: { status: Guarantee48St
             <Row ok={appsOk} label={`${required} candidatures envoyées avec Stageio dans ${period}`} />
             <Row ok={status.cvDone} label="CV ajouté sur Stageio" />
             <Row ok={status.profileDone} label="Profil complété" />
+            {status.streak !== null ? (
+              <Row ok={streakOk} label={`Connecté ${streakNeeded} jours de suite (record actuel : ${status.streak} jour${status.streak > 1 ? "s" : ""})`} />
+            ) : null}
           </ul>
           {phase === "open" && allOk ? (
             <form action={requestRefund48Action} style={{ marginTop: 12 }}>

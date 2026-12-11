@@ -82,8 +82,30 @@ export const GUARANTEE_1M = {
   start: Date.parse("2026-12-11T16:00:00+01:00"),
   days: 30,
   applications: 200,
+  /** Jours de connexion consécutifs exigés pendant les 30 jours (11/12, Nathan). */
+  streakDays: 20,
   requestHours: 12,
 };
+
+/** Jour (AAAA-MM-JJ) à l'heure de Paris. */
+export function parisDay(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+/** Plus longue suite de jours consécutifs dans une liste de jours AAAA-MM-JJ. */
+export function longestStreak(days: string[]): number {
+  const sorted = [...new Set(days)].sort();
+  let best = 0;
+  let run = 0;
+  let prev = 0;
+  for (const d of sorted) {
+    const t = Date.parse(`${d}T00:00:00Z`);
+    run = run && t - prev === 86_400_000 ? run + 1 : 1;
+    prev = t;
+    if (run > best) best = run;
+  }
+  return best;
+}
 
 export function isOneMonthGuaranteePurchase(activatedAt: string | null): boolean {
   return !!activatedAt && Date.parse(activatedAt) >= GUARANTEE_1M.start;
@@ -97,7 +119,7 @@ export function guarantee1mWindow(paidAt: string): { deadline: Date; opensAt: Da
 
 export const GUARANTEE_1M_TEXT = {
   title: "Pas d'entretien en 1 mois ? On te rembourse.",
-  hook: `Tu envoies au moins ${GUARANTEE_1M.applications} candidatures avec Stageio pendant ton premier mois et tu n'obtiens aucun entretien : on te rembourse ce premier paiement.`,
+  hook: `Tu envoies au moins ${GUARANTEE_1M.applications} candidatures avec Stageio pendant ton premier mois, tu te connectes ${GUARANTEE_1M.streakDays} jours de suite et tu n'obtiens aucun entretien : on te rembourse ce premier paiement.`,
   mention: "Sous conditions, voir les CGV",
   link: "/legal/cgv#garantie",
 };

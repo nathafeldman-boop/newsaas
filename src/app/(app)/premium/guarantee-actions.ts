@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
 import { getGuarantee48Status, getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
 import {
+  GUARANTEE_1M,
   GUARANTEE_MIN_LIKES,
   GUARANTEE_MONTHS,
   GUARANTEE_OFFERED_EVENT,
@@ -138,7 +139,7 @@ export async function requestRefund48Action(formData: FormData) {
   if (status.requestedAt) redirect("/premium?refund=requested");
   const now = Date.now();
   if (now < status.opensAt.getTime() || now > status.closesAt.getTime()) redirect("/premium?refund=outside_window");
-  if (status.applications < status.required || !status.cvDone || !status.profileDone) redirect("/premium?refund=not_eligible");
+  if (status.applications < status.required || !status.cvDone || !status.profileDone || (status.streak !== null && status.streak < GUARANTEE_1M.streakDays)) redirect("/premium?refund=not_eligible");
 
   await logServerEvent(admin, user.id, GUARANTEE_REQUESTED_EVENT, {
     guarantee: status.kind,
@@ -157,7 +158,7 @@ export async function requestRefund48Action(formData: FormData) {
 <ul>
 <li>Compte : ${profile.full_name ?? "—"} — ${profile.email ?? "—"} (id ${user.id})</li>
 <li>Premier paiement : ${formatParis(status.paidAt)}</li>
-<li>Candidatures envoyées dans ${status.kind === "1m" ? "le premier mois" : "les 48 h"} : ${status.applications} / ${status.required}</li>
+<li>Candidatures envoyées dans ${status.kind === "1m" ? "le premier mois" : "les 48 h"} : ${status.applications} / ${status.required}</li>${status.streak !== null ? `<li>Jours de connexion de suite : ${status.streak} / ${GUARANTEE_1M.streakDays}</li>` : ""}
 <li>Client Stripe : ${profile.stripe_customer_id ?? "—"}</li>
 <li>Aucun entretien : certifié sur l'honneur</li>
 </ul>

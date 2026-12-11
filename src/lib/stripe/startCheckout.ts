@@ -82,7 +82,7 @@ async function checkoutPresentation(lifetime: boolean, embedded = false): Promis
     // bute ») : texte raccourci. La renonciation expresse au délai de
     // rétractation reste (accès immédiat, art. L221-28 13° C. conso).
     lifetime ? "Accès immédiat, paiement unique : aucun abonnement." : "Accès immédiat, sans engagement : tu résilies quand tu veux depuis ton compte.",
-    "En payant, tu acceptes les CGV et demandes l'accès tout de suite, ce qui met fin au délai de rétractation de 14 jours. Garantie 1 mois : 200 candidatures sans entretien, remboursé (conditions dans les CGV).",
+    "En payant, tu acceptes les CGV et demandes l'accès tout de suite, ce qui met fin au délai de rétractation de 14 jours. Garantie 1 mois : 200 candidatures et 20 jours de connexion de suite sans entretien, remboursé (conditions dans les CGV).",
   ]
     .filter(Boolean)
     .join(" ");
