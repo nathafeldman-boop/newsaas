@@ -1,3 +1,4 @@
+import { countReasons, latestPerUser } from "@/lib/admin/cancellationStats";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/public";
@@ -113,13 +114,12 @@ export async function activeSince(t: number): Promise<number> {
 export const getCancellationReasons = unstable_cache(
   async (sinceIso: string): Promise<{ reason: string; count: number }[]> => {
     const db = createAdminClient();
-    const { data, error } = await db.from("subscription_cancellations").select("reason").gte("created_at", sinceIso).limit(5000);
+    const { data, error } = await db.from("subscription_cancellations").select("user_id, reason, created_at").gte("created_at", sinceIso).limit(5000);
     if (error) throw new Error(error.message);
-    const counts = new Map<string, number>();
-    for (const r of data ?? []) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
-    return [...counts.entries()].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count);
+    // Une réponse par personne (voir cancellationStats.ts).
+    return countReasons(latestPerUser(data ?? []));
   },
-  ["cockpit-cancellation-reasons-v1"],
+  ["cockpit-cancellation-reasons-v2"],
   { revalidate: 1800 },
 );
 

@@ -1,3 +1,4 @@
+import { countReasons, latestPerUser } from "@/lib/admin/cancellationStats";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdminPage } from "@/lib/admin/accessCode";
@@ -33,11 +34,8 @@ export default async function AdminCancellationsPage() {
     : { data: [] as { id: string; email: string | null; full_name: string | null }[] };
   const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
 
-  const countsByReason = new Map<string, number>();
-  for (const row of rows) {
-    countsByReason.set(row.reason, (countsByReason.get(row.reason) ?? 0) + 1);
-  }
-  const sortedReasons = [...countsByReason.entries()].sort((a, b) => b[1] - a[1]);
+  // Une réponse par personne (la plus récente) : voir lib/admin/cancellationStats.ts.
+  const sortedReasons = countReasons(latestPerUser(rows)).map((r) => [r.reason, r.count] as const);
 
   return (
     <div>
@@ -46,7 +44,7 @@ export default async function AdminCancellationsPage() {
       </Link>
       <h1 style={{ fontSize: 26, margin: "10px 0 6px" }}>Annulations</h1>
       <p style={{ fontSize: 13, color: "color-mix(in srgb, var(--color-text) 70%, transparent)", margin: "0 0 20px" }}>
-        {rows.length} retour(s) collecté(s) avant redirection vers le portail Stripe. Réponse
+        {latestPerUser(rows).length} personne(s) ({rows.length} retour(s)) collectée(s) avant redirection vers le portail Stripe. Réponse
         optionnelle : ne couvre pas 100% des annulations réelles.
       </p>
 
