@@ -53,8 +53,10 @@ for (const e of [withWeekly, without]) {
   assert.ok(!/\p{Extended_Pictographic}/u.test(e.subject + e.html + e.text), "aucun emoji");
   assert.ok(e.html.includes("lundi 14 décembre") || e.html.includes("mardi 14 décembre") || e.html.includes("14 décembre"), "échéance à 48 h : 14/12");
 }
-assert.ok(withWeekly.html.includes("6,99") && withWeekly.html.includes("offre=decouverte"));
-assert.ok(!without.html.includes("6,99") && !without.html.includes("decouverte"), "pas d'hebdo pour l'autre moitié");
+assert.ok(withWeekly.html.includes("6,99") && withWeekly.html.includes("plan=weekly_exit"));
+assert.ok(withWeekly.html.includes("plan=monthly") && without.html.includes("plan=monthly"), "bouton principal : paiement direct, mensuel");
+assert.ok(withWeekly.html.includes("auto=1"), "ouverture directe de Stripe");
+assert.ok(!without.html.includes("6,99") && !without.html.includes("weekly_exit"), "pas d'hebdo pour l'autre moitié");
 // L'hebdo est tout en bas, après le code et le bouton.
 assert.ok(withWeekly.html.indexOf("6,99") > withWeekly.html.indexOf("PROFITER DE MES"));
 assert.equal(PROMO20.salve, 500);

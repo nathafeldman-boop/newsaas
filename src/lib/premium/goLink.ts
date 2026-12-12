@@ -15,7 +15,7 @@ import { SITE_URL } from "@/lib/site";
 
 // "choix" (6/11) : pas de formule imposée, la page /paiement montre le
 // mensuel et l'accès à vie (liens Premium des emails « nouvelles offres »).
-export type GoPlan = "monthly" | "lifetime" | "auto_monthly" | "auto_lifetime" | "choix";
+export type GoPlan = "monthly" | "lifetime" | "auto_monthly" | "auto_lifetime" | "weekly_exit" | "choix";
 
 /** Durée de validité d'un lien de paiement d'email. */
 export const GO_LINK_TTL_MS = 14 * 86_400_000;

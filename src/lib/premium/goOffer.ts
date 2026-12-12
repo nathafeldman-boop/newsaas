@@ -1,13 +1,14 @@
+import { EXIT_OFFER } from "@/lib/ab/exitOffer";
 import { AUTO_DAILY_LIMIT, AUTO_PRICES, FLASH_OFFER, lifetimeOfferFor, priceSheet, type PriceGroup } from "@/lib/pricing/plans";
 
 // Page /paiement (lien de paiement d'un email ouvert sans être connecté) :
 // la formule et le prix que startCheckout va encaisser, mêmes règles que le
 // paywall. Sans dépendance serveur : lu par la page et par les tests.
 
-export type GoCheckoutPlan = "monthly" | "lifetime" | "auto_lifetime";
+export type GoCheckoutPlan = "monthly" | "lifetime" | "auto_lifetime" | "weekly_exit";
 
 export function isGoCheckoutPlan(plan: unknown): plan is GoCheckoutPlan {
-  return plan === "monthly" || plan === "lifetime" || plan === "auto_lifetime";
+  return plan === "monthly" || plan === "lifetime" || plan === "auto_lifetime" || plan === "weekly_exit";
 }
 
 /** Lien sans formule (?plan=choix) : la page montre le mensuel et l'accès à vie. */
@@ -20,6 +21,8 @@ export type GoPlanOffer = {
   title: string;
   price: string;
   perMonth: boolean;
+  /** « semaine » pour l'Offre Découverte (hebdo) ; sinon rien. */
+  unit?: "semaine";
   /** Prix normal, montré « ensuite » s'il est plus haut que le prix affiché.
    *  Jamais barré : pas d'annonce de réduction (comme l'email du 5/11). */
   regular: string | null;
@@ -56,6 +59,22 @@ export function goPlanOffer(plan: GoCheckoutPlan, welcome: GoWelcome | null, now
       minutesLeft,
       note: "Paiement unique : aucun abonnement, rien à résilier.",
       benefits: [`Chaque like envoie ta candidature (${AUTO_DAILY_LIMIT} par jour)`, "Ta boîte mail de candidature", ...PREMIUM_BENEFITS],
+    };
+  }
+
+  if (plan === "weekly_exit") {
+    // Offre Découverte (12/12, lib/ab/exitOffer.ts) : prix fixe, sans chrono.
+    return {
+      title: EXIT_OFFER.name,
+      price: EXIT_OFFER.price,
+      perMonth: false,
+      unit: "semaine",
+      regular: null,
+      badge: null,
+      endsAt: null,
+      minutesLeft: null,
+      note: "Renouvelé chaque semaine, sans engagement : tu résilies en 2 clics depuis ton profil.",
+      benefits: PREMIUM_BENEFITS,
     };
   }
 

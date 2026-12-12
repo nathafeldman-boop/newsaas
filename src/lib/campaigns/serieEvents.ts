@@ -10,3 +10,7 @@ export const CHECKOUT_DAILY_EVENT = "email_relance_checkout_quotidienne";
 // Email « tu as regardé Premium » du 7/11 (lib/campaigns/prixVus.ts), une
 // fois par compte : le prix de bienvenue repart de zéro au clic.
 export const PRICES_SEEN_EVENT = "email_prix_vus_2026_11";
+
+// Email « -20 % pendant 48 h » du 12/12 (lib/campaigns/promo20.ts) : le clic
+// ouvre le prix de bienvenue (10 minutes) et le code STAGE20 (48 h).
+export const PROMO20_EVENT = "email_promo20_2026_12";

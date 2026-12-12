@@ -7,6 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import { isAutoOfferAvailable } from "@/lib/subscription/autoAvailability";
 import { payFromEmailLinkAction } from "./actions";
+import { AutoSubmit } from "@/components/premium/AutoSubmit";
+import { promo20DeadlineFor, PROMO20 } from "@/lib/campaigns/promo20";
+import { euroAmount } from "@/lib/pricing/plans";
 
 // Lien de paiement d'un email ouvert sans être connecté (6/11, voir
 // /premium/go et lib/premium/goLink.ts) : la formule, son prix, et un bouton
@@ -25,7 +28,7 @@ const ERRORS: Record<string, string> = {
   upgrade_failed: "Le paiement n'a pas pu s'ouvrir, réessaie.",
 };
 
-type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string };
+type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string; auto?: string };
 
 const muted = "color-mix(in srgb, var(--color-text) 64%, transparent)";
 
@@ -68,8 +71,12 @@ async function loadAccount(userId: string) {
 type Signed = { u?: string; e?: string; s?: string };
 
 // Une formule : prix, délai de l'offre, avantages et bouton « Payer ».
-function OfferCard({ plan, offer, signed, highlight }: { plan: GoCheckoutPlan; offer: GoPlanOffer; signed: Signed; highlight: boolean }) {
+const euroText = (n: number) => `${(Math.round(n * 100) / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
+
+function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckoutPlan; offer: GoPlanOffer; signed: Signed; highlight: boolean; promo: boolean }) {
   const { minutesLeft } = offer;
+  // Code STAGE20 (12/12) : -20 % sur ce premier paiement, appliqué par Stripe.
+  const discounted = promo ? euroText(euroAmount(offer.price) * (1 - PROMO20.percent / 100)) : null;
   return (
     <div
       style={{
@@ -89,6 +96,7 @@ function OfferCard({ plan, offer, signed, highlight }: { plan: GoCheckoutPlan; o
       <p style={{ margin: "8px 0 0", textAlign: "center" }}>
         <span style={{ fontSize: 38, fontWeight: 800 }}>{offer.price}</span>
         {offer.perMonth && <span style={{ fontSize: 15, color: muted }}> / mois</span>}
+        {offer.unit === "semaine" && <span style={{ fontSize: 15, color: muted }}> / semaine</span>}
       </p>
       {minutesLeft !== null && (
         <p style={{ fontSize: 13.5, margin: "6px 0 0", textAlign: "center", fontWeight: 600, color: "var(--color-accent-700)" }}>
@@ -112,13 +120,18 @@ function OfferCard({ plan, offer, signed, highlight }: { plan: GoCheckoutPlan; o
           </li>
         ))}
       </ul>
-      <form action={payFromEmailLinkAction} style={{ marginTop: 18 }}>
+      {discounted && (
+        <p style={{ fontSize: 14, margin: "8px 0 0", textAlign: "center", fontWeight: 700, color: "var(--color-accent-700)" }}>
+          Code {PROMO20.code} appliqué : {discounted} pour ce premier paiement
+        </p>
+      )}
+      <form id="pay-form" action={payFromEmailLinkAction} style={{ marginTop: 18 }}>
         <input type="hidden" name="plan" value={plan} />
         <input type="hidden" name="u" value={signed.u} />
         <input type="hidden" name="e" value={signed.e} />
         <input type="hidden" name="s" value={signed.s} />
         <button type="submit" className={highlight ? "btn btn-primary" : "btn btn-secondary"} style={{ width: "100%", fontSize: 16, padding: "14px 18px" }}>
-          Payer {offer.price} avec Stripe
+          Payer {discounted ?? offer.price} avec Stripe
         </button>
       </form>
       <p style={{ fontSize: 12.5, lineHeight: 1.5, margin: "10px 0 0", textAlign: "center", color: muted }}>{offer.note}</p>
@@ -127,7 +140,7 @@ function OfferCard({ plan, offer, signed, highlight }: { plan: GoCheckoutPlan; o
 }
 
 export default async function PaiementPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const { plan, u, e, s, error, retour } = await searchParams;
+  const { plan, u, e, s, error, retour, auto: autoParam } = await searchParams;
   const userId = verifyGoParams({ u, e, s });
   // Sans formule (lien « choix » des emails nouvelles offres) : le mensuel et l'accès à vie.
   const plans: readonly GoCheckoutPlan[] | null = isGoCheckoutPlan(plan) ? [plan] : !plan || plan === GO_CHOICE ? GO_CHOICE_PLANS : null;
@@ -150,11 +163,15 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   // Compte déjà Premium qui prend l'Auto : prix normal, comme au paywall.
   const welcome = isPremium(profile) ? null : await getWelcomeState(userId);
   const offers = plans.map((p) => ({ plan: p, offer: goPlanOffer(p, welcome) }));
+  const promo = (await promo20DeadlineFor(userId).catch(() => null)) !== null;
+  // Email -20 % : une seule formule, direct vers Stripe (jamais après une erreur ni un retour de Stripe).
+  const autoPay = autoParam === "1" && promo && offers.length === 1 && !error && !retour;
   const account = maskEmail(email);
   const signed = { u, e, s };
 
   return (
     <Shell>
+      {autoPay && <AutoSubmit formId="pay-form" />}
       {retour && !error && (
         <p style={{ fontSize: 13.5, margin: "0 0 14px", color: muted, textAlign: "center" }}>Ton offre t&apos;attend encore ici.</p>
       )}
@@ -168,7 +185,7 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {offers.map(({ plan: p, offer }, i) => (
-          <OfferCard key={p} plan={p} offer={offer} signed={signed} highlight={i === 0} />
+          <OfferCard key={p} plan={p} offer={offer} signed={signed} highlight={i === 0} promo={promo} />
         ))}
       </div>
       <p style={{ fontSize: 12.5, lineHeight: 1.5, margin: "14px 0 0", textAlign: "center", color: muted }}>

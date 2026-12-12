@@ -5,7 +5,6 @@ import { unsubscribeHeaders, unsubscribeUrlFor } from "@/lib/resend/unsubscribe"
 import { goLink } from "@/lib/premium/goLink";
 import { formatParis } from "@/lib/premium/guaranteeTerms";
 import { exitOfferVariant, EXIT_OFFER } from "@/lib/ab/exitOffer";
-import { SITE_URL } from "@/lib/site";
 import {
   CAMPAIGNS,
   PROFILE_COLUMNS,
@@ -17,7 +16,7 @@ import {
 } from "@/lib/campaigns/relanceOffres";
 import { OFFER48_REMINDER_EVENT } from "@/lib/campaigns/offre48Rappel";
 import { campaignSender } from "@/lib/campaigns/sendBatch";
-import { CHECKOUT_DAILY_EVENT, PRICES_SEEN_EVENT, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
+import { CHECKOUT_DAILY_EVENT, PRICES_SEEN_EVENT, PROMO20_EVENT, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
 
 // Email « -20 % pendant 48 h » (12/12, Nathan : « un email à tous ceux qui ont
 // vu le paywall avec un code promo -20 % pendant 48 h, puis en second plan
@@ -41,7 +40,7 @@ export const PROMO20 = {
   couponId: "STAGE20",
   percent: 20,
   hours: 48,
-  event: "email_promo20_2026_12",
+  event: PROMO20_EVENT,
   tag: "promo20_2026_12_12",
   salve: 500,
   gapMs: 50 * 60_000,
@@ -79,8 +78,9 @@ export function renderPromo20Email(p: CampaignProfile, now: number): RenderedEma
   const name = firstName(p.full_name);
   const greeting = name ? `Salut ${name},` : "Salut,";
   const deadline = formatParis(new Date(now + PROMO20.hours * HOUR_MS));
-  const link = goLink(p.id, "choix", PROMO20.utm, now);
-  const weeklyLink = `${SITE_URL}/premium?offre=decouverte&${PROMO20.utm}`;
+  // Le bouton mène droit au paiement Stripe (mensuel), code déjà appliqué ; auto=1 : sans connexion, la page /paiement s'ouvre puis part vers Stripe toute seule.
+  const link = goLink(p.id, "monthly", `${PROMO20.utm}&auto=1`, now);
+  const weeklyLink = goLink(p.id, "weekly_exit", `${PROMO20.utm}&auto=1`, now);
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
   const withWeekly = exitOfferVariant(p.id) === "offre";
   const subject = `-${PROMO20.percent} % pendant ${PROMO20.hours} h, pas une minute de plus`;

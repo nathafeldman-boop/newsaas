@@ -38,6 +38,8 @@ export async function GET(request: NextRequest) {
       // Sans les utm : le clic est déjà compté sur ce lien.
       const page = new URL("/paiement", request.url);
       for (const key of choice ? ["u", "e", "s"] : ["plan", "u", "e", "s"]) page.searchParams.set(key, params.get(key)!);
+      // auto=1 (email -20 %, 12/12) : /paiement part toute seule vers Stripe.
+      if (params.get("auto") === "1") page.searchParams.set("auto", "1");
       return NextResponse.redirect(page, 303);
     }
     const back = `${request.nextUrl.pathname}${request.nextUrl.search}`;
