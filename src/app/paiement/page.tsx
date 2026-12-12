@@ -125,7 +125,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
           Code {PROMO20.code} appliqué : {discounted} pour ce premier paiement
         </p>
       )}
-      <form id="pay-form" action={payFromEmailLinkAction} style={{ marginTop: 18 }}>
+      <form action={payFromEmailLinkAction} id="pay-form" style={{ marginTop: 18 }}>
         <input type="hidden" name="plan" value={plan} />
         <input type="hidden" name="u" value={signed.u} />
         <input type="hidden" name="e" value={signed.e} />
