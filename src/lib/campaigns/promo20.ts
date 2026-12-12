@@ -46,6 +46,8 @@ export const PROMO20 = {
   gapMs: 50 * 60_000,
   // Pas avant 16 h à Paris le 12/12.
   start: Date.parse("2026-12-12T15:00:00Z"),
+  // Fin : le lundi 14/12 à 20 h (heure de Paris). Au-delà, le passage horaire ne lit plus rien (coût Vercel).
+  end: Date.parse("2026-12-14T19:00:00Z"),
   utm: "utm_source=email&utm_medium=relance&utm_campaign=promo20-1212",
 } as const;
 
@@ -57,11 +59,12 @@ export function parisHour(now: number): number {
   return Number(part?.value ?? NaN);
 }
 
-export type Promo20Plan = { kind: "skipped"; reason: "avant_debut" | "hors_horaires" | "deja_parti" } | { kind: "run"; size: number };
+export type Promo20Plan = { kind: "skipped"; reason: "avant_debut" | "terminee" | "hors_horaires" | "deja_parti" } | { kind: "run"; size: number };
 
 /** sentRecently : emails de la campagne partis dans les PROMO20.gapMs qui précèdent. */
 export function planPromo20Salve(now: number, sentRecently: number): Promo20Plan {
   if (now < PROMO20.start) return { kind: "skipped", reason: "avant_debut" };
+  if (now >= PROMO20.end) return { kind: "skipped", reason: "terminee" };
   const h = parisHour(now);
   if (h < 9 || h >= 20) return { kind: "skipped", reason: "hors_horaires" };
   const size = PROMO20.salve - Math.max(0, sentRecently);

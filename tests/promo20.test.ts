@@ -13,6 +13,8 @@ assert.deepEqual(planPromo20Salve(Date.parse("2026-12-12T19:10:00Z"), 0), { kind
 assert.deepEqual(planPromo20Salve(Date.parse("2026-12-13T06:10:00Z"), 0), { kind: "skipped", reason: "hors_horaires" }); // 7 h 10
 assert.equal(planPromo20Salve(Date.parse("2026-12-13T08:10:00Z"), 0).kind, "run"); // 9 h 10 dimanche
 
+assert.deepEqual(planPromo20Salve(Date.parse("2026-12-14T19:00:00Z"), 0), { kind: "skipped", reason: "terminee" });
+
 // 48 h : vrai jusqu'à l'échéance, plus après.
 const sent = Date.parse("2026-12-12T16:00:00Z");
 assert.equal(promo20StillValid(sent, sent + 47 * 3_600_000 + 59 * 60_000), true);
