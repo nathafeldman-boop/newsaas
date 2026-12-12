@@ -16,7 +16,20 @@ export async function TodayMoneySeo({ todayCents, todayPayments, yesterdayCents 
     if (!account) gscError = "Search Console non connecté (variable GOOGLE_INDEXING_SERVICE_ACCOUNT absente).";
     else gsc = await dailyTotals(account);
   } catch (e) {
-    gscError = `Search Console indisponible : ${e instanceof Error ? e.message.slice(0, 160) : "erreur"}`;
+    const msg = e instanceof Error ? e.message : "erreur";
+    // 12/12 : compte de service pas encore ajouté à la propriété. Son adresse
+    // (publique, ce n'est pas un secret) s'affiche pour l'ajouter dans Search
+    // Console > Paramètres > Utilisateurs et autorisations.
+    const email = (() => {
+      try {
+        return readServiceAccount()?.client_email ?? null;
+      } catch {
+        return null;
+      }
+    })();
+    gscError = /aucune propriété/.test(msg) && email
+      ? `Search Console : ajoute ${email} comme utilisateur (accès restreint suffit) dans Search Console > Paramètres > Utilisateurs et autorisations, propriété stageio.fr.`
+      : `Search Console indisponible : ${msg.slice(0, 160)}`;
     console.error("TodayMoneySeo:", e);
   }
   const last = gsc?.at(-1) ?? null;
