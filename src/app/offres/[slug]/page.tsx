@@ -24,6 +24,7 @@ import { classifyMetier } from "@/lib/seo/metiers";
 import { offerGuides } from "@/lib/guides/contextGuides";
 import type { Offer } from "@/types/database";
 import { StickySignupBar } from "@/components/signup/StickySignupBar";
+import { schoolStageLabel, stripGenderMark } from "@/lib/seo/offerTitleParts";
 
 // ISR : chaque fiche est rendue à la 1re visite puis servie depuis le cache
 // Vercel pendant 1 h, au lieu d'un rendu + requête Supabase à chaque passage
@@ -86,19 +87,30 @@ const CONTRACT_LABEL: Record<Offer["contract_type"], string> = {
 };
 
 function offerTitle(offer: Offer): string {
+  const title = stripGenderMark(offer.title);
+  // Stage scolaire : « Stage de 3e : … » même si l'intitulé dit déjà « stage »
+  // (sauf s'il nomme déjà la classe), c'est ce que tapent les élèves.
+  if (offer.contract_type === "stage_scolaire") {
+    const label = schoolStageLabel(offer.school_levels);
+    const namesLevel = /\b(3e|3ème|3eme|troisi[eè]me|seconde|2nde)\b/i.test(title);
+    const city = titleCase(normalizeCityKey(offer.location));
+    const place = placePhrase(offer.location);
+    const withCity = place && !normalizeForMatch(title).includes(normalizeForMatch(city)) ? ` ${place}` : "";
+    return `${namesLevel ? "" : `${label} : `}${title}${withCity}`;
+  }
   const mentionsContract =
-    offer.contract_type === "alternance" ? /altern|apprenti/i.test(offer.title) : /stag/i.test(offer.title);
+    offer.contract_type === "alternance" ? /altern|apprenti/i.test(title) : /stag/i.test(title);
   // Le layout racine ajoute déjà " | Stageio" (title.template) : ne jamais
   // le remettre ici, sinon "| Stageio | Stageio" dans Google.
   // La ville dans le titre : "intitulé + ville" est la requête la plus
   // fréquente d'un candidat. Pas de doublon si l'intitulé la contient déjà.
   const city = titleCase(normalizeCityKey(offer.location));
   const place = placePhrase(offer.location);
-  const withCity = place && !normalizeForMatch(offer.title).includes(normalizeForMatch(city)) ? ` ${place}` : "";
+  const withCity = place && !normalizeForMatch(title).includes(normalizeForMatch(city)) ? ` ${place}` : "";
   // Employeur masqué (« Entreprise non communiquée », ~14 % des offres France
   // Travail) : la mention prend de la place dans Google sans rien apprendre.
   const company = UNNAMED_EMPLOYER.test(offer.company) ? "" : ` – ${offer.company}`;
-  return `${mentionsContract ? "" : `${CONTRACT_LABEL[offer.contract_type]} : `}${offer.title}${withCity}${company}`;
+  return `${mentionsContract ? "" : `${CONTRACT_LABEL[offer.contract_type]} : `}${title}${withCity}${company}`;
 }
 
 // "à Lyon", "au Havre", mais "dans le Rhône" ou "en Bretagne" quand l'offre
