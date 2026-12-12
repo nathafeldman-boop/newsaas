@@ -85,6 +85,10 @@
       "schedule": "17 * * * *"
     },
     {
+      "path": "/api/cron/seo-retour",
+      "schedule": "30 5 */2 * *"
+    },
+    {
       "path": "/api/cron/seo-loop",
       "schedule": "17 6 * * 1"
     },
