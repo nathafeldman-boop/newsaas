@@ -61,6 +61,12 @@ export default function CGVPage() {
           la page Premium ou du premier clic sur un lien de paiement de l&apos;email, après chaque email.
         </p>
         <p style={{ marginTop: 8 }}>
+          <strong>Offre Découverte :</strong> depuis le 12 décembre 2026, une partie des utilisateurs (attribués au hasard,
+          de façon fixe pour chaque compte) qui quittent la page de paiement sans payer se voit proposer un abonnement Premium
+          à 6,99&nbsp;€ par semaine, renouvelé automatiquement chaque semaine au même prix et résiliable à tout moment
+          depuis le profil ; la résiliation prend effet à la fin de la semaine en cours.
+        </p>
+        <p style={{ marginTop: 8 }}>
           <strong>Promotion sur l&apos;accès à vie :</strong> du 23 octobre 2026 à 0 h 30 au 25 octobre 2026 à
           0 h 30 (heure de Paris), le prix de bienvenue de l&apos;accès à vie est de 30&nbsp;€ au lieu de
           39,99&nbsp;€ (prix le plus bas pratiqué au cours des 30 jours précédents), dans le même délai de 10

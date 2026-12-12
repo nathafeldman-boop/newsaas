@@ -9,6 +9,7 @@ import { emailOfferAmong, loadArmEvents } from "@/lib/admin/priceTestData";
 import { armStats, PLAN_LABELS, probabilityTestBetter, purchasesIn, verdictFor, type ArmStats, type BuyerPlan, type Verdict } from "@/lib/admin/priceTestStats";
 import { PRICE_TESTS, type PriceTest } from "@/lib/pricing/tests";
 import { PAYWALL_TEST, paywallVariant, type PaywallVariant } from "@/lib/premium/paywallTest";
+import { EXIT_OFFER, exitOfferVariant, type ExitOfferVariant } from "@/lib/ab/exitOffer";
 import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
 
 // Tests de prix (29/10, Nathan : « un onglet test, et à chaque test [...]
@@ -62,10 +63,11 @@ export default async function TestsPage() {
       </Card>
     );
   }
-  const [results, paywallAb, priceAb] = await Promise.all([
+  const [results, paywallAb, priceAb, exitAb] = await Promise.all([
     Promise.all(PRICE_TESTS.map((t) => testResult(snap, t, now))),
     paywallAbResult(snap, now),
     priceAbResult(snap, now),
+    exitAbResult(snap, now),
   ]);
 
   return (
@@ -75,6 +77,7 @@ export default async function TestsPage() {
         Chaque test est comparé aux mêmes heures juste avant son début. Le chiffre qui tranche : l&apos;argent encaissé par personne qui voit le
         paywall. Un prix plus haut peut faire moins de payants mais plus d&apos;argent ; seul ce chiffre dit lequel l&apos;emporte.
       </p>
+      <ExitAbBlock rows={exitAb} />
       <PriceAbBlock rows={priceAb} />
       <PaywallAbBlock rows={paywallAb} />
       {results.map((r) => (
@@ -140,6 +143,75 @@ async function priceAbResult(snap: StripeSnapshot, now: number): Promise<PriceRo
     row.cents += p.cents;
   }
   return [rows.a, rows.b];
+}
+
+// Offre de sortie (12/12) : parmi ceux qui ont ouvert le paiement, la moitié
+// voit l'Offre Découverte (6,99 €/semaine) en quittant le paiement.
+type ExitRow = { variant: ExitOfferVariant; checkouts: number; buyers: number; cents: number };
+
+async function exitAbResult(snap: StripeSnapshot, now: number): Promise<ExitRow[] | null> {
+  if (now <= EXIT_OFFER.start) return [];
+  const events = await withTimeout(
+    loadArmEvents(new Date(EXIT_OFFER.start).toISOString(), new Date(now).toISOString()).catch(() => null),
+    20_000,
+    null,
+  ).then((r) => r.value);
+  if (!events) return null;
+  const openers = new Set(events.checkouts);
+  const rows: Record<ExitOfferVariant, ExitRow> = { offre: { variant: "offre", checkouts: 0, buyers: 0, cents: 0 }, rien: { variant: "rien", checkouts: 0, buyers: 0, cents: 0 } };
+  for (const u of openers) rows[exitOfferVariant(u)].checkouts++;
+  for (const p of purchasesIn(snap, { start: EXIT_OFFER.start, end: now })) {
+    if (!p.first || !p.userId || !openers.has(p.userId)) continue;
+    const row = rows[exitOfferVariant(p.userId)];
+    row.buyers++;
+    row.cents += p.cents;
+  }
+  return [rows.offre, rows.rien];
+}
+
+function ExitAbBlock({ rows }: { rows: ExitRow[] | null }) {
+  return (
+    <Section title={`Test A/B : ${EXIT_OFFER.name} à ${EXIT_OFFER.price}/semaine en quittant le paiement`} subtitle={`Depuis le ${dateTime(EXIT_OFFER.start)} · la moitié des comptes chacun`}>
+      {!rows ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture des événements impossible pour l&apos;instant : recharge dans quelques minutes.</p>
+      ) : rows.length === 0 ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Le test n&apos;a pas encore commencé.</p>
+      ) : (
+        <Card>
+          <div style={{ overflowX: "auto" }}>
+            <table className="cockpit-table" style={{ width: "100%", fontSize: 13 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>Groupe</th>
+                  <th>Ont ouvert le paiement</th>
+                  <th>Ont payé</th>
+                  <th>Encaissé</th>
+                  <th>Par personne</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.variant}>
+                    <td style={{ textAlign: "left", fontWeight: 600 }}>{r.variant === "offre" ? `Avec l'${EXIT_OFFER.name}` : "Sans offre (comme avant)"}</td>
+                    <td>{int(r.checkouts)}</td>
+                    <td>
+                      {int(r.buyers)} ({pct(r.checkouts ? r.buyers / r.checkouts : null)})
+                    </td>
+                    <td>{euros(r.cents)}</td>
+                    <td>{r.checkouts ? euros(Math.round(r.cents / r.checkouts), { decimals: true }) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ fontSize: 12, lineHeight: 1.55, margin: "10px 0 0", ...muted }}>
+            Premier paiement seulement. L&apos;hebdo encaisse peu au départ mais se renouvelle chaque semaine : à relire après 4 semaines,
+            avec les renouvellements et les résiliations (Abonnements et churn).
+          </p>
+        </Card>
+      )}
+    </Section>
+  );
 }
 
 const GROUP_LABEL: Record<PriceGroup, string> = {

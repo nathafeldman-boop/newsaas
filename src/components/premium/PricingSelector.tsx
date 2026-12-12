@@ -11,6 +11,7 @@ import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
 import { ChristmasReminder } from "@/components/premium/ChristmasBanner";
 
 // Fenêtre de paiement intégrée (test A/B du 10/12) : chargée seulement au clic.
+const ExitOfferModal = dynamic(() => import("@/components/premium/ExitOfferModal").then((m) => m.ExitOfferModal), { ssr: false });
 const EmbeddedCheckoutModal = dynamic(() => import("@/components/premium/EmbeddedCheckoutModal").then((m) => m.EmbeddedCheckoutModal), { ssr: false });
 import { GUARANTEE_1M_TEXT } from "@/lib/premium/guaranteeTerms";
 import { AUTO_DAILY_LIMIT, euroAmount, priceIncreasePct, priceSheet, type LifetimeOffer, type PriceSheet } from "@/lib/pricing/plans";
@@ -484,9 +485,15 @@ function ClassicPricing({
   welcomeActive = false,
   lifetimeOffer = null,
   prices = priceSheet(),
+  exitOffer = false,
+  exitOfferAtStart = false,
 }: {
   // Test A/B du 10/12 (lib/ab/checkout.ts) : paiement dans une fenêtre de l'appli.
   embeddedCheckout?: boolean;
+  // Offre de sortie (12/12, lib/ab/exitOffer.ts) : groupe du compte, et
+  // affichage dès l'arrivée (retour de Stripe sans payer).
+  exitOffer?: boolean;
+  exitOfferAtStart?: boolean;
   benefits?: ReactNode;
   lifetimeAvailable: boolean;
   errorMessage: string | null;
@@ -521,13 +528,14 @@ function ClassicPricing({
   const [checkoutSecret, setCheckoutSecret] = useState<string | null>(null);
   const [checkoutLifetime, setCheckoutLifetime] = useState(false);
   const [opening, setOpening] = useState(false);
-  async function openEmbeddedCheckout() {
+  const [showExit, setShowExit] = useState(exitOffer && exitOfferAtStart);
+  async function openEmbeddedCheckout(chosen: string = plan) {
     if (opening) return;
     setOpening(true);
     try {
-      const res = await createEmbeddedCheckoutAction(plan);
+      const res = await createEmbeddedCheckoutAction(chosen);
       if ("clientSecret" in res) {
-        setCheckoutLifetime(plan === "lifetime");
+        setCheckoutLifetime(chosen === "lifetime");
         setCheckoutSecret(res.clientSecret);
         setOpening(false);
       } else {
@@ -609,7 +617,28 @@ function ClassicPricing({
       </form>
       {checkoutSecret && (
         // Fermée : comme un retour de Stripe sans payer, les boutons redeviennent normaux.
-        <EmbeddedCheckoutModal key={checkoutSecret} clientSecret={checkoutSecret} lifetime={checkoutLifetime} onClose={() => setCheckoutSecret(null)} />
+        <EmbeddedCheckoutModal
+          key={checkoutSecret}
+          clientSecret={checkoutSecret}
+          lifetime={checkoutLifetime}
+          onClose={() => {
+            setCheckoutSecret(null);
+            if (exitOffer) setShowExit(true);
+          }}
+        />
+      )}
+      {showExit && (
+        <ExitOfferModal
+          onClose={() => setShowExit(false)}
+          onChoose={
+            embeddedCheckout
+              ? () => {
+                  setShowExit(false);
+                  void openEmbeddedCheckout("weekly_exit");
+                }
+              : undefined
+          }
+        />
       )}
 
       <div
@@ -654,6 +683,8 @@ type SelectorProps = {
   welcomeActive?: boolean;
   lifetimeOffer?: LifetimeOffer | null;
   prices?: PriceSheet;
+  exitOffer?: boolean;
+  exitOfferAtStart?: boolean;
 };
 
 // Paywall : onglets Mensuel / À vie avec Stageio Auto quand elle est en

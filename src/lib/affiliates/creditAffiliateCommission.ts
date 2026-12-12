@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { EXIT_OFFER } from "@/lib/ab/exitOffer";
 import { LIFETIME_PROMO, PREVIOUS_DEC9_WELCOME_PRICE_IDS, PREVIOUS_DEC_WELCOME_PRICE_IDS, WELCOME_PRICE_IDS_B, PREVIOUS_30_PRICE_IDS, PREVIOUS_60_PRICE_IDS, PREVIOUS_70_PRICE_IDS, premiumMonthlyPriceIds, premiumQuarterlyPriceIds, REGULAR_PRICE_IDS, WELCOME_PRICE_IDS } from "@/lib/pricing/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -15,7 +16,7 @@ const COMMISSION_RATE = 0.5;
 
 function planLabelForPriceId(priceId: string | null): "week" | "month" | "quarter" | "lifetime" | null {
   if (!priceId) return null;
-  if (priceId === process.env.STRIPE_PRICE_ID_WEEKLY?.trim()) return "week";
+  if (priceId === process.env.STRIPE_PRICE_ID_WEEKLY?.trim() || priceId === EXIT_OFFER.priceId) return "week";
   // Tous les prix du mensuel Premium, ceux du test de prix du 29/10 compris.
   if (priceId === process.env.STRIPE_PRICE_ID?.trim() || premiumMonthlyPriceIds().includes(priceId)) return "month";
   // Trimestriel (26/11).

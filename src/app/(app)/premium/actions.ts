@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getStripeClient } from "@/lib/stripe/client";
 import { startCheckout } from "@/lib/stripe/startCheckout";
 import { SITE_URL } from "@/lib/site";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { logServerEvent } from "@/lib/analytics/logServerEvent";
+import { EXIT_OFFER, exitOfferVariant } from "@/lib/ab/exitOffer";
 
 export async function createCheckoutSessionAction(formData: FormData) {
   const supabase = await createClient();
@@ -69,4 +72,14 @@ export async function createPortalSessionAction() {
   });
 
   redirect(session.url);
+}
+
+// Offre de sortie (12/12) : affichage noté pour le test A/B (onglet Tests de prix).
+export async function logExitOfferShownAction(): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  await logServerEvent(createAdminClient(), user.id, EXIT_OFFER.shownEvent, { variant: exitOfferVariant(user.id) }).catch(() => undefined);
 }

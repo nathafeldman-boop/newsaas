@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import Stripe from "stripe";
 import { recordCheckoutOpened } from "@/lib/stripe/checkoutReminder";
+import { EXIT_OFFER, exitOfferVariant } from "@/lib/ab/exitOffer";
 import {
   AUTO_PRICE_IDS,
   FLASH_OFFER,
@@ -174,6 +175,10 @@ export async function startCheckout(
   if (plan === "daily" || plan === "weekly") {
     return { error: "not_configured" };
   }
+  // Offre de sortie à 6,99 €/semaine (12/12, lib/ab/exitOffer.ts) : seulement
+  // pour la moitié des comptes du test, sinon refusée.
+  const isWeeklyExit = plan === "weekly_exit";
+  if (isWeeklyExit && exitOfferVariant(user.id) !== "offre") return { error: "not_configured" };
   const isLifetime = plan === "lifetime";
   // Prix de bienvenue (anciens prix) tant que ses 10 minutes ne sont pas
   // écoulées, prix réguliers ensuite (voir lib/pricing/plans.ts). Une minute
@@ -192,7 +197,9 @@ export async function startCheckout(
   // Test A/B des prix de bienvenue (12/12) : groupe du compte.
   const group = priceGroup(user.id);
   const welcomeIds = welcomePriceIdsFor(group);
-  const rawPriceId = promo
+  const rawPriceId = isWeeklyExit
+    ? EXIT_OFFER.priceId
+    : promo
     ? LIFETIME_PROMO.priceId
     : welcome
     ? isLifetime

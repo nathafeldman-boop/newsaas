@@ -17,6 +17,7 @@ import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, priceGroup, priceSheet } from "@/lib/pricing/plans";
+import { exitOfferVariant } from "@/lib/ab/exitOffer";
 import { PaywallPledge } from "@/components/premium/PaywallPledge";
 import { PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
 import { ChristmasBanner } from "@/components/premium/ChristmasBanner";
@@ -197,6 +198,8 @@ export default async function PremiumPage({
               welcomeActive={welcome?.active ?? false}
               lifetimeOffer={lifetimeOffer}
               prices={prices}
+              exitOffer={exitOfferVariant(user.id) === "offre"}
+              exitOfferAtStart={retour === "paiement"}
               lifetimeAvailable
               autoAvailable={isAutoOfferAvailable(profile)}
               initialOffer={offre === "auto" ? "auto" : "premium"}
