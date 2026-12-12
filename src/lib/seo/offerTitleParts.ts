@@ -29,3 +29,24 @@ export function schoolStageLabel(levels: string[] | null | undefined): string {
   if (second) return "Stage de seconde";
   return "Stage d'observation";
 }
+
+/** « Publiée le 8 déc. 2026 » : la fraîcheur, que les chercheurs d'emploi regardent en premier dans Google. null sans date valide ni date future. */
+export function publishedLabel(iso: string | null | undefined, now: number = Date.now()): string | null {
+  const t = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(t) || t > now + 86_400_000) return null;
+  const date = new Date(t).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short", year: "numeric" });
+  return `Publiée le ${date}.`;
+}
+
+/**
+ * Type de contrat au sens de schema.org / Google for Jobs (JobPosting.employmentType).
+ * Avant le 12/12, tout ce qui n'était pas une alternance était déclaré « INTERN »,
+ * CDI et CDD compris (près de 100 000 offres) : les filtres « temps plein » de
+ * Google ne pouvaient pas les montrer.
+ */
+export function jobEmploymentType(contract: string): "FULL_TIME" | "TEMPORARY" | "INTERN" | "OTHER" {
+  if (contract === "cdi") return "FULL_TIME";
+  if (contract === "cdd") return "TEMPORARY";
+  if (contract === "stage" || contract === "stage_scolaire") return "INTERN";
+  return "OTHER";
+}

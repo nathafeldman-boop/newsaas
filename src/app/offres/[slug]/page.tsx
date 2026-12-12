@@ -24,7 +24,7 @@ import { classifyMetier } from "@/lib/seo/metiers";
 import { offerGuides } from "@/lib/guides/contextGuides";
 import type { Offer } from "@/types/database";
 import { StickySignupBar } from "@/components/signup/StickySignupBar";
-import { schoolStageLabel, stripGenderMark } from "@/lib/seo/offerTitleParts";
+import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark } from "@/lib/seo/offerTitleParts";
 
 // ISR : chaque fiche est rendue à la 1re visite puis servie depuis le cache
 // Vercel pendant 1 h, au lieu d'un rendu + requête Supabase à chaque passage
@@ -172,7 +172,11 @@ function offerMetaDescription(offer: Offer): string {
     offer.duration ? ` (${offer.duration})` : ""
   }${salary ? `, ${salary}` : ""}.`;
   const snippet = offer.description.replace(/\s+/g, " ").trim();
-  return truncateOnWord(snippet ? `${context} ${snippet}` : context, 155);
+  // 12/12 (maximiser les clics) : la date de publication juste après le
+  // contexte, avant l'extrait (qui est coupé en dernier).
+  const fresh = publishedLabel(offer.published_at ?? offer.created_at);
+  const head = fresh ? `${context} ${fresh}` : context;
+  return truncateOnWord(snippet ? `${head} ${snippet}` : head, 155);
 }
 
 export async function generateMetadata({
@@ -286,7 +290,7 @@ function jobPostingJsonLd(offer: Offer) {
     },
     datePosted: offer.published_at,
     validThrough: validThrough.toISOString(),
-    employmentType: offer.contract_type === "alternance" ? "OTHER" : "INTERN",
+    employmentType: jobEmploymentType(offer.contract_type),
     hiringOrganization: {
       "@type": "Organization",
       name: offer.company,

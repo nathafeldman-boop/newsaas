@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { schoolStageLabel, stripGenderMark } from "../src/lib/seo/offerTitleParts";
+import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark } from "../src/lib/seo/offerTitleParts";
 
 assert.equal(stripGenderMark("Secrétaire Médicale - Alternance (H/F)"), "Secrétaire Médicale - Alternance");
 assert.equal(stripGenderMark("Stage Assistant(e) de recrutement (F/H)"), "Stage Assistant(e) de recrutement");
@@ -13,4 +13,14 @@ assert.equal(schoolStageLabel(["3e"]), "Stage de 3e");
 assert.equal(schoolStageLabel(["seconde"]), "Stage de seconde");
 assert.equal(schoolStageLabel(["3e", "seconde", "premiere", "bac_pro"]), "Stage de 3e ou de seconde");
 assert.equal(schoolStageLabel(null), "Stage d'observation");
+const nowT = Date.parse("2026-12-12T12:00:00Z");
+assert.equal(publishedLabel("2026-12-08T09:00:00Z", nowT), "Publiée le 8 déc. 2026.");
+assert.equal(publishedLabel(null, nowT), null);
+assert.equal(publishedLabel("pas une date", nowT), null);
+assert.equal(publishedLabel("2027-03-01T00:00:00Z", nowT), null, "jamais de date future");
+assert.equal(jobEmploymentType("cdi"), "FULL_TIME");
+assert.equal(jobEmploymentType("cdd"), "TEMPORARY");
+assert.equal(jobEmploymentType("stage"), "INTERN");
+assert.equal(jobEmploymentType("stage_scolaire"), "INTERN");
+assert.equal(jobEmploymentType("alternance"), "OTHER");
 console.log("offer-title-parts ok");
