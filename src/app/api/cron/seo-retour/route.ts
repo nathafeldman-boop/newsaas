@@ -12,7 +12,7 @@ export const maxDuration = 60;
 type Db = {
   from: (t: string) => {
     select: (c: string) => { eq: (c: string, v: string) => { like: (c: string, v: string) => { limit: (n: number) => PromiseLike<{ data: { id: number }[] | null }> } } };
-    insert: (row: object) => PromiseLike<{ error: { message: string } | null }>;
+    insert: (row: object | object[]) => PromiseLike<{ error: { message: string } | null }>;
   };
 };
 
@@ -40,7 +40,12 @@ export async function GET(request: NextRequest) {
   // Une seule tâche par jour, même si la route est rappelée.
   const { data: existing } = await db.from("admin_tasks").select("id").eq("day", day).like("title", "Retour SEO%").limit(1);
   if (existing?.length) return NextResponse.json({ skipped: "déjà fait aujourd'hui" });
-  const { error } = await db.from("admin_tasks").insert({ day, assignee: "nathan", position: 0, minutes: 5, title: report.title, detail: report.detail });
+  // Deux lignes : une pour Nathan (à lire), une pour Claude (à traiter à sa
+  // prochaine session, sans rien publier avant le « lance » de Nathan).
+  const { error } = await db.from("admin_tasks").insert([
+    { day, assignee: "nathan", position: 0, minutes: 5, title: report.title, detail: report.detail },
+    { day, assignee: "claude", position: 0, minutes: null, title: `À traiter : ${report.title}`, detail: report.detail.replace(/\nRéponds « lance »[^\n]*$/, "") },
+  ]);
   if (error) {
     console.error("seo-retour: tâche non créée", error.message);
     return NextResponse.json({ error: error.message }, { status: 500 });
