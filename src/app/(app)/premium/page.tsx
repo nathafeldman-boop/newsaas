@@ -199,7 +199,7 @@ export default async function PremiumPage({
               lifetimeOffer={lifetimeOffer}
               prices={prices}
               exitOffer={exitOfferVariant(user.id) === "offre"}
-              exitOfferAtStart={retour === "paiement"}
+              exitOfferAtStart={retour === "paiement" || offre === "decouverte"}
               lifetimeAvailable
               autoAvailable={isAutoOfferAvailable(profile)}
               initialOffer={offre === "auto" ? "auto" : "premium"}
