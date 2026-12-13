@@ -16,6 +16,6 @@ assert.ok(embedded > 1700 && embedded < 2300, `répartition ${embedded}/4000`);
 // Sans clé publique Stripe : personne n'a la fenêtre, tout le monde garde la page Stripe.
 assert.equal(embeddedCheckoutEnabled(id, undefined), false);
 assert.equal(embeddedCheckoutEnabled(id, "  "), false);
-assert.equal(embeddedCheckoutEnabled(id, "pk_live_x"), true);
+assert.equal(embeddedCheckoutEnabled(id, "pk_live_x"), false); // test arrêté le 13/12
 assert.equal(embeddedCheckoutEnabled("6f1c2d3e-0000-4000-8000-0000000000a3", "pk_live_x"), false);
 console.log("checkout-ab : OK");
