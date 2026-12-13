@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cancelExitPromoAfterPayment } from "@/lib/campaigns/promo20Exit";
 import { cancelCheckoutReminders, scheduleCheckoutReminder } from "@/lib/resend/notifyCheckoutAbandoned";
 
 // Relances « paiement pas finalisé » rangées dans l'événement checkout_opened
@@ -78,6 +79,7 @@ export async function recordCheckoutOpened(params: {
 }
 
 export async function cancelRemindersAfterPayment(userId: string): Promise<void> {
+  await cancelExitPromoAfterPayment(userId).catch((err) => console.error("cancelExitPromoAfterPayment failed", err));
   await cancelCheckoutReminders(await pendingReminderIds(userId)).catch((err) =>
     console.error("cancelRemindersAfterPayment failed", err),
   );

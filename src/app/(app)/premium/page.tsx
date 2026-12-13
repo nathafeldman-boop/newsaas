@@ -13,6 +13,7 @@ import { AUTO_DAILY_LIMIT } from "@/lib/pricing/plans";
 import { refreshStaleSubscription } from "@/lib/stripe/refreshStaleSubscription";
 import { createPortalSessionAction } from "./actions";
 import { PricingSelector } from "@/components/premium/PricingSelector";
+import { scheduleExitPromo } from "@/lib/campaigns/promo20Exit";
 import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
@@ -184,9 +185,11 @@ export default async function PremiumPage({
   const variant = "mensuel" as const; // test paywall-a-vie-1 terminé le 12/11
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
-    after(() =>
-      logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant }),
-    );
+    after(async () => {
+      await logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant });
+      // 13/12 : relance -20 % 20 min plus tard (une fois par compte, annulée si la personne paie).
+      await scheduleExitPromo(viewerId).catch((err) => console.error("scheduleExitPromo", err));
+    });
   }
 
   const pricing = (
