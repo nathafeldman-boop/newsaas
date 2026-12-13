@@ -165,7 +165,7 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   const offers = plans.map((p) => ({ plan: p, offer: goPlanOffer(p, welcome) }));
   const promo = (await promo20DeadlineFor(userId).catch(() => null)) !== null;
   // Email -20 % : une seule formule, direct vers Stripe (jamais après une erreur ni un retour de Stripe).
-  const autoPay = autoParam === "1" && promo && offers.length === 1 && !error && !retour;
+  const autoPay = false as boolean; // redirection auto vers Stripe désactivée (13/12) : page /paiement normale, bouton à cliquer
   const account = maskEmail(email);
   const signed = { u, e, s };
 
