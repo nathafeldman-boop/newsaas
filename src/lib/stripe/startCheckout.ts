@@ -80,15 +80,15 @@ const GUEST_SUCCESS_URL = `${SITE_URL}/paiement-recu?session_id={CHECKOUT_SESSIO
 // rassure : paiement sécurisé, accès immédiat, sans engagement (mensuel) ou
 // paiement unique (à vie), et la garantie quand l'étudiant l'a vue.
 async function checkoutPresentation(lifetime: boolean, embedded = false): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
+  // 14/12 (Nathan : « remets la page qui convertissait, même description ») :
+  // le texte du 5/12, dernier jour de paiements, sans emojis et avec la garantie
+  // actuelle (1 mois, 200 candidatures et 20 jours de connexion de suite).
   const message = [
-    // 9/12 au soir (Nathan : « améliore la page de paiement, c'est là où ça
-    // bute ») : texte raccourci. La renonciation expresse au délai de
-    // rétractation reste (accès immédiat, art. L221-28 13° C. conso).
-    lifetime ? "Accès immédiat, paiement unique : aucun abonnement." : "Accès immédiat, sans engagement : tu résilies quand tu veux depuis ton compte.",
-    "En payant, tu acceptes les CGV et demandes l'accès tout de suite, ce qui met fin au délai de rétractation de 14 jours. Garantie 1 mois : 200 candidatures et 20 jours de connexion de suite sans entretien, remboursé (conditions dans les CGV).",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    "Paiement sécurisé par Stripe pour Stageio. Ton accès s'ouvre dès le paiement.",
+    lifetime ? "Paiement unique : aucun abonnement, rien à résilier." : "Sans engagement : tu résilies quand tu veux, depuis ton compte Stageio.",
+    "Garantie 1 mois : pas d'entretien malgré 200 candidatures envoyées avec Stageio et 20 jours de connexion de suite = remboursé (sous conditions, voir les CGV).",
+    "En payant, tu acceptes les CGV de Stageio et tu renonces au délai de rétractation, l'accès étant immédiat.",
+  ].join(" ");
   return {
     // Fenêtre intégrée (10/12) : fond noir et bouton blanc, comme la fenêtre de
     // l'appli. Réglé sur la session seulement, jamais sur le compte Stripe.
