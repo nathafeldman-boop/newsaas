@@ -2793,7 +2793,7 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "rythme-alternance",
-    title: "Rythme de l'alternance : combien de temps à l'école et en entreprise ?",
+    title: "Rythme d'alternance 2026 : 2 jours/3 jours, 1 semaine/3 semaines, lequel choisir ?",
     metaDescription:
       "2 jours / 3 jours, 1 semaine / 3 semaines, blocs d'un mois : les rythmes d'alternance, ce que dit la loi (25 % de formation minimum en apprentissage) et comment choisir.",
     publishedAt: "2026-10-07",
@@ -4471,7 +4471,7 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "rentree-decalee-alternance",
-    title: "Alternance en rentrée décalée 2027 (janvier à mars) : comment faire",
+    title: "Alternance en janvier, février ou mars 2027 : rentrée décalée, mode d'emploi",
     metaDescription:
       "Pas d'alternance en septembre ? Certaines formations démarrent en janvier, février ou mars. Quelles formations, comment s'inscrire, comment trouver l'entreprise à temps : le guide.",
     publishedAt: "2026-10-07",

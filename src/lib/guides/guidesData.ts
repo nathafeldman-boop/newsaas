@@ -36,7 +36,7 @@ export type Guide = {
 export const GUIDES: Guide[] = [
   {
     slug: "alternance-vs-stage",
-    title: "Alternance ou stage : quelles différences en 2026 ?",
+    title: "Alternance ou stage en 2026 : différences, salaire et durée (tableau)",
     metaDescription:
       "Statut, rémunération, durée, droits : les vraies différences entre un contrat d'alternance (apprentissage) et un stage, avec les montants 2026.",
     publishedAt: "2026-10-02",
