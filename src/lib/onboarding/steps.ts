@@ -89,6 +89,9 @@ export const STEPS_A: readonly StepId[] = STEP_IDS.filter((s) => !["quick_job", 
 // on garde « Quand veux-tu ton premier entretien ? ».
 export const STEPS_B: readonly StepId[] = ["quick_job", "proof_offers", "quick_criteria", "proof_reviews", "proof_week", "radar", "goal", "cv", "outro", "pledge", "pledge_done"];
 
+/** Parcours du 31/10 (test des funnels du 16/12) : les écrans d'alors, sans ceux ajoutés depuis (radar, blocages, objectif…). */
+export const STEPS_OCT31: readonly StepId[] = ["intro", "looking_for", "trust", "city", "sectors", "proof_compare", "skills", "jobs", "proof_reviews", "mobility", "level", "dispo", "source", "proof_demo", "cv", "outro", "pledge", "pledge_done"];
+
 /** Début du test : les comptes créés avant gardent l'onboarding A. */
 export const AB_ONBOARDING_START = "2026-11-19T18:35:00Z";
 

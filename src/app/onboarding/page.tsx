@@ -9,7 +9,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import type { ProofData } from "@/components/onboarding/ProofScreens";
 import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
-import { onboardingVariant, paywallAtOnboardingEnd } from "@/lib/onboarding/steps";
+import { onboardingVariant, paywallAtOnboardingEnd, STEPS_OCT31 } from "@/lib/onboarding/steps";
+import { funnelGroup } from "@/lib/ab/funnel";
+import { logServerEvent } from "@/lib/analytics/logServerEvent";
 import { pinnedOfferId, PINNED_OFFER_COOKIE } from "@/lib/offers/pinnedOffer";
 import { locationFromOffer } from "@/lib/onboarding/options";
 import type { ContractType } from "@/types/database";
@@ -107,6 +109,13 @@ export default async function OnboardingPage() {
       ? { contract: pinnedContract, city: locationFromOffer(pinned?.location), title: pinned?.title ?? null, company: pinned?.company ?? null }
       : null;
 
+  // Test des funnels (16/12) : groupe noté une fois par compte (dénominateur du test).
+  const funnel = funnelGroup(user.id, profile?.created_at);
+  after(async () => {
+    const { data: seen } = await admin.from("user_events").select("id").eq("user_id", user.id).eq("event_type", "funnel_assigned").limit(1);
+    if (!seen || seen.length === 0) await logServerEvent(admin, user.id, "funnel_assigned", { group: funnel });
+  });
+
   return (
     <div className="flex flex-1 flex-col px-5 py-6">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
@@ -117,7 +126,8 @@ export default async function OnboardingPage() {
           proof={proof}
           variant={onboardingVariant(user.id, profile?.created_at)}
           fromOffer={fromOffer}
-          paywallAtEnd={paywallAtOnboardingEnd(user.id, profile?.created_at)}
+          paywallAtEnd={funnel === "oct31" ? false : paywallAtOnboardingEnd(user.id, profile?.created_at)}
+          steps={funnel === "oct31" ? STEPS_OCT31 : undefined}
         />
       </div>
     </div>

@@ -310,6 +310,7 @@ export function OnboardingWizard({
   variant = "a",
   fromOffer = null,
   paywallAtEnd = false,
+  steps: stepsOverride,
 }: {
   userId: string;
   initialProfile: Profile | null;
@@ -321,17 +322,20 @@ export function OnboardingWizard({
   fromOffer?: { contract: ContractType; city: string | null; title?: string | null; company?: string | null } | null;
   /** Test A/B du 28/11 : paywall juste après l'onboarding (steps.ts). */
   paywallAtEnd?: boolean;
+  /** Liste d'écrans imposée (funnel du 31/10) à la place de STEPS_A. */
+  steps?: readonly StepId[];
 }) {
   // Version A : écrans « contrat » et « ville » sautés quand l'offre les donne
   // (modifiables depuis le récap). Version B : écran critères pré-rempli.
   // Un lien « modifier » du récap vers un écran sauté le remet dans le parcours.
   const [showSkipped, setShowSkipped] = useState(false);
+  const STEPS_BASE = stepsOverride ?? STEPS_A;
   const STEP_IDS =
     variant === "b"
       ? STEPS_B
       : showSkipped || !fromOffer
-        ? STEPS_A
-        : STEPS_A.filter((s) => s !== "looking_for" && !(s === "city" && fromOffer.city));
+        ? STEPS_BASE
+        : STEPS_BASE.filter((s) => s !== "looking_for" && !(s === "city" && fromOffer.city));
   const PROGRESS_STEPS: StepId[] = STEP_IDS.filter((s) => !NO_CHROME_STEPS.includes(s));
   const demo = useDemo();
   const [stepIndex, setStepIndex] = useState(0);
@@ -467,7 +471,7 @@ export function OnboardingWizard({
         if (d.availabilityLabel !== undefined) setAvailabilityLabel(d.availabilityLabel);
         if (d.heardFrom !== undefined) setHeardFrom(d.heardFrom);
         if (d.heardFormat !== undefined) setHeardFormat(d.heardFormat);
-        const steps = variant === "a" && d.showSkipped ? STEPS_A : STEP_IDS;
+        const steps = variant === "a" && d.showSkipped ? STEPS_BASE : STEP_IDS;
         const outro = steps.indexOf("outro");
         const idx = typeof d.step === "string" ? steps.indexOf(d.step) : -1;
         if (idx > 0) setStepIndex(outro >= 0 ? Math.min(idx, outro) : idx);
@@ -592,9 +596,9 @@ export function OnboardingWizard({
     const inB: Partial<Record<StepId, StepId>> = { looking_for: "quick_criteria", city: "quick_criteria", level: "quick_criteria", jobs: "quick_job", sectors: "quick_job" };
     let index = STEP_IDS.indexOf(id);
     if (index < 0 && inB[id]) index = STEP_IDS.indexOf(inB[id]);
-    if (index < 0 && variant === "a" && STEPS_A.includes(id)) {
+    if (index < 0 && variant === "a" && STEPS_BASE.includes(id)) {
       setShowSkipped(true);
-      index = STEPS_A.indexOf(id);
+      index = STEPS_BASE.indexOf(id);
     }
     if (index < 0) return;
     setError(null);
