@@ -1,8 +1,8 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { logVisit } from "@/lib/analytics/logVisit";
+import { logVisit as logVisitImpl } from "@/lib/analytics/logVisit";
 import { linkedinCampaign, normalizeUtmSource, sourceFromReferrer } from "@/lib/analytics/referrerSource";
-import { logAffiliateClick } from "@/lib/affiliates/logAffiliateClick";
+import { logAffiliateClick as logAffiliateClickImpl } from "@/lib/affiliates/logAffiliateClick";
 import { offerIdFromPath, PINNED_OFFER_COOKIE, PINNED_OFFER_MAX_AGE } from "@/lib/offers/pinnedOffer";
 import { AB_ENTRY_COOKIE, abEntryApplies, isAbEntryVariant } from "@/lib/ab/entry";
 import { AB_LP_ACTIVE, AB_LP_COOKIE, isAbLpVariant, LANDING_B_PATH, type AbLpVariant } from "@/lib/ab/landing";
@@ -19,6 +19,13 @@ const UTM_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // même fenêtre d'attribution qu
 
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const response = await updateSession(request);
+
+  // Bandeau cookies (16/12) : « Refuser » = aucun cookie de mesure (id visiteur
+  // « sid ») et aucune visite ou clic d'affiliation noté. La session de
+  // connexion (strictement nécessaire) n'est pas concernée.
+  const measurementRefused = request.cookies.get("cc")?.value === "no";
+  const logVisit: typeof logVisitImpl = measurementRefused ? async () => {} : logVisitImpl;
+  const logAffiliateClick: typeof logAffiliateClickImpl = measurementRefused ? async () => {} : logAffiliateClickImpl;
 
   // newsaas-seven.vercel.app (et les URLs de preview) servent exactement le
   // même site que www.stageio.fr, en 200, sans redirection : sans ce header,
@@ -37,7 +44,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
   let visitorId = request.cookies.get(VISITOR_COOKIE)?.value;
   if (!visitorId) {
     visitorId = crypto.randomUUID();
-    response.cookies.set(VISITOR_COOKIE, visitorId, {
+    if (!measurementRefused) response.cookies.set(VISITOR_COOKIE, visitorId, {
       maxAge: VISITOR_COOKIE_MAX_AGE,
       httpOnly: true,
       sameSite: "lax",

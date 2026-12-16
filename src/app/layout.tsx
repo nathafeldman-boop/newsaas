@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import { INDEXABLE_ROBOTS } from "@/lib/seo/robots";
+import { CookieBanner } from "@/components/fx/CookieBanner";
 import { PresencePing } from "@/components/fx/PresencePing";
 
 // Même famille pour titres et corps (Plus Jakarta Sans), mais deux
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-bg text-text">
         {children}
         <PresencePing />
+        <CookieBanner />
         <EntryRedirect />
       </body>
     </html>

@@ -17,7 +17,7 @@ const ACTIVITY_THROTTLE_MS = 60_000;
 let lastPing = 0;
 
 function ping(path: string) {
-  if (path.startsWith("/admin") || !document.cookie.includes("-auth-token")) return;
+  if (path.startsWith("/admin") || !document.cookie.includes("-auth-token") || document.cookie.includes("cc=no")) return;
   lastPing = Date.now();
   void fetch("/api/presence", {
     method: "POST",

@@ -83,13 +83,16 @@ export default function ConfidentialitePage() {
 
       <Section title="Cookies">
         <p>
-          Stageio n&apos;utilise aucun cookie de mesure d&apos;audience ni de
-          publicité. Le seul cookie déposé est strictement nécessaire au
-          fonctionnement du service : la session de connexion (géré par
-          Supabase Auth), et, sur l&apos;espace admin, un cookie de session
-          d&apos;accès. Conformément aux recommandations de la CNIL, ces
-          cookies strictement nécessaires ne requièrent pas de consentement
-          préalable — aucun bandeau cookies n&apos;est donc affiché.
+          Stageio n&apos;utilise ni cookie publicitaire ni outil de mesure
+          d&apos;audience tiers. Les cookies strictement nécessaires (session
+          de connexion Supabase Auth, groupe d&apos;un test d&apos;affichage, accès
+          admin) ne demandent pas de consentement. Un seul cookie sert à la
+          mesure : un identifiant anonyme de visiteur, qui nous permet de compter
+          les visiteurs et leur provenance (réseau, e-mail, moteur de recherche).
+          Il n&apos;est déposé que si tu cliques sur « Accepter » dans le bandeau.
+          Avec « Refuser », il n&apos;est pas déposé et aucune visite n&apos;est
+          comptée. Ton choix est gardé 12 mois dans le cookie « cc » et tu peux le
+          changer en effaçant les cookies de ton navigateur.
         </p>
       </Section>
 
