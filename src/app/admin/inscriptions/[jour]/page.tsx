@@ -7,6 +7,7 @@ import { pct, startOfParisDay } from "@/lib/admin/cockpit/format";
 import { nowMs } from "@/lib/admin/cockpit/load";
 import { hasPaid, journeys, profilesCreatedBetween } from "@/lib/admin/people";
 import { SIGNUPS_SINCE, dayKey, sourceInfo, sourceKey } from "@/lib/admin/trafficStats";
+import { FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelGroupOf, type FunnelGroup } from "@/lib/ab/funnel";
 import { requireAdminPage } from "@/lib/admin/accessCode";
 
 // Détail d'un jour d'inscriptions (25/10, Nathan : « je clique sur un jour,
@@ -47,6 +48,21 @@ export default async function SignupDayPage({ params }: { params: Promise<{ jour
   const openedCheckout = people.filter((p) => (paths.get(p.id)?.checkout ?? 0) > 0).length;
   const paid = people.filter(hasPaid).length;
   const cents = people.reduce((s, p) => s + (p.total_paid_cents ?? 0), 0);
+
+  // Test des funnels : les comptes du jour répartis par funnel (seulement ceux créés depuis le début du test).
+  const funnelPeople = people.filter((p) => p.created_at >= FUNNEL_AB_START);
+  const funnelRows = FUNNEL_GROUPS.map((g: FunnelGroup) => {
+    const list = funnelPeople.filter((p) => funnelGroupOf(p.id) === g);
+    return {
+      group: g,
+      signups: list.length,
+      onboarded: list.filter((p) => p.onboarding_completed).length,
+      paywall: list.filter((p) => (paths.get(p.id)?.paywall ?? 0) > 0).length,
+      checkout: list.filter((p) => (paths.get(p.id)?.checkout ?? 0) > 0).length,
+      paid: list.filter(hasPaid).length,
+      cents: list.reduce((n, p) => n + (p.total_paid_cents ?? 0), 0),
+    };
+  });
 
   const hours = Array.from({ length: 24 }, () => 0);
   for (const p of people) hours[Number(hourFmt.format(Date.parse(p.created_at)))]++;
@@ -91,6 +107,41 @@ export default async function SignupDayPage({ params }: { params: Promise<{ jour
         <Kpi accent="amber" label="Ont ouvert le paiement" value={openedCheckout} sub={rate(openedCheckout, sawPaywall)} definition="Parmi les inscrits du jour, ceux qui ont cliqué jusqu'à la page de paiement Stripe. Pourcentage : parmi ceux qui ont vu la page Premium." source="Supabase, user_events checkout_opened" />
         <Kpi accent="pink" label="Ont payé" value={paid} sub={`${rate(paid, people.length)} · ${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € encaissés`} definition="Parmi les inscrits du jour, ceux qui ont payé à ce jour (abonnement, accès à vie ou Auto ; un accès offert par code ne compte pas). Montant : total payé par ces comptes depuis." source="Supabase, profils (paiements notés par le webhook Stripe)" />
       </KpiGrid>
+
+      {funnelPeople.length > 0 && (
+        <Section title="Funnel par funnel" subtitle={`${funnelPeople.length} inscrit${funnelPeople.length > 1 ? "s" : ""} du jour dans le test des funnels. Les pourcentages sont rapportés aux inscrits du funnel.`}>
+          <Card>
+            <div style={{ overflowX: "auto" }}>
+              <table className="cockpit-table" style={{ width: "100%", fontSize: 13 }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left" }}>Funnel</th>
+                    <th>Inscrits</th>
+                    <th>Onboarding fini</th>
+                    <th>Page Premium vue</th>
+                    <th>Paiement ouvert</th>
+                    <th>Ont payé</th>
+                    <th>Encaissé</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {funnelRows.map((r) => (
+                    <tr key={r.group}>
+                      <td style={{ textAlign: "left", fontWeight: 600 }}>{FUNNEL_LABELS[r.group]}</td>
+                      <td>{r.signups}</td>
+                      <td>{r.onboarded} ({rate(r.onboarded, r.signups)})</td>
+                      <td>{r.paywall} ({rate(r.paywall, r.signups)})</td>
+                      <td>{r.checkout} ({rate(r.checkout, r.signups)})</td>
+                      <td>{r.paid} ({rate(r.paid, r.signups)})</td>
+                      <td>{(r.cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </Section>
+      )}
 
       <Section title="Leur parcours" subtitle="Combien sont allés jusqu'à chaque étape, à ce jour.">
         <Card>

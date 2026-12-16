@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { FUNNEL_LABELS, funnelGroup, type FunnelGroup } from "@/lib/ab/funnel";
+import { FUNNEL_LABELS, funnelGroup, funnelNameFor, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { grantPremiumAndNotifyAction, syncUserPaymentsAction } from "@/app/admin/users/actions";
@@ -263,6 +263,7 @@ export default async function AdminUserDetailPage({
           </Chip>
         )}
         {isAutoTier(profile) ? <Chip tone="violet">Stageio Auto</Chip> : isPremium(profile) ? <Chip tone="good">Premium</Chip> : <Chip>Gratuit</Chip>}
+        <Chip tone="violet">Funnel : {funnelNameFor(profile.id, profile.created_at)}</Chip>
         {profile.utm_source && <Chip tone="blue">Arrivé via {sourceInfo(profile.utm_source).label}</Chip>}
         {heardText && <Chip tone="violet">Dit nous avoir connus par : {heardText}</Chip>}
         {profile.city && <Chip>{profile.city}</Chip>}

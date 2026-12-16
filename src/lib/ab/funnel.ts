@@ -35,3 +35,9 @@ export function funnelGroup(userId: string, createdAt: string | null | undefined
   if (createdAt >= FUNNEL_AB_END || now >= Date.parse(FUNNEL_AB_END) + 30 * 86_400_000) return "current";
   return funnelGroupOf(userId);
 }
+
+/** Nom du funnel d'un compte pour l'admin : « Avant le test » pour les comptes créés avant FUNNEL_AB_START. */
+export function funnelNameFor(userId: string, createdAt: string | null | undefined): string {
+  if (!createdAt || createdAt < FUNNEL_AB_START) return "Avant le test";
+  return FUNNEL_LABELS[funnelGroup(userId, createdAt)];
+}

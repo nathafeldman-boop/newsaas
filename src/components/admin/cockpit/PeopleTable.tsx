@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar, Chip } from "@/components/admin/cockpit/Visual";
 import { hasPaid, type Journey } from "@/lib/admin/people";
+import { funnelNameFor } from "@/lib/ab/funnel";
 import { sourceInfo } from "@/lib/admin/trafficStats";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import type { Profile } from "@/types/database";
@@ -22,6 +23,7 @@ export function PeopleTable({ people, journeys, timeOnly = false }: { people: Pr
           <tr>
             <th>{timeOnly ? "Heure" : "Inscrit le"}</th>
             <th>Personne</th>
+            <th>Funnel</th>
             <th>Arrivé via</th>
             <th>Dit nous avoir connus par</th>
             <th>Onboarding</th>
@@ -45,6 +47,7 @@ export function PeopleTable({ people, journeys, timeOnly = false }: { people: Pr
                     </span>
                   </Link>
                 </td>
+                <td>{funnelNameFor(p.id, p.created_at)}</td>
                 <td>{sourceInfo(p.utm_source).label}</td>
                 <td>{j?.heard ?? <span style={{ color: "var(--color-neutral-400)" }}>—</span>}</td>
                 <td>{yes(!!p.onboarding_completed, "fini")}</td>
