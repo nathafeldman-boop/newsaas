@@ -1,4 +1,6 @@
 import { after } from "next/server";
+import { FUNNEL_PLANS, isFunnelPlanKey } from "@/lib/funnels/plans";
+import { funnelGroup } from "@/lib/ab/funnel";
 import Stripe from "stripe";
 import { recordCheckoutOpened } from "@/lib/stripe/checkoutReminder";
 import { EXIT_OFFER, exitOfferVariant } from "@/lib/ab/exitOffer";
@@ -179,6 +181,13 @@ export async function startCheckout(
   // Offre de sortie à 6,99 €/semaine (12/12, lib/ab/exitOffer.ts) : seulement
   // pour la moitié des comptes du test, sinon refusée.
   const isWeeklyExit = plan === "weekly_exit";
+  // Formules des funnels Stageia et Jowbly (16/12, lib/funnels/plans.ts) :
+  // seulement pour les comptes du funnel correspondant.
+  const funnelPlan = isFunnelPlanKey(plan) ? FUNNEL_PLANS[plan] : null;
+  if (funnelPlan) {
+    const { data: funnelProfile } = await supabase.from("profiles").select("created_at").eq("id", user.id).maybeSingle();
+    if (funnelGroup(user.id, funnelProfile?.created_at) !== funnelPlan.group) return { error: "not_configured" };
+  }
   if (isWeeklyExit && exitOfferVariant(user.id) !== "offre") return { error: "not_configured" };
   const isLifetime = plan === "lifetime";
   // Prix de bienvenue (anciens prix) tant que ses 10 minutes ne sont pas
@@ -199,7 +208,9 @@ export async function startCheckout(
   const group = priceGroup(user.id);
   const welcomeIds = welcomePriceIdsFor(group);
   const promoDeadline = await promo20DeadlineFor(user.id, now).catch(() => null);
-  const rawPriceId = isWeeklyExit
+  const rawPriceId = funnelPlan
+    ? funnelPlan.priceId
+    : isWeeklyExit
     ? EXIT_OFFER.priceId
     : promo
     ? LIFETIME_PROMO.priceId
