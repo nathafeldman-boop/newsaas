@@ -14,6 +14,9 @@ import { refreshStaleSubscription } from "@/lib/stripe/refreshStaleSubscription"
 import { createPortalSessionAction } from "./actions";
 import { PricingSelector } from "@/components/premium/PricingSelector";
 import { scheduleExitPromo } from "@/lib/campaigns/promo20Exit";
+import { isAdminEmail } from "@/lib/admin/assertAdmin";
+import { funnelGroup } from "@/lib/ab/funnel";
+import { StageiaPaywall, JowblyPaywall } from "@/components/funnels/FunnelPaywalls";
 import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
@@ -99,9 +102,9 @@ async function loadGuarantee(
 export default async function PremiumPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; source?: string; refund?: string; retour?: string; offre?: string }>;
+  searchParams: Promise<{ error?: string; source?: string; refund?: string; retour?: string; offre?: string; funnel?: string }>;
 }) {
-  const { error, source, refund, retour, offre } = await searchParams;
+  const { error, source, refund, retour, offre, funnel: funnelParam } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -190,6 +193,13 @@ export default async function PremiumPage({
       // 13/12 : relance -20 % 20 min plus tard (une fois par compte, annulée si la personne paie).
       await scheduleExitPromo(viewerId).catch((err) => console.error("scheduleExitPromo", err));
     });
+  }
+
+  // Funnels Stageia et Jowbly (test du 16/12) : leur paywall, mêmes formules et mêmes prix.
+  const funnel = isAdminEmail(user.email) && (funnelParam === "stageia" || funnelParam === "jowbly") ? funnelParam : funnelGroup(user.id, profile?.created_at);
+  if (!premium && !paymentIssue && (funnel === "stageia" || funnel === "jowbly")) {
+    const { count: onlineOffers } = await supabase.from("offers").select("id", { count: "exact", head: true }).eq("is_active", true).eq("seo_only", false);
+    return funnel === "stageia" ? <StageiaPaywall offers={onlineOffers ?? null} trust={trustCount ?? 0} /> : <JowblyPaywall offersOnline={onlineOffers ?? null} />;
   }
 
   const pricing = (

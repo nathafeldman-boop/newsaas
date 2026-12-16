@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { isAdminEmail } from "@/lib/admin/assertAdmin";
 import { FUNNEL_PLANS, isFunnelPlanKey } from "@/lib/funnels/plans";
 import { funnelGroup } from "@/lib/ab/funnel";
 import Stripe from "stripe";
@@ -186,7 +187,7 @@ export async function startCheckout(
   const funnelPlan = isFunnelPlanKey(plan) ? FUNNEL_PLANS[plan] : null;
   if (funnelPlan) {
     const { data: funnelProfile } = await supabase.from("profiles").select("created_at").eq("id", user.id).maybeSingle();
-    if (funnelGroup(user.id, funnelProfile?.created_at) !== funnelPlan.group) return { error: "not_configured" };
+    if (!isAdminEmail(user.email) && funnelGroup(user.id, funnelProfile?.created_at) !== funnelPlan.group) return { error: "not_configured" };
   }
   if (isWeeklyExit && exitOfferVariant(user.id) !== "offre") return { error: "not_configured" };
   const isLifetime = plan === "lifetime";

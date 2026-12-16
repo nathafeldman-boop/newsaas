@@ -6,11 +6,14 @@ import { redirect } from "next/navigation";
 import { requestNow } from "@/lib/applications/status";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { StageiaFlow } from "@/components/funnels/StageiaFlow";
+import { JowblyFlow } from "@/components/funnels/JowblyFlow";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import type { ProofData } from "@/components/onboarding/ProofScreens";
 import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
 import { onboardingVariant, paywallAtOnboardingEnd, STEPS_OCT31 } from "@/lib/onboarding/steps";
-import { funnelGroup } from "@/lib/ab/funnel";
+import { FUNNEL_GROUPS, funnelGroup, type FunnelGroup } from "@/lib/ab/funnel";
+import { isAdminEmail } from "@/lib/admin/assertAdmin";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
 import { pinnedOfferId, PINNED_OFFER_COOKIE } from "@/lib/offers/pinnedOffer";
 import { locationFromOffer } from "@/lib/onboarding/options";
@@ -46,7 +49,8 @@ async function loadProof(): Promise<ProofData> {
   return { testimonials: [...FEATURED_REVIEWS, ...testimonials], reviewStats, weeklySignups, activeOffers, offersByContract, totalUsers };
 }
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ funnel?: string }> }) {
+  const { funnel: funnelParam } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -62,7 +66,9 @@ export default async function OnboardingPage() {
     .eq("id", user.id)
     .single();
 
-  if (profile?.onboarding_completed) {
+  // Aperçu d'un funnel par un admin (?funnel=stageia|jowbly|oct31|current), sans effet pour les autres comptes.
+  const previewFunnel = isAdminEmail(user.email) && (FUNNEL_GROUPS as readonly string[]).includes(funnelParam ?? "") ? (funnelParam as FunnelGroup) : null;
+  if (profile?.onboarding_completed && !previewFunnel) {
     redirect("/swipe");
   }
 
@@ -110,11 +116,15 @@ export default async function OnboardingPage() {
       : null;
 
   // Test des funnels (16/12) : groupe noté une fois par compte (dénominateur du test).
-  const funnel = funnelGroup(user.id, profile?.created_at);
+  const funnel = previewFunnel ?? funnelGroup(user.id, profile?.created_at);
   after(async () => {
     const { data: seen } = await admin.from("user_events").select("id").eq("user_id", user.id).eq("event_type", "funnel_assigned").limit(1);
     if (!seen || seen.length === 0) await logServerEvent(admin, user.id, "funnel_assigned", { group: funnel });
   });
+
+  const firstName = (profile?.full_name ?? "").trim().split(/\s+/)[0] || null;
+  if (funnel === "stageia") return <StageiaFlow userId={user.id} firstName={firstName} />;
+  if (funnel === "jowbly") return <JowblyFlow userId={user.id} firstName={firstName} proof={proof} trustCount={trustCount ?? 0} />;
 
   return (
     <div className="flex flex-1 flex-col px-5 py-6">

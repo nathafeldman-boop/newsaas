@@ -52,3 +52,15 @@ export async function startFunnelCheckoutAction(plan: string): Promise<{ redirec
   if ("error" in result) return { redirectTo: `/premium?error=${result.error}` };
   return { redirectTo: result.url };
 }
+
+// Raison donnée en fermant le paywall du funnel Jowbly (« Qu'est-ce qui te
+// retient ? ») : notée dans l'historique du compte.
+export async function logFunnelWhyAction(reason: string): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  const { error } = await supabase.from("user_events").insert({ user_id: user.id, event_type: "funnel_exit_reason", metadata: { reason: reason.slice(0, 120) } });
+  if (error) console.error("funnel_exit_reason", error.message);
+}
