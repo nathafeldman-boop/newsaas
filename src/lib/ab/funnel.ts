@@ -10,8 +10,10 @@ export type FunnelGroup = "current" | "oct31" | "stageia" | "jowbly";
 
 export const FUNNEL_GROUPS: readonly FunnelGroup[] = ["current", "oct31", "stageia", "jowbly"];
 
-export const FUNNEL_AB_START = "2026-12-17T00:00:00Z";
-export const FUNNEL_AB_END = "2026-12-31T00:00:00Z";
+// À régler le jour du lancement, quand les 4 funnels sont en ligne : date placeholder,
+// le test n'a pas encore commencé et tous les comptes ont le funnel actuel.
+export const FUNNEL_AB_START = "2027-06-01T00:00:00Z";
+export const FUNNEL_AB_END = "2027-06-15T00:00:00Z";
 
 export const FUNNEL_LABELS: Record<FunnelGroup, string> = {
   current: "Funnel actuel",

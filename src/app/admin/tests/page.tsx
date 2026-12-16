@@ -10,6 +10,8 @@ import { armStats, PLAN_LABELS, probabilityTestBetter, purchasesIn, verdictFor, 
 import { PRICE_TESTS, type PriceTest } from "@/lib/pricing/tests";
 import { PAYWALL_TEST, paywallVariant, type PaywallVariant } from "@/lib/premium/paywallTest";
 import { EXIT_OFFER, exitOfferVariant, type ExitOfferVariant } from "@/lib/ab/exitOffer";
+import { FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelGroupOf, type FunnelGroup } from "@/lib/ab/funnel";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
 
 // Tests de prix (29/10, Nathan : « un onglet test, et à chaque test [...]
@@ -63,7 +65,8 @@ export default async function TestsPage() {
       </Card>
     );
   }
-  const [results, paywallAb, priceAb, exitAb] = await Promise.all([
+  const [funnelAb, results, paywallAb, priceAb, exitAb] = await Promise.all([
+    funnelAbResult(snap, now),
     Promise.all(PRICE_TESTS.map((t) => testResult(snap, t, now))),
     paywallAbResult(snap, now),
     priceAbResult(snap, now),
@@ -77,6 +80,7 @@ export default async function TestsPage() {
         Chaque test est comparé aux mêmes heures juste avant son début. Le chiffre qui tranche : l&apos;argent encaissé par personne qui voit le
         paywall. Un prix plus haut peut faire moins de payants mais plus d&apos;argent ; seul ce chiffre dit lequel l&apos;emporte.
       </p>
+      <FunnelAbBlock rows={funnelAb} />
       <ExitAbBlock rows={exitAb} />
       <PriceAbBlock rows={priceAb} />
       <PaywallAbBlock rows={paywallAb} />
@@ -495,5 +499,99 @@ function ArmTable({ title, before, during }: { title: string; before: ArmStats; 
         </tbody>
       </table>
     </div>
+  );
+}
+
+// Test des funnels d'inscription (16/12) : 25 % des nouveaux comptes par funnel
+// (lib/ab/funnel.ts). Cohorte = comptes créés depuis le début du test ; le
+// groupe se déduit de l'identifiant. Premier paiement seulement.
+type FunnelRow = { group: FunnelGroup; accounts: number; onboarded: number; viewers: number; checkouts: number; buyers: number; cents: number };
+
+async function funnelAbResult(snap: StripeSnapshot, now: number): Promise<FunnelRow[] | null> {
+  const start = Date.parse(FUNNEL_AB_START);
+  if (now < start) return [];
+  const db = createAdminClient();
+  const { data, error } = await withTimeout(
+    Promise.resolve(db.from("profiles").select("id, onboarding_completed").gte("created_at", FUNNEL_AB_START).limit(20000)).then((r) => r, () => null),
+    20_000,
+    null,
+  ).then((r) => r.value ?? { data: null, error: true });
+  if (error || !data) return null;
+  const events = await withTimeout(loadArmEvents(FUNNEL_AB_START, new Date(now).toISOString()).catch(() => null), 20_000, null).then((r) => r.value);
+  if (!events) return null;
+  const rows = {} as Record<FunnelGroup, FunnelRow>;
+  for (const g of FUNNEL_GROUPS) rows[g] = { group: g, accounts: 0, onboarded: 0, viewers: 0, checkouts: 0, buyers: 0, cents: 0 };
+  const cohort = new Set<string>();
+  for (const p of data as { id: string; onboarding_completed: boolean | null }[]) {
+    cohort.add(p.id);
+    const row = rows[funnelGroupOf(p.id)];
+    row.accounts++;
+    if (p.onboarding_completed) row.onboarded++;
+  }
+  for (const u of events.viewers) if (cohort.has(u)) rows[funnelGroupOf(u)].viewers++;
+  for (const u of events.checkouts) if (cohort.has(u)) rows[funnelGroupOf(u)].checkouts++;
+  for (const p of purchasesIn(snap, { start, end: now })) {
+    if (!p.first || !p.userId || !cohort.has(p.userId)) continue;
+    const row = rows[funnelGroupOf(p.userId)];
+    row.buyers++;
+    row.cents += p.cents;
+  }
+  return FUNNEL_GROUPS.map((g) => rows[g]);
+}
+
+function FunnelAbBlock({ rows }: { rows: FunnelRow[] | null }) {
+  return (
+    <Section title="Test des funnels d'inscription" subtitle={`Depuis le ${dateTime(Date.parse(FUNNEL_AB_START))} · 25 % des nouveaux comptes par funnel · 2 semaines`}>
+      {!rows ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture impossible pour l&apos;instant : recharge dans quelques minutes.</p>
+      ) : rows.length === 0 ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Le test n&apos;a pas encore commencé.</p>
+      ) : (
+        <Card>
+          <div style={{ overflowX: "auto" }}>
+            <table className="cockpit-table" style={{ width: "100%", fontSize: 13 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>Funnel</th>
+                  <th>Inscrits</th>
+                  <th>Onboarding fini</th>
+                  <th>Ont vu le paywall</th>
+                  <th>Ont ouvert le paiement</th>
+                  <th>Ont payé</th>
+                  <th>Encaissé</th>
+                  <th>Par inscrit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.group}>
+                    <td style={{ textAlign: "left", fontWeight: 600 }}>{FUNNEL_LABELS[r.group]}</td>
+                    <td>{int(r.accounts)}</td>
+                    <td>
+                      {int(r.onboarded)} ({pct(r.accounts ? r.onboarded / r.accounts : null)})
+                    </td>
+                    <td>
+                      {int(r.viewers)} ({pct(r.accounts ? r.viewers / r.accounts : null)})
+                    </td>
+                    <td>
+                      {int(r.checkouts)} ({pct(r.accounts ? r.checkouts / r.accounts : null)})
+                    </td>
+                    <td>
+                      {int(r.buyers)} ({pct(r.accounts ? r.buyers / r.accounts : null)})
+                    </td>
+                    <td>{euros(r.cents)}</td>
+                    <td>{r.accounts ? euros(Math.round(r.cents / r.accounts), { decimals: true }) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ fontSize: 12, lineHeight: 1.55, margin: "10px 0 0", ...muted }}>
+            Les pourcentages sont rapportés aux inscrits du funnel. Avec environ 6 inscrits par jour, chaque funnel compte peu de comptes : lis les
+            étapes (onboarding, paywall) avant le paiement, qui demande bien plus de volume pour être fiable. Premier paiement seulement.
+          </p>
+        </Card>
+      )}
+    </Section>
   );
 }

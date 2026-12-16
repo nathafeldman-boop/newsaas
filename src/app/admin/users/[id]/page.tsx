@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { FUNNEL_LABELS, funnelGroup, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { grantPremiumAndNotifyAction, syncUserPaymentsAction } from "@/app/admin/users/actions";
@@ -26,6 +27,7 @@ const EVENT_LABEL: Record<string, string> = {
   onboarding_step_viewed: "Étape onboarding vue",
   onboarding_step_completed: "Étape onboarding terminée",
   paywall_viewed: "Page Premium vue",
+  funnel_assigned: "Funnel attribué",
   checkout_opened: "Paiement ouvert",
   heard_from: "Nous a connus par",
   pass_reason: "Passé : pas pour moi",
@@ -58,6 +60,7 @@ function describeEvent(eventType: string, metadata: Record<string, unknown> | nu
     return heardFromLabel(metadata.source, typeof metadata.format === "string" ? metadata.format : null);
   }
   if (eventType === "paywall_viewed" && typeof metadata.source === "string") return `depuis ${metadata.source}`;
+  if (eventType === "funnel_assigned" && typeof metadata.group === "string" && metadata.group in FUNNEL_LABELS) return FUNNEL_LABELS[metadata.group as FunnelGroup];
   if (eventType === "pass_reason" && isPassReason(metadata.reason)) {
     return `${PASS_REASONS[metadata.reason].label}${typeof metadata.removed === "number" && metadata.removed > 0 ? ` · ${metadata.removed} offres retirées` : ""}`;
   }
@@ -147,12 +150,12 @@ export default async function AdminUserDetailPage({
   const heardMeta = heard?.metadata as { source?: unknown; format?: unknown } | null | undefined;
   const heardText = typeof heardMeta?.source === "string" ? heardFromLabel(heardMeta.source, typeof heardMeta.format === "string" ? heardMeta.format : null) : null;
   const steps = [
-    { label: "Compte créé", done: true, at: profile.created_at, detail: profile.utm_source ? `via ${sourceInfo(profile.utm_source).label}` : "source inconnue" },
+    { label: "Compte créé", done: true, at: profile.created_at, detail: `${profile.utm_source ? `via ${sourceInfo(profile.utm_source).label}` : "source inconnue"} · ${FUNNEL_LABELS[funnelGroup(profile.id, profile.created_at)]}` },
     { label: "Onboarding fini", done: !!profile.onboarding_completed, at: profile.onboarding_completed_at },
     { label: "1er swipe", done: !!firstSwipe, at: firstSwipe, detail: allSwipes.length > 0 ? `${allSwipes.length} swipe${allSwipes.length > 1 ? "s" : ""}` : undefined },
     { label: "1er like", done: !!firstLike, at: firstLike },
-    { label: "Page Premium vue", done: !!paywallSeen, at: paywallSeen, detail: paywallSeen ? `${countOf("paywall_viewed")} fois` : undefined },
-    { label: "Paiement ouvert", done: !!checkoutOpened, at: checkoutOpened, detail: checkoutOpened ? `${countOf("checkout_opened")} fois` : undefined },
+    { label: "Page Premium vue", done: !!paywallSeen, at: paywallSeen, detail: paywallSeen ? `${countOf("paywall_viewed")} fois · ${FUNNEL_LABELS[funnelGroup(profile.id, profile.created_at)]}` : undefined },
+    { label: "Paiement ouvert", done: !!checkoutOpened, at: checkoutOpened, detail: checkoutOpened ? `${countOf("checkout_opened")} fois · ${FUNNEL_LABELS[funnelGroup(profile.id, profile.created_at)]}` : undefined },
     { label: "A payé", done: isPremium(profile) || (profile.total_paid_cents ?? 0) > 0, at: paid },
     { label: "1re candidature", done: !!firstApplication, at: firstApplication },
   ];
