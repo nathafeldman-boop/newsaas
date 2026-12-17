@@ -246,7 +246,7 @@ export function JowblyFlow({ userId, firstName, proof, trustCount }: { userId: s
             {TOP_CITIES.slice(0, 10).filter((c) => c !== data.cities[0]).map((c) => <button key={c} type="button" onClick={() => set({ cities: [c] })} style={{ margin: 5, padding: "12px 18px", borderRadius: 999, border: `1.5px solid ${T.cardBorder}`, background: T.card, fontSize: 17, fontWeight: 600, cursor: "pointer" }}>{c}</button>)}
           </div>
         </>,
-        next("Continuer", data.cities.length === 0),
+        <Footer theme={T} label="Continuer" onClick={() => { if (query.trim() && data.cities.length === 0) set({ cities: [query.trim()] }); setQuery(""); flow.next(); }} disabled={data.cities.length === 0 && !query.trim()} onBack={flow.back} />,
       );
     case "recap2":
       return screen(
@@ -275,7 +275,7 @@ export function JowblyFlow({ userId, firstName, proof, trustCount }: { userId: s
             </div>
           ))}
         </>,
-        next("Continuer", !preview),
+        next("Continuer"),
       );
     case "time":
       return screen(

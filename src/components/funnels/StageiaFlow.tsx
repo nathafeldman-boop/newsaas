@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TOP_CITIES, TARGET_JOBS, SKILLS } from "@/lib/onboarding/options";
+import { TOP_CITIES } from "@/lib/onboarding/options";
 import { funnelPreviewAction, type FunnelPreview } from "@/app/onboarding/funnelActions";
 import { Chip, Footer, Option, Page, Sub, TextField, Title, emptyData, logAnswers, persistFunnelProfile, toggle, useFlow, type FlowData, type Theme } from "./kit";
 
@@ -33,6 +33,8 @@ const WHEN = [
   { label: "Dans 2 à 3 mois", value: "Dans 3 mois" },
   { label: "Je regarde juste", hint: "Pas pressé", value: "Je ne sais pas encore" },
 ];
+const JOB_SUGGESTIONS = ["Vendeur", "Conseiller commercial", "Assistant administratif", "Assistant RH", "Aide-soignant", "Agent d'accueil", "Caissier", "Serveur", "Livreur", "Comptable", "Assistant marketing", "Agent d'entretien", "Chauffeur", "Cuisinier", "Magasinier", "Opérateur de production"];
+const SKILL_SUGGESTIONS = ["Relation client", "Vente", "Organisation", "Travail d'équipe", "Rigueur", "Autonomie", "Communication", "Bureautique", "Caisse", "Gestion de stock", "Accueil", "Polyvalence"];
 const LOADING = ["On lit ton profil", "On cherche les offres autour de toi", "On calcule ta compatibilité", "On trie les meilleures offres"];
 
 function Progress({ theme, index, total }: { theme: Theme; index: number; total: number }) {
@@ -62,6 +64,15 @@ export function StageiaFlow({ userId, firstName }: { userId: string; firstName: 
   const questionsPath = cvChoice === "questions";
   const ids = ["intro", "goal", "job", "change", "where", "cv", "post", ...(questionsPath ? ["level", "skills"] : []), "when", "loading", "result"] as const;
   const flow = useFlow(userId, "stageia", ids);
+  // Ce qui est tapé dans un champ compte même sans appui sur Entrée (trou du 17/12 :
+  // « Continuer » restait grisé tant que le métier tapé n'était pas validé).
+  const typed = query.trim();
+  const withTyped = (list: string[], max = 99) => (typed && !list.includes(typed) && list.length < max ? [...list, typed] : list);
+  const commitAndNext = (key: "cities" | "jobs" | "skills", max = 99) => {
+    set({ [key]: withTyped(data[key], max) } as Partial<FlowData>);
+    setQuery("");
+    flow.next();
+  };
   const set = (patch: Partial<FlowData>) => setData((d) => ({ ...d, ...patch }));
   const setExtra = (k: string, v: string | string[]) => setData((d) => ({ ...d, extra: { ...d.extra, [k]: v } }));
   const barTotal = questionsPath ? 10 : 8;
@@ -205,7 +216,7 @@ export function StageiaFlow({ userId, firstName }: { userId: string; firstName: 
           </div>
         </div>
       </>,
-      <Footer theme={LIGHT} label="Continuer →" onClick={flow.next} disabled={data.cities.length === 0} onBack={flow.back} />,
+      <Footer theme={LIGHT} label="Continuer →" onClick={() => commitAndNext("cities", 3)} disabled={data.cities.length === 0 && !typed} onBack={flow.back} />,
     );
   }
 
@@ -237,6 +248,8 @@ export function StageiaFlow({ userId, firstName }: { userId: string; firstName: 
   }
 
   if (flow.id === "post") {
+    const q = typed.toLowerCase();
+    const list = [...data.jobs.filter((j) => !JOB_SUGGESTIONS.includes(j)), ...JOB_SUGGESTIONS].filter((j) => !q || j.toLowerCase().includes(q) || data.jobs.includes(j));
     return chrome(
       "Le poste visé",
       <>
@@ -244,13 +257,16 @@ export function StageiaFlow({ userId, firstName }: { userId: string; firstName: 
           Quel poste <span style={{ color: "#3b8be0" }}>vises-tu ?</span>
         </Title>
         <Sub theme={LIGHT}>Jusqu&apos;à 3 métiers. Préfère un intitulé courant : on trouvera plus d&apos;offres.</Sub>
-        <TextField theme={LIGHT} value={query} onChange={setQuery} placeholder="Tape un métier, ex. Assistant marketing" onEnter={() => { if (query.trim()) { set({ jobs: toggle(data.jobs, query.trim(), 3) }); setQuery(""); } }} />
+        <TextField theme={LIGHT} value={query} onChange={setQuery} placeholder="Tape un métier, ex. Assistant marketing" onEnter={() => { if (typed) { set({ jobs: toggle(data.jobs, typed, 3) }); setQuery(""); } }} />
+        {typed && !data.jobs.includes(typed) && !JOB_SUGGESTIONS.some((j) => j.toLowerCase() === q) && (
+          <Option theme={LIGHT} multi label={`Ajouter « ${typed} »`} selected={false} onClick={() => { set({ jobs: toggle(data.jobs, typed, 3) }); setQuery(""); }} />
+        )}
         <div style={{ color: LIGHT.muted, fontSize: 14, margin: "0 0 10px" }}>{data.jobs.length} sur 3 choisi{data.jobs.length > 1 ? "s" : ""}</div>
-        {[...data.jobs.filter((j) => !TARGET_JOBS.includes(j)), ...TARGET_JOBS.slice(0, 8)].map((j) => (
+        {list.slice(0, 10).map((j) => (
           <Option key={j} theme={LIGHT} multi label={j} selected={data.jobs.includes(j)} onClick={() => set({ jobs: toggle(data.jobs, j, 3) })} />
         ))}
       </>,
-      <Footer theme={LIGHT} label="Continuer →" onClick={flow.next} disabled={data.jobs.length === 0} onBack={flow.back} />,
+      <Footer theme={LIGHT} label="Continuer →" onClick={() => commitAndNext("jobs", 3)} disabled={data.jobs.length === 0 && !typed} onBack={flow.back} />,
     );
   }
 
@@ -280,12 +296,12 @@ export function StageiaFlow({ userId, firstName }: { userId: string; firstName: 
         <TextField theme={LIGHT} value={query} onChange={setQuery} placeholder="Ajouter une compétence" onEnter={() => { if (query.trim()) { set({ skills: toggle(data.skills, query.trim()) }); setQuery(""); } }} />
         <div style={{ color: LIGHT.muted, fontSize: 14, margin: "0 0 10px" }}>{data.skills.length} compétence{data.skills.length > 1 ? "s" : ""} sélectionnée{data.skills.length > 1 ? "s" : ""}</div>
         <div>
-          {[...data.skills.filter((s) => !SKILLS.includes(s)), ...SKILLS.slice(0, 18)].map((s) => (
+          {[...data.skills.filter((s) => !SKILL_SUGGESTIONS.includes(s)), ...SKILL_SUGGESTIONS].map((s) => (
             <Chip key={s} theme={LIGHT} label={s} selected={data.skills.includes(s)} onClick={() => set({ skills: toggle(data.skills, s) })} />
           ))}
         </div>
       </>,
-      <Footer theme={LIGHT} label="Continuer →" onClick={flow.next} disabled={data.skills.length === 0} onBack={flow.back} />,
+      <Footer theme={LIGHT} label="Continuer →" onClick={() => commitAndNext("skills")} disabled={data.skills.length === 0 && !typed} onBack={flow.back} />,
     );
   }
 
