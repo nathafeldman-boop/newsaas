@@ -438,7 +438,7 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "lettre-de-motivation-stage",
-    title: "Lettre de motivation pour un stage : structure et exemple",
+    title: "Lettre de motivation de stage : exemple et modèle à copier",
     metaDescription:
       "La structure vous-moi-nous, la bonne longueur et un exemple de lettre de motivation pour un stage à adapter, avec les erreurs qui font décrocher le recruteur.",
     publishedAt: "2026-10-06",

@@ -16,8 +16,8 @@ type Guide = { title: string; description: string; intro: string; facts: string[
 
 export const GUIDES: Record<SchoolStageLevel, Guide> = {
   "3e": {
-    title: "Stage de 3e : trouver son stage d'observation (offres, villes, lettre)",
-    description: "Stage d'observation de 3e : règles, horaires, où chercher, offres publiées près de chez toi dans près de 200 villes, modèle de lettre de demande et conseils pour le réussir.",
+    title: "Stage de 3e 2027 : offres de stage d'observation près de chez toi",
+    description: "Trouve ton stage d'observation de 3e : des offres près de chez toi dans près de 200 villes, un modèle de lettre de demande, les règles et les horaires.",
     intro: "En 3e, tu fais un stage d'observation obligatoire en entreprise, dans une association ou un service public. Le plus dur : trouver où le faire.",
     facts: [
       "Il est obligatoire pour les élèves de 3e et dure en général 5 jours.",
@@ -32,8 +32,8 @@ export const GUIDES: Record<SchoolStageLevel, Guide> = {
     ],
   },
   seconde: {
-    title: "Stage de seconde 2027 : dates (14 au 25 juin), offres et entreprises près de chez toi",
-    description: "Stage de seconde 2027 : obligatoire, du 14 au 25 juin 2027. Règles, où chercher, offres publiées dans près de 200 villes, modèle de lettre de demande et conseils.",
+    title: "Stage de seconde 2027 : dates (14-25 juin) et offres près de chez toi",
+    description: "Trouve ton stage de seconde 2027 (14 au 25 juin, obligatoire) : des offres dans près de 200 villes, un modèle de lettre de demande et les règles à connaître.",
     intro: "En seconde générale et technologique, tu fais un stage d'observation de deux semaines en fin d'année. Les entreprises reçoivent beaucoup de demandes en même temps : mieux vaut s'y prendre tôt.",
     facts: [
       "Le stage dure deux semaines, sur les deux dernières semaines de juin : du 14 au 25 juin 2027 (du 15 au 26 juin en 2026).",
