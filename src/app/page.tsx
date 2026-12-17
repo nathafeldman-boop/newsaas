@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   // Marque en tête (la plupart des clics Google sont sur « stageio ») puis
   // les mots des recherches non-marque : « appli », « trouver une
   // alternance / un stage ».
-  title: "Stageio : l'appli pour trouver ton alternance ou ton stage en swipant",
+  title: "Stageio : l'appli pour trouver ton alternance ou ton stage",
   description:
-    "Les offres d'alternance et de stage de toute la France au même endroit, mises à jour chaque jour : swipe celles qui matchent ton profil, candidate en un geste, lettre de motivation prête pour chaque offre. Inscription gratuite.",
+    "Les offres d'alternance et de stage de toute la France, mises à jour chaque jour. Swipe celles qui te correspondent et candidate en un geste. Gratuit.",
   alternates: { canonical: "/" },
 };
 
