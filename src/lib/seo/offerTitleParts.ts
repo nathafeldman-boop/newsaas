@@ -19,6 +19,21 @@ export function stripGenderMark(title: string): string {
   return cleaned || title.trim();
 }
 
+/**
+ * Intitulé coupé par la source (« …en gestion d'entrep... ») : on retire le mot
+ * tronqué et les points de suspension, pour que Google n'affiche pas un titre
+ * qui finit au milieu d'un mot. Inchangé s'il n'y a pas de coupure ou s'il
+ * ne resterait presque rien.
+ */
+export function trimTruncatedTitle(title: string): string {
+  const match = title.match(/^(.*?)\s*(?:\.{3}|…)\s*$/);
+  if (!match) return title;
+  const head = match[1];
+  const lastSpace = head.lastIndexOf(" ");
+  const cleaned = (lastSpace > 12 ? head.slice(0, lastSpace) : head).replace(/[\s,;:\-–/]+$/, "").trim();
+  return cleaned.length >= 12 ? cleaned : title;
+}
+
 /** Libellé du stage scolaire d'après les niveaux de l'offre. */
 export function schoolStageLabel(levels: string[] | null | undefined): string {
   const set = new Set(levels ?? []);

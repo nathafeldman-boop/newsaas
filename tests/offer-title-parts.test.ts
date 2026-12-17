@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark } from "../src/lib/seo/offerTitleParts";
+import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark, trimTruncatedTitle } from "../src/lib/seo/offerTitleParts";
 
 assert.equal(stripGenderMark("Secrétaire Médicale - Alternance (H/F)"), "Secrétaire Médicale - Alternance");
 assert.equal(stripGenderMark("Stage Assistant(e) de recrutement (F/H)"), "Stage Assistant(e) de recrutement");
@@ -23,4 +23,8 @@ assert.equal(jobEmploymentType("cdd"), "TEMPORARY");
 assert.equal(jobEmploymentType("stage"), "INTERN");
 assert.equal(jobEmploymentType("stage_scolaire"), "INTERN");
 assert.equal(jobEmploymentType("alternance"), "OTHER");
+assert.equal(trimTruncatedTitle("Stage de 3ème/seconde en gestion d'entrep..."), "Stage de 3ème/seconde en gestion");
+assert.equal(trimTruncatedTitle("Stage 3ème/Seconde en usinage, tournage e..."), "Stage 3ème/Seconde en usinage, tournage");
+assert.equal(trimTruncatedTitle("Demande de stage 3ème"), "Demande de stage 3ème", "pas de coupure : inchangé");
+assert.equal(trimTruncatedTitle("Court..."), "Court...", "jamais un titre quasi vide");
 console.log("offer-title-parts ok");

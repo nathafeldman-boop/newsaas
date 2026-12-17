@@ -24,7 +24,7 @@ import { classifyMetier } from "@/lib/seo/metiers";
 import { offerGuides } from "@/lib/guides/contextGuides";
 import type { Offer } from "@/types/database";
 import { StickySignupBar } from "@/components/signup/StickySignupBar";
-import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark } from "@/lib/seo/offerTitleParts";
+import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark, trimTruncatedTitle } from "@/lib/seo/offerTitleParts";
 
 // ISR : chaque fiche est rendue à la 1re visite puis servie depuis le cache
 // Vercel pendant 1 h, au lieu d'un rendu + requête Supabase à chaque passage
@@ -87,7 +87,7 @@ const CONTRACT_LABEL: Record<Offer["contract_type"], string> = {
 };
 
 function offerTitle(offer: Offer): string {
-  const title = stripGenderMark(offer.title);
+  const title = trimTruncatedTitle(stripGenderMark(offer.title));
   // Stage scolaire : « Stage de 3e : … » même si l'intitulé dit déjà « stage »
   // (sauf s'il nomme déjà la classe), c'est ce que tapent les élèves.
   if (offer.contract_type === "stage_scolaire") {
