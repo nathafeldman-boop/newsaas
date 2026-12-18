@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/public";
 import { offerPath } from "@/lib/offers/publicUrl";
 import { isJobPostingEligible } from "@/lib/seo/jobPosting";
+import { sortByContractPriority } from "@/lib/seo/indexingPriority";
 import { notifyGoogle, readServiceAccount } from "@/lib/seo/googleIndexing";
 import { SITE_URL } from "@/lib/site";
 import type { Offer } from "@/types/database";
@@ -19,7 +20,7 @@ export const maxDuration = 60;
 // près) : mieux vaut renvoyer une URL deux fois que d'en oublier.
 const WINDOW_HOURS = 26;
 
-type Row = Pick<Offer, "id" | "title" | "company" | "location" | "description" | "source" | "published_at">;
+type Row = Pick<Offer, "id" | "title" | "company" | "location" | "description" | "source" | "published_at" | "contract_type">;
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
   const rows = await fetchAllRows<Row>((from, to) =>
     admin
       .from("offers")
-      .select("id, title, company, location, description, source, published_at")
+      .select("id, title, company, location, description, source, published_at, contract_type")
       .eq("is_active", true)
       .not("source", "in", "(adzuna,demo)")
       .gte("created_at", since)
@@ -44,7 +45,12 @@ export async function GET(request: NextRequest) {
       .order("id")
       .range(from, to),
   );
-  const eligible = rows.filter(isJobPostingEligible);
+  // Le quota (200/jour) est plus petit que le nombre de nouvelles offres
+  // (~1 200/jour) et ce qui ne part pas aujourd'hui ne sera pas renvoyé demain
+  // (fenêtre de 26 h). Stages et alternances d'abord, c'est la cible de
+  // Stageio ; les CDI/CDD prennent les places restantes. Tri stable : au sein
+  // d'un groupe, les plus récentes d'abord (ordre de la requête).
+  const eligible = sortByContractPriority(rows.filter(isJobPostingEligible));
   const notifications = eligible
     .slice(0, dailyLimit)
     .map((offer) => ({ url: `${SITE_URL}${offerPath(offer)}`, type: "URL_UPDATED" as const }));
