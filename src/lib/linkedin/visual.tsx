@@ -28,6 +28,10 @@ export type VisualInput = {
   sources: string;
 };
 
+// Logo du pack (public/logo.png) : 2000 x 577, soit un ratio de 3,47.
+const LOGO_H = 66;
+const LOGO_W = Math.round((LOGO_H * 2000) / 577);
+
 let assets: Promise<{ bold: Buffer; medium: Buffer; logo: string }> | null = null;
 
 function loadAssets() {
@@ -63,14 +67,10 @@ export async function renderLinkedinVisual({ headline, subline, rows, dateLabel,
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <div style={{ display: "flex", background: "#ffffff", border: `2px solid ${MINT_STRONG}`, borderRadius: 18, padding: 4 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- rendu par ImageResponse, pas par le navigateur */}
-                <img src={logo} width={58} height={58} alt="" />
-              </div>
-              <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: INK, letterSpacing: "-0.02em" }}>
-                stageio<span style={{ color: GREEN }}>.fr</span>
-              </div>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              {/* Logo large (2000 x 577, fond transparent) : ratio conservé. */}
+              {/* eslint-disable-next-line @next/next/no-img-element -- rendu par ImageResponse, pas par le navigateur */}
+              <img src={logo} width={LOGO_W} height={LOGO_H} alt="Stageio" />
             </div>
             <div style={{ display: "flex", background: "#ffffff", color: GREEN_DARK, fontSize: 24, fontWeight: 800, padding: "10px 22px", borderRadius: 999, border: `2px solid ${MINT_STRONG}` }}>
               {subline}

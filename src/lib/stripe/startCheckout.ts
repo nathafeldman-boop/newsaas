@@ -101,7 +101,8 @@ async function checkoutPresentation(lifetime: boolean, embedded = false): Promis
       background_color: embedded ? "#0a0a0a" : "#ffffff",
       border_style: "rounded",
       font_family: "inter",
-      icon: { type: "url", url: `${SITE_URL}/logo.png` },
+      // Icône carrée : le logo (public/logo.png) est large, Stripe le déformerait.
+      icon: { type: "url", url: `${SITE_URL}/icon.png` },
     },
     custom_text: { submit: { message } },
   };

@@ -200,7 +200,7 @@ export async function generateMetadata({
   // l'image fixe du site : un openGraph de page remplace celui du layout en
   // entier, et l'image générée à la volée par offre a été retirée (15/11,
   // coût Vercel : les robots la recalculaient sans cesse).
-  const ogImages = offer.image_url ? [offer.image_url] : ["/og-image.jpg"];
+  const ogImages = offer.image_url ? [offer.image_url] : ["/og-image.png"];
 
   return {
     title,
