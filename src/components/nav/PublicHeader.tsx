@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 // En-tête des pages publiques (offres, pages métier / ville, guides, outils,
@@ -32,8 +33,8 @@ export function PublicHeader() {
           className="flex items-center gap-2"
           style={{ textDecoration: "none", color: "var(--color-text)", marginRight: "auto", whiteSpace: "nowrap" }}
         >
-          <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--color-accent)" }} />
-          <span style={{ fontSize: 18, fontWeight: 800, letterSpacing: "-0.03em" }}>Stageio</span>
+          {/* Logo du pack (451 x 130, ratio 3,47) : hauteur fixe, largeur déduite, jamais étiré. */}
+          <Image src="/logo.svg" alt="Stageio" width={97} height={28} priority unoptimized />
         </Link>
         <nav aria-label="Rubriques" className="hidden items-center gap-5 md:flex">
           {SECTIONS.map((section) => (
