@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Envoie un email au parrain quand son lien génère une inscription.
 // Idempotent : le update ... is('notified_at', null) garantit un envoi unique
@@ -41,7 +42,7 @@ export async function notifyReferrerOfNewSignup(referredUserId: string) {
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: referrer.email,
     subject: "Un pote vient de s'inscrire grâce à toi",
     html: `<p>Salut${referrer.full_name ? ` ${referrer.full_name}` : ""},</p>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getResendClient } from "@/lib/resend/client";
+import { fromWithName } from "@/lib/resend/sender";
 
 function generateAffiliateCode(): string {
   return randomBytes(5).toString("base64url").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
@@ -25,7 +26,7 @@ async function notifyAdminNewApplication(email: string, fullName: string | null)
     const resend = getResendClient();
     const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
     await resend.emails.send({
-      from: `Stageio <${fromEmail}>`,
+      from: fromWithName("Stageio", fromEmail),
       to: adminEmails,
       subject: "Nouvelle candidature affilié Stageio",
       html: `<p>${fullName || email} (${email}) vient de candidater au programme d'affiliation.</p>

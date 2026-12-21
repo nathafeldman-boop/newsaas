@@ -5,6 +5,7 @@ import { GUARANTEE_1M, GUARANTEE_MIN_LIKES, GUARANTEE_MONTHS, GUARANTEE_REMINDED
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Cron quotidien (voir vercel.json) : rappel de la garantie remboursé la
 // veille de l'ouverture de la fenêtre de 12 h (voir lib/premium/guaranteeTerms).
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
 
       const missing = Math.max(0, GUARANTEE_MIN_LIKES - status.likes);
       await resend.emails.send({
-        from: `Stageio <${fromEmail}>`,
+        from: fromWithName("Stageio", fromEmail),
         to: profile.email!,
         subject: "Ta garantie remboursé : ta fenêtre de demande arrive",
         html: `<p>Salut${profile.full_name ? ` ${profile.full_name}` : ""},</p>
@@ -119,7 +120,7 @@ export async function GET(request: NextRequest) {
       if (reminded?.length) continue;
       const missing = Math.max(0, status.required - status.applications);
       await resend.emails.send({
-        from: `Stageio <${fromEmail}>`,
+        from: fromWithName("Stageio", fromEmail),
         to: profile.email!,
         subject: "Ta garantie Stageio 1 mois : ta période de demande arrive",
         html: `<p>Bonjour${profile.full_name ? ` ${profile.full_name.split(" ")[0]}` : ""},</p>

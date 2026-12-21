@@ -1,5 +1,6 @@
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Envoyé quand un abonnement Stripe reste bloqué en statut 'incomplete'
 // (première facture jamais confirmée : 3D Secure pas complété, carte
@@ -17,7 +18,7 @@ export async function notifyIncompletePayment(email: string, fullName: string | 
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: email,
     subject: "Souci avec le paiement de ton abonnement Premium",
     html: `<p>Salut${fullName ? ` ${fullName}` : ""},</p>

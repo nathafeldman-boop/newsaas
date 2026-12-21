@@ -2,6 +2,7 @@ import { getResendClient } from "@/lib/resend/client";
 import { escapeHtml } from "@/lib/alerts/offerAlert";
 import { SITE_URL } from "@/lib/site";
 import { SCORE_LABELS } from "@/lib/satisfaction/survey";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Client mécontent (note 1 ou 2 à la question de satisfaction) : email aux
 // admins (ADMIN_EMAILS) pour lui répondre soi-même, vite. Répondre à un
@@ -15,7 +16,7 @@ export async function alertUnhappyCustomer(p: { userId: string; email: string | 
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   const who = p.name ? `${escapeHtml(p.name)} (${escapeHtml(p.email ?? "sans email")})` : escapeHtml(p.email ?? "un abonné");
   await getResendClient().emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: admins,
     ...(p.email ? { replyTo: p.email } : {}),
     subject: `Abonné mécontent : ${p.score}/5 (${SCORE_LABELS[p.score] ?? ""})`,

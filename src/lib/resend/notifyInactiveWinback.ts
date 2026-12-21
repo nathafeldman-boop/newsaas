@@ -1,6 +1,7 @@
 import { getResendClient } from "@/lib/resend/client";
 import { INACTIVE_WINBACK_EMAILS } from "@/lib/resend/inactiveWinbackContent";
 import { unsubscribeHeaders, unsubscribeUrlFor } from "@/lib/resend/unsubscribe";
+import { fromWithName } from "@/lib/resend/sender";
 
 // dayIndex : 0-based, doit être < INACTIVE_WINBACK_EMAILS.length (borné côté
 // appelant par inactive_campaign_emails_sent, voir cron/inactive-winback).
@@ -22,7 +23,7 @@ export async function notifyInactiveWinback(
   const { subject, html } = build(greeting, unsubscribeUrl);
 
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: email,
     subject,
     html,

@@ -1,6 +1,7 @@
 import { unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Message aux abonnés qui partent (25/10, Nathan : « un vrai message, pas un
 // truc préfait » : des compromis, un questionnaire pour savoir pourquoi, les
@@ -96,7 +97,7 @@ ${sign}`),
 export async function sendChurnMessage(to: string, message: { subject: string; html: string }, profileId: string): Promise<void> {
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   const { error } = await getResendClient().emails.send({
-    from: `Nathan de Stageio <${fromEmail}>`,
+    from: fromWithName("Nathan de Stageio", fromEmail),
     to,
     subject: message.subject,
     html: message.html,

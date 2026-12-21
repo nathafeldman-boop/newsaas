@@ -1,4 +1,5 @@
 import { getResendClient } from "@/lib/resend/client";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Envoyé quand un compte a payé mais que l'activation Premium n'avait pas
 // suivi (webhook Stripe jamais arrivé ou en échec, voir
@@ -9,7 +10,7 @@ export async function notifyPremiumFixed(email: string, fullName: string | null)
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: email,
     subject: "On a corrigé le souci — ton Premium est actif",
     html: `<p>Salut${fullName ? ` ${fullName}` : ""},</p>

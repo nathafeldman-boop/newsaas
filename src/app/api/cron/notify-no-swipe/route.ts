@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getResendClient } from "@/lib/resend/client";
 import { unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
 import { SITE_URL } from "@/lib/site";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Cron quotidien (voir vercel.json) : relance "tu n'as pas encore swipé"
 // pour les comptes inscrits depuis au moins REMINDER_DELAY_HOURS qui n'ont
@@ -97,7 +98,7 @@ export async function GET(request: NextRequest) {
       if (!profile.email) continue;
 
       await resend.emails.send({
-        from: `Stageio <${fromEmail}>`,
+        from: fromWithName("Stageio", fromEmail),
         to: profile.email,
         subject: "Tes offres t'attendent",
         html: `<p>Salut${profile.full_name ? ` ${profile.full_name}` : ""},</p>
