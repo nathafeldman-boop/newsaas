@@ -16,10 +16,11 @@ import { euroAmount, planPricesFor, priceGroup } from "@/lib/pricing/plans";
 // 24 h à partir de l'email reçu par chaque compte. Mêmes protections que les
 // autres campagnes (base : désabonnés, premium et payeurs, admins, comptes
 // récents exclus ; élèves en stage scolaire exclus). Salves horaires, 9 h à
-// 20 h (Paris). Le coupon Stripe RETOUR50 est appliqué par startCheckout.
+// 20 h (Paris). Le coupon Stripe (couponId) est appliqué par startCheckout.
 export const PROMO50 = {
   code: "RETOUR50",
-  couponId: "RETOUR50",
+  // Coupon Stripe valable sur l'abonnement ET l'accès à vie (l'ancien, RETOUR50, ne couvrait que l'abonnement). Affiché RETOUR50.
+  couponId: "RETOUR50_3OFFRES",
   percent: 50,
   hours: PROMO50_HOURS,
   event: PROMO50_EVENT,
@@ -27,7 +28,7 @@ export const PROMO50 = {
   salve: 1000,
   gapMs: 50 * 60_000,
   start: Date.parse("2026-12-21T12:00:00Z"),
-  // 22/12 à 20 h (Paris) : le coupon Stripe s'éteint le 23/12 à 20 h, le
+  // 22/12 à 20 h (Paris) : le coupon Stripe s'éteint le 24/12 à 20 h, le
   // dernier compte servi garde ainsi ses 24 h promises.
   end: Date.parse("2026-12-22T19:00:00Z"),
   utm: "utm_source=email&utm_medium=relance&utm_campaign=promo50-1221",
