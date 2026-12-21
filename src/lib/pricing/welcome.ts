@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, priceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
 import { LASTCALL_CAMPAIGN_EVENT, NEWS_CAMPAIGN_EVENT, OFFER48_CAMPAIGN_EVENT } from "@/lib/campaigns/relanceOffres";
-import { PRICES_SEEN_EVENT, PROMO20_EVENT, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
+import { PRICES_SEEN_EVENT, PROMO20_EVENT, PROMO50_EVENT, PROMO50_HOURS, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
 
 // Mise en place des nouveaux tarifs : seuls les affichages de la page
 // Premium à partir de ce moment ouvrent un prix de bienvenue (chacun a ses
@@ -18,7 +18,29 @@ const PRICING_CHANGE_AT = "2026-10-20T10:45:00Z";
 // de la série Premium (24/10) : le délai repart après chaque email. Idem
 // pour l'email « tu as regardé Premium » du 7/11 (prixVus.ts), qui écrit
 // que ses prix tiennent 10 minutes à partir du clic.
+// Email -50 % du 21/12 : prix de bienvenue pendant les 24 h du code. Avant, un
+// compte qui avait déjà vu le paywall payait -50 % du prix normal (10,39 €,
+// puis 20,79 €/mois) au lieu de 4,99 € puis 9,99 €/mois.
 export async function getWelcomeEndsAt(userId: string): Promise<number> {
+  const [windowEndsAt, promo50EndsAt] = await Promise.all([getWindowEndsAt(userId), getPromo50EndsAt(userId)]);
+  return Math.max(windowEndsAt, promo50EndsAt ?? 0);
+}
+
+async function getPromo50EndsAt(userId: string): Promise<number | null> {
+  const windowMs = PROMO50_HOURS * 3_600_000;
+  const { data } = await createAdminClient()
+    .from("user_events")
+    .select("created_at")
+    .eq("user_id", userId)
+    .eq("event_type", PROMO50_EVENT)
+    .gte("created_at", new Date(Date.now() - windowMs).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data ? Date.parse(data.created_at) + windowMs : null;
+}
+
+async function getWindowEndsAt(userId: string): Promise<number> {
   const admin = createAdminClient();
   const { data: email } = await admin
     .from("user_events")

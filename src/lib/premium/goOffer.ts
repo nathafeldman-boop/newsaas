@@ -35,7 +35,7 @@ export type GoPlanOffer = {
   benefits: string[];
 };
 
-const PREMIUM_BENEFITS = ["Likes et candidatures illimités", "Une lettre de motivation pour chaque offre", "L'audit de ton CV et le simulateur d'entretien"];
+export const PREMIUM_BENEFITS = ["Likes et candidatures illimités", "Une lettre de motivation pour chaque offre", "L'audit de ton CV et le simulateur d'entretien"];
 
 // welcome : état du prix de bienvenue du compte (getWelcomeState), null pour
 // un compte déjà Premium (pas de prix de bienvenue, comme au paywall).

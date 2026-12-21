@@ -7,6 +7,10 @@ import { formatParis } from "@/lib/premium/guaranteeTerms";
 import { PROFILE_COLUMNS, baseExclusion, escapeHtml, firstName, type CampaignProfile, type RenderedEmail } from "@/lib/campaigns/relanceOffres";
 import { campaignSender } from "@/lib/campaigns/sendBatch";
 import { parisHour } from "@/lib/campaigns/promo20";
+import { PROMO50_EVENT, PROMO50_HOURS } from "@/lib/campaigns/serieEvents";
+import { PREMIUM_BENEFITS } from "@/lib/premium/goOffer";
+import { centsText, discountedCents } from "@/lib/pricing/discount";
+import { euroAmount, planPricesFor, priceGroup } from "@/lib/pricing/plans";
 
 // Campagne « retour du site » (21/12, Nathan) : -50 % sur le premier paiement,
 // 24 h à partir de l'email reçu par chaque compte. Mêmes protections que les
@@ -17,8 +21,8 @@ export const PROMO50 = {
   code: "RETOUR50",
   couponId: "RETOUR50",
   percent: 50,
-  hours: 24,
-  event: "email_promo50_2026_12",
+  hours: PROMO50_HOURS,
+  event: PROMO50_EVENT,
   tag: "promo50_2026_12_21",
   salve: 1000,
   gapMs: 50 * 60_000,
@@ -51,6 +55,12 @@ export function promo50SubjectFor(userId: string): string {
     : "Ta recherche d'alternance ou de stage : une offre pour toi";
 }
 
+/** Prix du mensuel pour ce compte (groupe du test de prix) : premier mois remisé, puis prix de bienvenue. */
+export function promo50PricesFor(userId: string): { first: string; then: string } {
+  const then = planPricesFor(priceGroup(userId)).monthly.welcome;
+  return { first: centsText(discountedCents(Math.round(euroAmount(then) * 100), PROMO50.percent)), then };
+}
+
 export function renderPromo50Email(p: CampaignProfile, now: number): RenderedEmail {
   const name = firstName(p.full_name);
   const greeting = name ? `Salut ${name},` : "Salut,";
@@ -58,15 +68,19 @@ export function renderPromo50Email(p: CampaignProfile, now: number): RenderedEma
   const link = goLink(p.id, "monthly", `${PROMO50.utm}&auto=1`, now);
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
   const subject = promo50SubjectFor(p.id);
+  const price = promo50PricesFor(p.id);
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
 <p>${escapeHtml(greeting)}</p>
 <p>Stageio est de nouveau en ligne après une coupure technique de quelques jours. Pour nous faire pardonner et fêter ça, voilà une offre.</p>
 <div style="margin:18px 0 8px;padding:26px 16px;border-radius:16px;background:#0c7a44;text-align:center;color:#ffffff">
-<div style="font-size:15px;font-weight:bold">-${PROMO50.percent} % sur ton premier paiement</div>
-<div style="font-size:44px;font-weight:900;letter-spacing:4px;margin:8px 0;line-height:1.1">${PROMO50.code}</div>
-<div style="font-size:13px;opacity:.9">Appliqué tout seul au paiement. Valable jusqu'au ${escapeHtml(deadline)}, puis il disparaît.</div>
+<div style="font-size:15px;font-weight:bold">Stageio Premium, ton premier mois à</div>
+<div style="font-size:44px;font-weight:900;margin:8px 0;line-height:1.1">${price.first}</div>
+<div style="font-size:15px;font-weight:bold">puis ${price.then} / mois, sans engagement</div>
+<div style="font-size:13px;opacity:.9;margin-top:8px">Code ${PROMO50.code} (-${PROMO50.percent} %) appliqué tout seul, jusqu'au ${escapeHtml(deadline)}.</div>
 </div>
-<p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block">PROFITER DE MES -${PROMO50.percent} %</a></p>
+<p style="margin:16px 0 4px"><strong>Ce que tu débloques :</strong></p>
+<ul style="padding-left:18px;margin:0 0 16px">${PREMIUM_BENEFITS.map((b) => `<li style="margin:0 0 4px">${escapeHtml(b)}</li>`).join("")}</ul>
+<p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block">VOIR MON OFFRE À ${price.first}</a></p>
 <p>Nathan, de Stageio</p>
 <p style="font-size:12px;color:#888;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
 </div>`;
@@ -75,9 +89,13 @@ export function renderPromo50Email(p: CampaignProfile, now: number): RenderedEma
     "",
     "Stageio est de nouveau en ligne après une coupure technique de quelques jours. Pour nous faire pardonner et fêter ça, voilà une offre.",
     "",
-    `-${PROMO50.percent} % sur ton premier paiement : code ${PROMO50.code}`,
-    `Appliqué tout seul au paiement. Valable jusqu'au ${deadline}, puis il disparaît.`,
-    `PROFITER DE MES -${PROMO50.percent} % : ${link}`,
+    `Stageio Premium, ton premier mois à ${price.first}, puis ${price.then} / mois, sans engagement.`,
+    `Code ${PROMO50.code} (-${PROMO50.percent} %) appliqué tout seul, jusqu'au ${deadline}.`,
+    "",
+    "Ce que tu débloques :",
+    ...PREMIUM_BENEFITS.map((b) => `- ${b}`),
+    "",
+    `Voir mon offre à ${price.first} : ${link}`,
     "",
     "Nathan, de Stageio",
     "",
@@ -190,9 +208,11 @@ export function renderPromo50Reminder(p: CampaignProfile, deadlineAt: number): R
   const link = goLink(p.id, "monthly", `${PROMO50.utm.replace("promo50-1221", "promo50-rappel-1221")}&auto=1`, Date.now());
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
   const subject = `Dernières heures : -${PROMO50.percent} % sur Stageio`;
+  const price = promo50PricesFor(p.id);
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
 <p>${escapeHtml(greeting)}</p>
-<p>Ton code <b>${PROMO50.code}</b> (-${PROMO50.percent} % sur ton premier paiement) se termine le ${escapeHtml(deadline)}. Après, le prix redevient normal.</p>
+<p>Ton premier mois de Stageio Premium à <b>${price.first}</b> (puis ${price.then} / mois, sans engagement) se termine le ${escapeHtml(deadline)}. Le code ${PROMO50.code} s'applique tout seul.</p>
+<ul style="padding-left:18px;margin:0 0 16px">${PREMIUM_BENEFITS.map((b) => `<li style="margin:0 0 4px">${escapeHtml(b)}</li>`).join("")}</ul>
 <p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block">UTILISER MES -${PROMO50.percent} %</a></p>
 <p>Nathan, de Stageio</p>
 <p style="font-size:12px;color:#888;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
@@ -200,7 +220,8 @@ export function renderPromo50Reminder(p: CampaignProfile, deadlineAt: number): R
   const text = [
     greeting,
     "",
-    `Ton code ${PROMO50.code} (-${PROMO50.percent} % sur ton premier paiement) se termine le ${deadline}. Après, le prix redevient normal.`,
+    `Ton premier mois de Stageio Premium à ${price.first} (puis ${price.then} / mois, sans engagement) se termine le ${deadline}. Le code ${PROMO50.code} s'applique tout seul.`,
+    ...PREMIUM_BENEFITS.map((b) => `- ${b}`),
     `UTILISER MES -${PROMO50.percent} % : ${link}`,
     "",
     "Nathan, de Stageio",

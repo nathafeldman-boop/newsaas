@@ -38,8 +38,6 @@ export async function GET(request: NextRequest) {
       // Sans les utm : le clic est déjà compté sur ce lien.
       const page = new URL("/paiement", request.url);
       for (const key of choice ? ["u", "e", "s"] : ["plan", "u", "e", "s"]) page.searchParams.set(key, params.get(key)!);
-      // auto=1 (email -20 %, 12/12) : /paiement part toute seule vers Stripe.
-      if (params.get("auto") === "1") page.searchParams.set("auto", "1");
       return NextResponse.redirect(page, 303);
     }
     const back = `${request.nextUrl.pathname}${request.nextUrl.search}`;
@@ -48,6 +46,17 @@ export async function GET(request: NextRequest) {
 
   if (choice) return NextResponse.redirect(new URL("/premium", request.url), 303);
   if (!isGoCheckoutPlan(plan)) return NextResponse.redirect(new URL("/premium", request.url), 303);
+
+  // Emails promo (auto=1, 21/12) : l'offre et son prix d'abord, connecté ou
+  // non. Avant, le clic ouvrait Stripe directement : 19 paiements ouverts le
+  // 21/12, aucun payé. Lien d'un autre compte, ou expiré : le paywall.
+  if (params.get("auto") === "1") {
+    const signedFor = verifyGoParams({ u: params.get("u"), e: params.get("e"), s: params.get("s") });
+    if (signedFor !== user.id.toLowerCase()) return NextResponse.redirect(new URL("/premium", request.url), 303);
+    const page = new URL("/paiement", request.url);
+    for (const key of ["plan", "u", "e", "s"]) page.searchParams.set(key, params.get(key)!);
+    return NextResponse.redirect(page, 303);
+  }
 
   // Le prix est calculé avant d'enregistrer ce passage, comme sur /premium :
   // le premier passage après l'email ouvre les 10 minutes du prix de bienvenue.

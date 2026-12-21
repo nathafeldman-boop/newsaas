@@ -14,3 +14,9 @@ export const PRICES_SEEN_EVENT = "email_prix_vus_2026_11";
 // Email « -20 % pendant 48 h » du 12/12 (lib/campaigns/promo20.ts) : le clic
 // ouvre le prix de bienvenue (10 minutes) et le code STAGE20 (48 h).
 export const PROMO20_EVENT = "email_promo20_2026_12";
+
+// Email « -50 % pendant 24 h » du 21/12 (lib/campaigns/promo50.ts) : le prix
+// de bienvenue ET le code RETOUR50 tiennent 24 h à partir de l'envoi, le prix
+// écrit dans l'email reste donc vrai jusqu'à la date annoncée.
+export const PROMO50_EVENT = "email_promo50_2026_12";
+export const PROMO50_HOURS = 24;

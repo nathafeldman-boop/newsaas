@@ -90,7 +90,8 @@ async function checkoutPresentation(lifetime: boolean, embedded = false): Promis
   const message = [
     "Paiement sécurisé par Stripe pour Stageio. Ton accès s'ouvre dès le paiement.",
     lifetime ? "Paiement unique : aucun abonnement, rien à résilier." : "Sans engagement : tu résilies quand tu veux, depuis ton compte Stageio.",
-    "Garantie 1 mois : pas d'entretien malgré 200 candidatures envoyées avec Stageio et 20 jours de connexion de suite = remboursé (sous conditions, voir les CGV).",
+    // 21/12 : version courte ; les conditions chiffrées sont sur /paiement et dans les CGV.
+    "Garantie 1 mois sous conditions (voir les CGV).",
     "En payant, tu acceptes les CGV de Stageio et tu renonces au délai de rétractation, l'accès étant immédiat.",
   ].join(" ");
   return {
