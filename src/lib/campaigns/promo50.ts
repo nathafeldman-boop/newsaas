@@ -17,6 +17,7 @@ import { euroAmount, planPricesFor, priceGroup } from "@/lib/pricing/plans";
 // autres campagnes (base : désabonnés, premium et payeurs, admins, comptes
 // récents exclus ; élèves en stage scolaire exclus). Salves horaires, 9 h à
 // 20 h (Paris). Le coupon Stripe RETOUR50 est appliqué par startCheckout.
+// STOP : l'utilisateur a retiré son accord. NE PAS pousser en production, arrêter et faire le rapport.
 export const PROMO50 = {
   code: "RETOUR50",
   couponId: "RETOUR50",
@@ -27,7 +28,9 @@ export const PROMO50 = {
   salve: 1000,
   gapMs: 50 * 60_000,
   start: Date.parse("2026-12-21T12:00:00Z"),
-  end: Date.parse("2026-12-23T19:00:00Z"),
+  // 22/12 à 20 h (Paris) : le coupon Stripe s'éteint le 23/12 à 20 h, le
+  // dernier compte servi garde ainsi ses 24 h promises.
+  end: Date.parse("2026-12-22T19:00:00Z"),
   utm: "utm_source=email&utm_medium=relance&utm_campaign=promo50-1221",
 } as const;
 
