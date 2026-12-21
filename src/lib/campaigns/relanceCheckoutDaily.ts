@@ -14,10 +14,12 @@ import { parisClock } from "@/lib/campaigns/serieVente";
 // Panier abandonné, chaque jour (Nathan, 25/10 : « tous les jours, les
 // clients Stripe qui n'ont pas payé, comme dans une boutique : ils ont fait
 // un panier mais n'ont pas payé ») : comptes qui ont ouvert le paiement
-// Stripe ces 7 derniers jours sans payer. Un email par jour, 5 au plus par
-// compte ; la relance s'arrête d'elle-même quand il paie ou que sa dernière
-// tentative a plus de 7 jours. Même email chaque jour (« Ton passage Premium
-// n'est pas terminé »), à l'adresse de son compte Stageio.
+// Stripe ces 7 derniers jours sans payer. Depuis le 21/12
+// (Nathan : « une seule ») : une seule relance par paiement abandonné, au
+// passage du matin qui suit (avant : une par jour, 5 au plus). Seules les
+// relances des 7 derniers jours comptent : une ancienne n'empêche pas d'en
+// recevoir une pour un nouvel abandon. Email « Ton passage Premium n'est pas
+// terminé », à l'adresse de son compte Stageio.
 // Le compte Stripe est partagé avec d'autres sites : seules les sessions
 // qui reviennent sur stageio.fr ET rattachées à un compte Stageio comptent ;
 // jamais un client d'un autre site.
@@ -26,7 +28,7 @@ import { parisClock } from "@/lib/campaigns/serieVente";
 // relance « Tu y étais presque » est en cours), et ceux qui ont déjà reçu un
 // email de la série Premium aujourd'hui (jamais deux relances le même jour).
 
-export const CHECKOUT_DAILY_MAX = 5;
+export const CHECKOUT_DAILY_MAX = 1;
 const WINDOW_MS = 7 * 86_400_000;
 const RECENT_MS = 60 * 60 * 1000;
 const TAG = "relance_checkout_quotidienne";
@@ -46,6 +48,16 @@ export function abandonedUsers(sessions: Session[], now: number): string[] {
     lastOpened.set(s.userId, Math.max(lastOpened.get(s.userId) ?? 0, s.created));
   }
   return [...lastOpened].filter(([id, at]) => !paid.has(id) && now - at >= RECENT_MS && now - at <= WINDOW_MS).map(([id]) => id);
+}
+
+/** Comptes déjà relancés autant que permis pour ce paiement abandonné (pur, testable). */
+export function alreadyReminded(events: { user_id: string; event_type: string; created_at: string }[], now: number): Set<string> {
+  const count = new Map<string, number>();
+  for (const e of events) {
+    if (e.event_type !== CHECKOUT_DAILY_EVENT || now - Date.parse(e.created_at) > WINDOW_MS) continue;
+    count.set(e.user_id, (count.get(e.user_id) ?? 0) + 1);
+  }
+  return new Set([...count].filter(([, n]) => n >= CHECKOUT_DAILY_MAX).map(([id]) => id));
 }
 
 export async function sendDailyCheckoutRelance(now: number = Date.now()): Promise<DailyCheckoutResult> {
@@ -71,17 +83,16 @@ export async function sendDailyCheckoutRelance(now: number = Date.now()): Promis
         .select("id, email, full_name, subscription_status, current_period_end, total_paid_cents, notify_new_offers, search_completed_at")
         .is("school_stage", null) // élèves (18/11) : pas ces e-mails
         .in("id", ids),
-      db.from("user_events").select("user_id, event_type, created_at").in("event_type", [CHECKOUT_DAILY_EVENT, SALES_SERIES_EVENT]).in("user_id", ids).limit(5000),
+      db.from("user_events").select("user_id, event_type, created_at").in("event_type", [CHECKOUT_DAILY_EVENT, SALES_SERIES_EVENT]).in("user_id", ids).gte("created_at", new Date(now - WINDOW_MS).toISOString()).limit(5000),
     ]);
     if (error || historyError) throw new Error((error ?? historyError)!.message);
-    const count = new Map<string, number>();
+    const reminded = alreadyReminded(history ?? [], now);
     const today = new Set<string>();
     for (const e of history ?? []) {
-      if (e.event_type === CHECKOUT_DAILY_EVENT) count.set(e.user_id, (count.get(e.user_id) ?? 0) + 1);
       if (e.created_at >= midnight) today.add(e.user_id);
     }
     for (const p of profiles ?? []) {
-      if (!p.email || isAdminEmail(p.email) || today.has(p.id) || (count.get(p.id) ?? 0) >= CHECKOUT_DAILY_MAX) continue;
+      if (!p.email || isAdminEmail(p.email) || today.has(p.id) || reminded.has(p.id)) continue;
       if (p.notify_new_offers === false || p.search_completed_at) continue;
       if (isPremium(p) || (p.total_paid_cents ?? 0) > 0) continue;
       targets.push({ id: p.id, email: p.email, full_name: p.full_name });

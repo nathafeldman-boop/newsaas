@@ -3,8 +3,8 @@
 // dépendance : lu aussi par le calcul du prix de bienvenue.
 export const SALES_SERIES_EVENT = "email_serie_premium_2026_10";
 
-// Relance quotidienne des paiements Stripe non finalisés (25/10), une par
-// jour et par compte, cinq au plus (voir relanceCheckoutDaily.ts).
+// Relance quotidienne des paiements Stripe non finalisés (25/10), une
+// seule par paiement abandonné depuis le 21/12 (voir relanceCheckoutDaily.ts).
 export const CHECKOUT_DAILY_EVENT = "email_relance_checkout_quotidienne";
 
 // Email « tu as regardé Premium » du 7/11 (lib/campaigns/prixVus.ts), une

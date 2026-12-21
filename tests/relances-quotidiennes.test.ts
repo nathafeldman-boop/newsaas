@@ -7,7 +7,8 @@ import { compactCatalog, parisDeadline, renderSeriesEmail } from "../src/lib/cam
 import { FLASH_OFFER, lifetimeOfferFor } from "../src/lib/pricing/plans";
 import { countForProfile } from "../src/lib/campaigns/relanceOffres";
 import { attributeEmailRevenue } from "../src/lib/admin/emailRevenue";
-import { abandonedUsers } from "../src/lib/campaigns/relanceCheckoutDaily";
+import { abandonedUsers, alreadyReminded } from "../src/lib/campaigns/relanceCheckoutDaily";
+import { CHECKOUT_DAILY_EVENT, SALES_SERIES_EVENT } from "../src/lib/campaigns/serieEvents";
 import type { CampaignProfile } from "../src/lib/campaigns/relanceOffres";
 
 const H = 3_600_000;
@@ -46,6 +47,12 @@ assert.deepEqual(
   ).sort(),
   ["abandon-hier", "deux-essais"],
 );
+
+// Une seule relance par paiement abandonné (21/12) ; une ancienne ne compte plus.
+{
+  const e = (user_id: string, agoMs: number, event_type = CHECKOUT_DAILY_EVENT) => ({ user_id, event_type, created_at: new Date(NOW - agoMs).toISOString() });
+  assert.deepEqual([...alreadyReminded([e("hier", D), e("en-novembre", 45 * D), e("serie", D, SALES_SERIES_EVENT)], NOW)], ["hier"]);
+}
 
 // Catalogue compact (en cache) : mêmes nombres que le catalogue complet.
 {
