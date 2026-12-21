@@ -26,6 +26,10 @@ export type OgCard = {
   footer?: string;
 };
 
+// Logo du pack (public/logo.png) : 2000 x 577, soit un ratio de 3,47.
+const LOGO_H = 72;
+const LOGO_W = Math.round((LOGO_H * 2000) / 577);
+
 let assets: Promise<{ bold: Buffer; medium: Buffer; logo: string }> | null = null;
 
 function loadAssets() {
@@ -70,23 +74,10 @@ export async function renderOgCard({ kicker, title, stats = [], footer }: OgCard
           fontFamily: "Jakarta",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          {/* logo.png a un fond blanc : on l'assume en icône d'app plutôt qu'un carré blanc qui flotte. */}
-          <div
-            style={{
-              display: "flex",
-              background: "#ffffff",
-              border: "2px solid #e6dfd2",
-              borderRadius: 20,
-              padding: 4,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- rendu par ImageResponse, pas par le navigateur */}
-            <img src={logo} width={64} height={64} alt="" />
-          </div>
-          <div style={{ display: "flex", fontSize: 44, fontWeight: 800, color: NAVY, letterSpacing: "-0.02em" }}>
-            stageio<span style={{ color: BLUE }}>.fr</span>
-          </div>
+        <div style={{ display: "flex", alignItems: "center" }}>
+          {/* Logo large (2000 x 577, fond transparent) : on garde son ratio, jamais un carré. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- rendu par ImageResponse, pas par le navigateur */}
+          <img src={logo} width={LOGO_W} height={LOGO_H} alt="Stageio" />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>

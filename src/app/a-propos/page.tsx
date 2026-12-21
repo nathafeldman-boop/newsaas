@@ -193,7 +193,7 @@ export default async function AboutPage() {
           <a href="/logo.png" download>
             Logo Stageio
           </a>{" "}
-          (PNG, 512 × 512 px).
+          (PNG, 2000 × 577 px, fond transparent).
         </li>
       </ul>
       {SOCIAL_PROFILES.length > 0 && (

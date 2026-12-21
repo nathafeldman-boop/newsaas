@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LandingSignup } from "@/components/landing/LandingSignup";
 
@@ -17,7 +18,6 @@ const css = `
 .lp2-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
 .lp2-nav{display:flex;justify-content:space-between;align-items:center;height:44px;margin-bottom:18px}
 .lp2-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:#fff;text-decoration:none;letter-spacing:-.02em}
-.lp2-logo i{width:9px;height:9px;border-radius:50%;background:#fff}
 .lp2-nav a.lp2-login{color:#fff;font-weight:700;font-size:14px;opacity:.92}
 .lp2-grid{display:grid;gap:26px;align-items:center}
 .lp2-stack{position:relative;height:190px;max-width:340px;width:100%;margin:0 auto;order:-1}
@@ -98,8 +98,8 @@ export function LandingTop({
         <div className="lp2-wrap">
           <nav className="lp2-nav">
             <Link href="/" className="lp2-logo">
-              <i aria-hidden />
-              Stageio
+              {/* Logo pour fond sombre (451 x 130, ratio 3,47) : hauteur fixe, largeur déduite. */}
+              <Image src="/logo-fond-sombre.svg" alt="Stageio" width={97} height={28} priority unoptimized />
             </Link>
             <Link href="/login" className="lp2-login">
               Se connecter

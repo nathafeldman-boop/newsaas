@@ -92,7 +92,7 @@ const organizationJsonLd = {
   name: "Stageio",
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
-  image: `${SITE_URL}/og-image.jpg`,
+  image: `${SITE_URL}/og-image.png`,
   description:
     "Plateforme française pour trouver une alternance ou un stage : les offres se consultent comme des cartes à swiper, triées selon le profil de l'étudiant.",
   email: CONTACT_EMAIL,

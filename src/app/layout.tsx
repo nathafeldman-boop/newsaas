@@ -46,11 +46,11 @@ export const metadata: Metadata = {
     siteName: "Stageio",
     type: "website",
     locale: "fr_FR",
-    images: ["/og-image.jpg"],
+    images: ["/og-image.png"],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/og-image.jpg"],
+    images: ["/og-image.png"],
   },
 };
 
