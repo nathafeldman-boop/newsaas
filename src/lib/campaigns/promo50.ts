@@ -136,11 +136,12 @@ export async function sendPromo50Batch(size: number, now: number = Date.now()): 
     });
     const { data, error } = await resend.batch.send(payload, {
       batchValidation: "permissive",
-      idempotencyKey: `${PROMO50.tag}-${chunk[0].id}-${chunk[chunk.length - 1].id}`,
+      idempotencyKey: `${PROMO50.tag}-${Math.floor(now / 3_600_000)}-${from.replace(/\W/g, "")}-${chunk[0].id}-${chunk[chunk.length - 1].id}`,
     });
     if (error || !data) {
       await release(chunk.map((p) => p.id));
       failures.push(error?.message ?? "réponse vide de Resend");
+      console.error("promo50: Resend a refusé le lot", error?.message);
       break;
     }
     const rejected = (data.errors ?? []).map((e) => chunk[e.index]).filter(Boolean);
