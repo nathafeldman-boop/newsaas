@@ -98,7 +98,7 @@
     },
     {
       "path": "/api/cron/promo-retour50",
-      "schedule": "25 * * * *"
+      "schedule": "*/10 * * * *"
     }
   ]
 }
