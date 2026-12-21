@@ -81,7 +81,7 @@ export function renderPromo20Email(p: CampaignProfile, now: number): RenderedEma
   const name = firstName(p.full_name);
   const greeting = name ? `Salut ${name},` : "Salut,";
   const deadline = formatParis(new Date(now + PROMO20.hours * HOUR_MS));
-  // Le bouton mène droit au paiement Stripe (mensuel), code déjà appliqué ; auto=1 : sans connexion, la page /paiement s'ouvre puis part vers Stripe toute seule.
+  // Le bouton mène droit au paiement Stripe (mensuel), code déjà appliqué ; auto=1 : connecté ou non, la page /paiement part vers Stripe toute seule (AutoSubmit).
   const link = goLink(p.id, "monthly", `${PROMO20.utm}&auto=1`, now);
   const weeklyLink = goLink(p.id, "weekly_exit", `${PROMO20.utm}&auto=1`, now);
   const unsubscribeUrl = unsubscribeUrlFor(p.id);

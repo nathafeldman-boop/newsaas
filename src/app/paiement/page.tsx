@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import { isAutoOfferAvailable } from "@/lib/subscription/autoAvailability";
 import { payFromEmailLinkAction } from "./actions";
+import { AutoSubmit } from "@/components/premium/AutoSubmit";
 import { formatParis, GUARANTEE_1M_TEXT } from "@/lib/premium/guaranteeTerms";
 import { promo20DeadlineFor, PROMO20 } from "@/lib/campaigns/promo20";
 import { promo50DeadlineFor, PROMO50 } from "@/lib/campaigns/promo50";
@@ -16,7 +17,8 @@ import { centsText, discountedCents } from "@/lib/pricing/discount";
 // Lien de paiement d'un email ouvert sans être connecté (6/11, voir
 // /premium/go et lib/premium/goLink.ts) : la formule, son prix, et un bouton
 // vers le paiement Stripe du compte. Rien n'est enregistré à l'affichage
-// (robots antispam) : seul le bouton ouvre le paiement et le délai de l'offre.
+// (robots antispam) : seul l'envoi du formulaire ouvre le paiement et le délai
+// de l'offre (le bouton, ou le navigateur tout seul pour les emails promo, auto=1).
 export const metadata: Metadata = {
   title: "Ton paiement Stageio",
   robots: { index: false, follow: false },
@@ -30,10 +32,14 @@ const ERRORS: Record<string, string> = {
   upgrade_failed: "Le paiement n'a pas pu s'ouvrir, réessaie.",
 };
 
-type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string };
+type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string; auto?: string };
 
 // until : fin du prix remisé, seulement quand le prix lui-même tient jusque-là (RETOUR50).
 type Promo = { code: string; percent: number; until: number | null };
+
+// Emails promo, avant que la page soit prête (téléphone lent) : un clic sur le
+// bouton part tout de suite ; AutoSubmit le sait et n'ouvre pas un 2e paiement.
+const EARLY_GUARD = `(function(){var at=0;function g(e){if(e.target.id!=="pay-form")return;if(at){e.preventDefault();e.stopPropagation()}else at=Date.now()}document.addEventListener("submit",g,true);window.stageioEarlyPay=function(){document.removeEventListener("submit",g,true);return at}})()`;
 
 const muted = "color-mix(in srgb, var(--color-text) 64%, transparent)";
 
@@ -102,8 +108,9 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
         <span style={{ fontSize: 38, fontWeight: 800 }}>{discounted ?? offer.price}</span>
         {offer.perMonth && <span style={{ fontSize: 15, color: muted }}>{discounted ? " le premier mois" : " / mois"}</span>}
         {offer.unit === "semaine" && <span style={{ fontSize: 15, color: muted }}>{discounted ? " la première semaine" : " / semaine"}</span>}
+        {offer.unit === "3 mois" && <span style={{ fontSize: 15, color: muted }}>{discounted ? " les 3 premiers mois" : " / 3 mois"}</span>}
       </p>
-      {discounted && (offer.perMonth || offer.unit === "semaine") && (
+      {discounted && (offer.perMonth || offer.unit) && (
         <p style={{ fontSize: 15, margin: "4px 0 0", textAlign: "center", fontWeight: 600 }}>
           Puis {offer.price} / {offer.unit ?? "mois"}, sans engagement
         </p>
@@ -120,7 +127,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
             <span style={{ fontWeight: 400, color: muted }}>
               {" "}
               · ensuite {offer.regular}
-              {offer.perMonth ? " / mois" : ""}
+              {offer.perMonth ? " / mois" : offer.unit ? ` / ${offer.unit}` : ""}
             </span>
           )}
         </p>
@@ -150,7 +157,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
 }
 
 export default async function PaiementPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const { plan, u, e, s, error, retour } = await searchParams;
+  const { plan, u, e, s, error, retour, auto: autoParam } = await searchParams;
   const userId = verifyGoParams({ u, e, s });
   // Sans formule (lien « choix » des emails nouvelles offres) : le mensuel et l'accès à vie.
   const plans: readonly GoCheckoutPlan[] | null = isGoCheckoutPlan(plan) ? [plan] : !plan || plan === GO_CHOICE ? GO_CHOICE_PLANS : null;
@@ -182,9 +189,17 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
         : null;
   const account = maskEmail(email);
   const signed = { u, e, s };
+  // Bouton d'un email promo : Stripe s'ouvre tout seul (jamais au retour de Stripe ni après une erreur).
+  const autoOpen = autoParam === "1" && offers.length === 1 && !error && !retour;
 
   return (
     <Shell>
+      {autoOpen && (
+        <>
+          <script dangerouslySetInnerHTML={{ __html: EARLY_GUARD }} />
+          <AutoSubmit formId="pay-form" once={`${plan}:${s}`} />
+        </>
+      )}
       {retour && !error && (
         <p style={{ fontSize: 13.5, margin: "0 0 14px", color: muted, textAlign: "center" }}>Ton offre t&apos;attend encore ici.</p>
       )}

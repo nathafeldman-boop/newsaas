@@ -5,10 +5,10 @@ import { AUTO_DAILY_LIMIT, AUTO_PRICES, FLASH_OFFER, lifetimeOfferFor, priceShee
 // la formule et le prix que startCheckout va encaisser, mêmes règles que le
 // paywall. Sans dépendance serveur : lu par la page et par les tests.
 
-export type GoCheckoutPlan = "monthly" | "lifetime" | "auto_lifetime" | "weekly_exit";
+export type GoCheckoutPlan = "monthly" | "quarterly" | "lifetime" | "auto_lifetime" | "weekly_exit";
 
 export function isGoCheckoutPlan(plan: unknown): plan is GoCheckoutPlan {
-  return plan === "monthly" || plan === "lifetime" || plan === "auto_lifetime" || plan === "weekly_exit";
+  return plan === "monthly" || plan === "quarterly" || plan === "lifetime" || plan === "auto_lifetime" || plan === "weekly_exit";
 }
 
 /** Lien sans formule (?plan=choix) : la page montre le mensuel et l'accès à vie. */
@@ -21,8 +21,8 @@ export type GoPlanOffer = {
   title: string;
   price: string;
   perMonth: boolean;
-  /** « semaine » pour l'Offre Découverte (hebdo) ; sinon rien. */
-  unit?: "semaine";
+  /** « semaine » pour l'Offre Découverte (hebdo), « 3 mois » pour le trimestriel ; sinon rien. */
+  unit?: "semaine" | "3 mois";
   /** Prix normal, montré « ensuite » s'il est plus haut que le prix affiché.
    *  Jamais barré : pas d'annonce de réduction (comme l'email du 5/11). */
   regular: string | null;
@@ -90,6 +90,22 @@ export function goPlanOffer(plan: GoCheckoutPlan, welcome: GoWelcome | null, now
       endsAt,
       minutesLeft,
       note: "Paiement unique : aucun abonnement, rien à résilier.",
+      benefits: PREMIUM_BENEFITS,
+    };
+  }
+
+  if (plan === "quarterly") {
+    const price = active ? prices.quarterly.welcome : prices.quarterly.regular;
+    return {
+      title: "Stageio Premium, 3 mois",
+      price,
+      perMonth: false,
+      unit: "3 mois",
+      regular: strike(price, prices.quarterly.regular),
+      badge: active ? "Prix de bienvenue" : null,
+      endsAt,
+      minutesLeft,
+      note: "Renouvelé tous les 3 mois, sans engagement : tu résilies quand tu veux.",
       benefits: PREMIUM_BENEFITS,
     };
   }

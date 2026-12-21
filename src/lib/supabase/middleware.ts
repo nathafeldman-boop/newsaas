@@ -26,7 +26,9 @@ const PROTECTED_PATHS = [
   "/onboarding",
 ];
 // /accord-parental (18/11) : ouvert au parent d'un élève, sans compte.
-const ONBOARDING_EXEMPT_PATHS = ["/onboarding", "/auth", "/admin", "/accord-parental", "/createurs"];
+// /paiement, /paiement-recu (21/12) : un compte connecté à l'onboarding pas fini
+// qui clique sur une offre d'un email doit arriver au paiement, pas à l'onboarding.
+const ONBOARDING_EXEMPT_PATHS = ["/onboarding", "/auth", "/admin", "/accord-parental", "/createurs", "/paiement", "/paiement-recu"];
 
 function matchesPath(pathname: string, paths: string[]) {
   return paths.some(
@@ -76,11 +78,11 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  // Lien de paiement signé d'un email (6/11, lib/premium/goLink.ts) : la
+  // route vérifie la signature et renvoie elle-même vers /login sinon.
+  const signedPaymentLink = pathname === "/premium/go" && request.nextUrl.searchParams.has("s");
 
   if (!user) {
-    // Lien de paiement signé d'un email (6/11, lib/premium/goLink.ts) : la
-    // route vérifie la signature et renvoie elle-même vers /login sinon.
-    const signedPaymentLink = pathname === "/premium/go" && request.nextUrl.searchParams.has("s");
     if (!matchesPath(pathname, PROTECTED_PATHS) || signedPaymentLink) {
       return supabaseResponse;
     }
@@ -94,7 +96,7 @@ export async function updateSession(request: NextRequest) {
 
   // Utilisateur connecté mais onboarding pas terminé -> on le redirige, sauf
   // sur les pages déjà exemptées (onboarding lui-même, callbacks auth).
-  if (!matchesPath(pathname, ONBOARDING_EXEMPT_PATHS)) {
+  if (!signedPaymentLink && !matchesPath(pathname, ONBOARDING_EXEMPT_PATHS)) {
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("onboarding_completed")

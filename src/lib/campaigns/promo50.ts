@@ -17,7 +17,6 @@ import { euroAmount, planPricesFor, priceGroup } from "@/lib/pricing/plans";
 // autres campagnes (base : désabonnés, premium et payeurs, admins, comptes
 // récents exclus ; élèves en stage scolaire exclus). Salves horaires, 9 h à
 // 20 h (Paris). Le coupon Stripe RETOUR50 est appliqué par startCheckout.
-// STOP : l'utilisateur a retiré son accord. NE PAS pousser en production, arrêter et faire le rapport.
 export const PROMO50 = {
   code: "RETOUR50",
   couponId: "RETOUR50",
@@ -36,9 +35,13 @@ export const PROMO50 = {
 
 const HOUR_MS = 3_600_000;
 
-export type Promo50Plan = { kind: "skipped"; reason: "avant_debut" | "terminee" | "hors_horaires" | "deja_parti" } | { kind: "run"; size: number };
+// 21/12 : envois automatiques (et rappels) en pause tant que Nathan n'a pas validé le nouvel email. Le test de /admin/relance marche quand même.
+export const PROMO50_PAUSED: boolean = true;
 
-export function planPromo50Salve(now: number, sentRecently: number): Promo50Plan {
+export type Promo50Plan = { kind: "skipped"; reason: "en_pause" | "avant_debut" | "terminee" | "hors_horaires" | "deja_parti" } | { kind: "run"; size: number };
+
+export function planPromo50Salve(now: number, sentRecently: number, paused: boolean = PROMO50_PAUSED): Promo50Plan {
+  if (paused) return { kind: "skipped", reason: "en_pause" };
   if (now < PROMO50.start) return { kind: "skipped", reason: "avant_debut" };
   if (now >= PROMO50.end) return { kind: "skipped", reason: "terminee" };
   const h = parisHour(now);
@@ -58,47 +61,92 @@ export function promo50SubjectFor(userId: string): string {
     : "Ta recherche d'alternance ou de stage : une offre pour toi";
 }
 
-/** Prix du mensuel pour ce compte (groupe du test de prix) : premier mois remisé, puis prix de bienvenue. */
-export function promo50PricesFor(userId: string): { first: string; then: string } {
-  const then = planPricesFor(priceGroup(userId)).monthly.welcome;
-  return { first: centsText(discountedCents(Math.round(euroAmount(then) * 100), PROMO50.percent)), then };
+export type Promo50Offer = { plan: "monthly" | "quarterly" | "lifetime"; title: string; first: string; then: string; detail: string; note: string };
+
+/** Les 3 formules à -50 % pour ce compte (groupe du test de prix) : premier paiement remisé (first), prix de bienvenue ensuite (then). */
+export function promo50OffersFor(userId: string): Promo50Offer[] {
+  const prices = planPricesFor(priceGroup(userId));
+  const half = (price: string) => centsText(discountedCents(Math.round(euroAmount(price) * 100), PROMO50.percent));
+  const { monthly, quarterly, lifetime } = prices;
+  return [
+    { plan: "monthly", title: "1 mois", first: half(monthly.welcome), then: monthly.welcome, detail: `le premier mois, puis ${monthly.welcome} / mois.`, note: "Sans engagement." },
+    { plan: "quarterly", title: "3 mois", first: half(quarterly.welcome), then: quarterly.welcome, detail: `les 3 premiers mois, puis ${quarterly.welcome} tous les 3 mois.`, note: "Sans engagement." },
+    { plan: "lifetime", title: "Accès à vie", first: half(lifetime.welcome), then: lifetime.welcome, detail: `au lieu de ${lifetime.welcome}.`, note: "Un seul paiement, aucun abonnement." },
+  ];
+}
+
+// Une carte par formule (tableaux et styles en ligne : Gmail, Outlook, mobile ; mso : Outlook sur Windows). auto=1 : le bouton ouvre Stripe, code appliqué.
+function offerCardsHtml(userId: string, utm: string, now: number): string {
+  return promo50OffersFor(userId)
+    .map((o) => {
+      const link = escapeHtml(goLink(userId, o.plan, `${utm}&auto=1`, now));
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="border:1px solid #d5e5dc;border-radius:16px;border-collapse:separate;background:#ffffff"><tr><td style="padding:20px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="font-size:17px;font-weight:bold;color:#12211a">${o.title}</td>
+<td align="right"><span style="display:inline-block;background:#e3f5ea;color:#0c7a44;border-radius:20px;padding:4px 10px;font-size:13px;font-weight:bold">-${PROMO50.percent} %</span></td>
+</tr></table>
+<div style="font-size:36px;font-weight:bold;line-height:1.15;color:#12211a;margin:8px 0 2px">${o.first}</div>
+<div style="font-size:14px;line-height:1.45;color:#55645c;margin:0 0 16px">${o.detail}<br>${o.note}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr><td align="center" bgcolor="#0c7a44" style="background:#0c7a44;border-radius:12px;mso-padding-alt:15px 12px"><a href="${link}" style="display:block;color:#ffffff;text-decoration:none;text-align:center;padding:15px 12px;font-size:16px;font-weight:bold">Payer ${o.first}</a></td></tr></table>
+</td></tr></table>
+<div style="height:14px;line-height:14px;font-size:14px">&nbsp;</div>`;
+    })
+    .join("\n");
+}
+
+function offerLinesText(userId: string, utm: string, now: number): string[] {
+  return promo50OffersFor(userId).flatMap((o) => [`${o.title} : ${o.first} ${o.detail} ${o.note}`, goLink(userId, o.plan, `${utm}&auto=1`, now), ""]);
+}
+
+function emailHtml(o: { title: string; subtitle: string; greeting: string; intro: string; cards: string; unsubscribeUrl: string }): string {
+  return `<div style="background:#f2f6f4;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#12211a">
+<!--[if mso]><table role="presentation" width="520" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto">
+<tr><td style="padding:4px 4px 14px;font-size:20px;font-weight:bold;color:#0c7a44">Stageio</td></tr>
+<tr><td bgcolor="#0c7a44" style="background:#0c7a44;border-radius:18px;padding:30px 20px;text-align:center;color:#ffffff">
+<div style="font-size:30px;font-weight:bold;line-height:1.2">${o.title}</div>
+<div style="font-size:15px;line-height:1.5;margin-top:10px">${escapeHtml(o.subtitle)}</div>
+</td></tr>
+<tr><td style="padding:22px 4px 18px;font-size:15px;line-height:1.55">
+<p style="margin:0 0 10px">${escapeHtml(o.greeting)}</p>
+<p style="margin:0">${escapeHtml(o.intro)}</p>
+</td></tr>
+<tr><td>${o.cards}</td></tr>
+<tr><td style="padding:10px 4px 4px;font-size:15px;line-height:1.5">
+<p style="margin:0 0 8px;font-weight:bold">Compris dans les 3 offres :</p>
+${PREMIUM_BENEFITS.map((b) => `<p style="margin:0 0 6px"><span style="color:#0c7a44;font-weight:bold">&#10003;</span>&nbsp; ${escapeHtml(b)}</p>`).join("\n")}
+<p style="margin:18px 0 0">Nathan, de Stageio</p>
+</td></tr>
+<tr><td style="padding:22px 4px 6px;font-size:12px;line-height:1.5;color:#55645c">Paiement sécurisé par Stripe. Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${escapeHtml(o.unsubscribeUrl)}" style="color:#55645c">Ne plus recevoir d'emails de Stageio</a>.</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</div>`;
 }
 
 export function renderPromo50Email(p: CampaignProfile, now: number): RenderedEmail {
   const name = firstName(p.full_name);
   const greeting = name ? `Salut ${name},` : "Salut,";
   const deadline = formatParis(new Date(now + PROMO50.hours * HOUR_MS));
-  const link = goLink(p.id, "monthly", `${PROMO50.utm}&auto=1`, now);
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
   const subject = promo50SubjectFor(p.id);
-  const price = promo50PricesFor(p.id);
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
-<p>${escapeHtml(greeting)}</p>
-<p>Stageio est de nouveau en ligne après une coupure technique de quelques jours. Pour nous faire pardonner et fêter ça, voilà une offre.</p>
-<div style="margin:18px 0 8px;padding:26px 16px;border-radius:16px;background:#0c7a44;text-align:center;color:#ffffff">
-<div style="font-size:15px;font-weight:bold">Stageio Premium, ton premier mois à</div>
-<div style="font-size:44px;font-weight:900;margin:8px 0;line-height:1.1">${price.first}</div>
-<div style="font-size:15px;font-weight:bold">puis ${price.then} / mois, sans engagement</div>
-<div style="font-size:13px;opacity:.9;margin-top:8px">Code ${PROMO50.code} (-${PROMO50.percent} %) appliqué tout seul, jusqu'au ${escapeHtml(deadline)}.</div>
-</div>
-<p style="margin:16px 0 4px"><strong>Ce que tu débloques :</strong></p>
-<ul style="padding-left:18px;margin:0 0 16px">${PREMIUM_BENEFITS.map((b) => `<li style="margin:0 0 4px">${escapeHtml(b)}</li>`).join("")}</ul>
-<p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block">VOIR MON OFFRE À ${price.first}</a></p>
-<p>Nathan, de Stageio</p>
-<p style="font-size:12px;color:#888;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
-</div>`;
+  const intro = "Stageio est de nouveau en ligne après une coupure technique de quelques jours. Pour nous faire pardonner, choisis ton offre : la réduction est déjà appliquée sur la page de paiement.";
+  const html = emailHtml({
+    title: `-${PROMO50.percent}&nbsp;% sur Stageio Premium`,
+    subtitle: `Jusqu'au ${deadline}`,
+    greeting,
+    intro,
+    cards: offerCardsHtml(p.id, PROMO50.utm, now),
+    unsubscribeUrl,
+  });
   const text = [
     greeting,
     "",
-    "Stageio est de nouveau en ligne après une coupure technique de quelques jours. Pour nous faire pardonner et fêter ça, voilà une offre.",
+    intro,
+    `-${PROMO50.percent} % jusqu'au ${deadline}.`,
     "",
-    `Stageio Premium, ton premier mois à ${price.first}, puis ${price.then} / mois, sans engagement.`,
-    `Code ${PROMO50.code} (-${PROMO50.percent} %) appliqué tout seul, jusqu'au ${deadline}.`,
-    "",
-    "Ce que tu débloques :",
+    ...offerLinesText(p.id, PROMO50.utm, now),
+    "Compris dans les 3 offres :",
     ...PREMIUM_BENEFITS.map((b) => `- ${b}`),
-    "",
-    `Voir mon offre à ${price.first} : ${link}`,
     "",
     "Nathan, de Stageio",
     "",
@@ -184,6 +232,45 @@ export async function sendPromo50Batch(size: number, now: number = Date.now()): 
   return { kind: "sent", sent: count, left: Math.max(0, eligible.length - count), excluded, failures };
 }
 
+/**
+ * Test depuis /admin/relance : le vrai email, avec de vrais liens, au compte
+ * Stageio de cette adresse. Ses 24 h de -50 % s'ouvrent pour de vrai (sinon
+ * Stripe n'appliquerait pas le code), donc seulement pour un compte existant.
+ */
+export async function sendPromo50Test(to: string, now: number = Date.now()): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const from = campaignSender();
+  if (!from) return { ok: false, reason: "RESEND_FROM_EMAIL manquant dans Vercel : rien envoyé." };
+  const db = createAdminClient();
+  const { data, error } = await db.from("profiles").select(PROFILE_COLUMNS).eq("email", to.toLowerCase()).limit(1).maybeSingle();
+  if (error) return { ok: false, reason: "Base illisible, rien envoyé." };
+  const profile = data as unknown as CampaignProfile | null;
+  if (!profile) return { ok: false, reason: `Aucun compte Stageio avec l'adresse ${to} : inscris-toi d'abord avec elle.` };
+  if (["active", "trialing", "lifetime", "comp"].includes(profile.subscription_status ?? "")) {
+    return { ok: false, reason: "Ce compte a déjà Premium : le paiement ne s'ouvrirait pas. Prends un compte gratuit." };
+  }
+  const { data: opened, error: openError } = await db
+    .from("user_events")
+    .insert({ user_id: profile.id, event_type: PROMO50.event, metadata: { test: true } })
+    .select("id")
+    .single();
+  if (openError || !opened) return { ok: false, reason: "Base indisponible, rien envoyé." };
+  const email = renderPromo50Email(profile, now);
+  const { error: sendError } = await getResendClient().emails.send({
+    from,
+    to,
+    subject: `[TEST] ${email.subject}`,
+    html: email.html,
+    text: email.text,
+    headers: unsubscribeHeaders(profile.id),
+    tags: [{ name: "campaign", value: `${PROMO50.tag}_test` }],
+  });
+  if (sendError) {
+    await db.from("user_events").delete().eq("id", opened.id);
+    return { ok: false, reason: `Resend a refusé le test : ${sendError.message}` };
+  }
+  return { ok: true };
+}
+
 /** Fin du code RETOUR50 de ce compte (email reçu il y a moins de 24 h), sinon null. */
 export async function promo50DeadlineFor(userId: string, now: number = Date.now()): Promise<number | null> {
   const { data } = await createAdminClient()
@@ -208,24 +295,28 @@ export function renderPromo50Reminder(p: CampaignProfile, deadlineAt: number): R
   const name = firstName(p.full_name);
   const greeting = name ? `Salut ${name},` : "Salut,";
   const deadline = formatParis(new Date(deadlineAt));
-  const link = goLink(p.id, "monthly", `${PROMO50.utm.replace("promo50-1221", "promo50-rappel-1221")}&auto=1`, Date.now());
+  const utm = PROMO50.utm.replace("promo50-1221", "promo50-rappel-1221");
+  const now = Date.now();
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
   const subject = `Dernières heures : -${PROMO50.percent} % sur Stageio`;
-  const price = promo50PricesFor(p.id);
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
-<p>${escapeHtml(greeting)}</p>
-<p>Ton premier mois de Stageio Premium à <b>${price.first}</b> (puis ${price.then} / mois, sans engagement) se termine le ${escapeHtml(deadline)}. Le code ${PROMO50.code} s'applique tout seul.</p>
-<ul style="padding-left:18px;margin:0 0 16px">${PREMIUM_BENEFITS.map((b) => `<li style="margin:0 0 4px">${escapeHtml(b)}</li>`).join("")}</ul>
-<p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block">UTILISER MES -${PROMO50.percent} %</a></p>
-<p>Nathan, de Stageio</p>
-<p style="font-size:12px;color:#888;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
-</div>`;
+  const intro = "Ta réduction se termine bientôt. Choisis ton offre : elle est déjà appliquée sur la page de paiement.";
+  const html = emailHtml({
+    title: `Dernières heures :<br>-${PROMO50.percent}&nbsp;%`,
+    subtitle: `Jusqu'au ${deadline}`,
+    greeting,
+    intro,
+    cards: offerCardsHtml(p.id, utm, now),
+    unsubscribeUrl,
+  });
   const text = [
     greeting,
     "",
-    `Ton premier mois de Stageio Premium à ${price.first} (puis ${price.then} / mois, sans engagement) se termine le ${deadline}. Le code ${PROMO50.code} s'applique tout seul.`,
+    intro,
+    `-${PROMO50.percent} % jusqu'au ${deadline}.`,
+    "",
+    ...offerLinesText(p.id, utm, now),
+    "Compris dans les 3 offres :",
     ...PREMIUM_BENEFITS.map((b) => `- ${b}`),
-    `UTILISER MES -${PROMO50.percent} % : ${link}`,
     "",
     "Nathan, de Stageio",
     "",
@@ -236,6 +327,7 @@ export function renderPromo50Reminder(p: CampaignProfile, deadlineAt: number): R
 }
 
 export async function sendPromo50Reminders(now: number = Date.now()): Promise<{ sent: number; failures: string[]; skipped?: string }> {
+  if (PROMO50_PAUSED) return { sent: 0, failures: [], skipped: "en_pause" };
   const h = parisHour(now);
   if (now < PROMO50.start + 12 * HOUR_MS || now >= PROMO50.end + PROMO50.hours * HOUR_MS || h < 9 || h >= 20) return { sent: 0, failures: [], skipped: "hors_fenetre" };
   const from = campaignSender();

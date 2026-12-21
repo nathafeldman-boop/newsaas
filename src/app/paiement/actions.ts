@@ -31,6 +31,10 @@ export async function payFromEmailLinkAction(formData: FormData) {
   const result = await startCheckout({ id: userId, email: data.user.email ?? null }, plan, {
     // Retour de Stripe sans payer : cette même page, prix à jour.
     guest: { cancelUrl: `${SITE_URL}/paiement?${page}&retour=1` },
+  }).catch((e: unknown) => {
+    // Refus de Stripe (coupon, prix…) : l'offre avec un message, pas une page d'erreur.
+    console.error("payFromEmailLinkAction: paiement refusé", e instanceof Error ? e.message : e);
+    return { error: "checkout_failed" as const };
   });
   if ("error" in result) redirect(`/paiement?${page}&error=${result.error}`);
   after(() => logServerEvent(admin, userId, "paywall_viewed", { source: "email_go_guest", plan }));

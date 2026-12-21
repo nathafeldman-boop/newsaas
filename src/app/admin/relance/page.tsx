@@ -16,7 +16,8 @@ import {
 } from "@/lib/campaigns/relanceOffres";
 import { MIN_SENT_PER_VARIANT, WINNER_SHARE, loadVariantReport } from "@/lib/campaigns/newsTest";
 import { NEWS_STEP, SERIES_STEPS, loadSeriesReport, seriesDailyCap } from "@/lib/campaigns/serieVente";
-import { sendCampaignBatchAction, sendCampaignTestAction } from "./actions";
+import { PROMO50_PAUSED } from "@/lib/campaigns/promo50";
+import { sendCampaignBatchAction, sendCampaignTestAction, sendPromo50TestAction } from "./actions";
 import { requireAdminPage } from "@/lib/admin/accessCode";
 
 // L'envoi d'un lot lit le catalogue, les profils et envoie 2 requêtes à
@@ -70,6 +71,21 @@ export default async function AdminRelancePage({
           </a>
         ))}
       </div>
+
+      <form action={sendPromo50TestAction} className="card elev-sm flex flex-col gap-3" style={{ padding: "var(--space-5)" }}>
+        <input type="hidden" name="c" value={campaign.id} />
+        <p style={{ fontSize: 15, margin: 0, fontWeight: 600 }}>Email -50 % : m&apos;envoyer un test</p>
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>
+          Envois automatiques : {PROMO50_PAUSED ? "en pause" : "actifs"}. Le test part vers un compte Stageio gratuit, avec les vrais boutons de paiement.
+        </p>
+        <div className="field">
+          <label htmlFor="to-promo50">L&apos;adresse de ton compte Stageio</label>
+          <input id="to-promo50" name="to" type="email" required className="input" placeholder="toi@exemple.fr" />
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={!senderReady}>
+          Envoyer le test -50 %
+        </button>
+      </form>
 
       <div className="card elev-sm flex flex-col gap-3" style={{ padding: "var(--space-5)" }}>
         <p style={{ fontSize: 15, margin: 0, fontWeight: 600 }}>Série Premium (depuis le 24/10, automatique)</p>

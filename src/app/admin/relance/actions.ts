@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { assertAdminSession } from "@/lib/admin/accessCode";
 import { MAX_SENT_PER_24H, campaignFrom, type CampaignId } from "@/lib/campaigns/relanceOffres";
+import { sendPromo50Test } from "@/lib/campaigns/promo50";
 import { sendCampaignCopy, sendNextCampaignBatch } from "@/lib/campaigns/sendBatch";
 
 function back(message: string, ok: boolean, campaign: CampaignId): never {
@@ -23,6 +24,16 @@ export async function sendCampaignTestAction(formData: FormData) {
     true,
     campaign.id,
   );
+}
+
+export async function sendPromo50TestAction(formData: FormData) {
+  await assertAdminSession();
+  const campaign = campaignFrom(formData.get("c"));
+  const to = String(formData.get("to") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) back("Adresse de test invalide.", false, campaign.id);
+  const result = await sendPromo50Test(to);
+  if (!result.ok) back(result.reason, false, campaign.id);
+  back(`Email -50 % envoyé à ${to}. Ses boutons ouvrent de vrais paiements : ne va pas jusqu'au bout.`, true, campaign.id);
 }
 
 export async function sendCampaignBatchAction(formData: FormData) {
