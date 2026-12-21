@@ -21,6 +21,11 @@ export const FUNNEL_LABELS: Record<FunnelGroup, string> = {
   jowbly: "Funnel Jowbly",
 };
 
+// 21/12 (Nathan : « garde les 2 funnels les plus concluants ») : Jowbly (0 onboarding fini sur 12)
+// et Stageia (4 sur 8, 0 payant) sont retirés. Les comptes qui y étaient tirés voient désormais
+// un des deux funnels gardés. Le tirage brut (funnelGroupOf) reste inchangé pour les stats.
+const RETIRED: Partial<Record<FunnelGroup, FunnelGroup>> = { jowbly: "oct31", stageia: "current" };
+
 /** Groupe d'un compte, sans tenir compte des dates. */
 export function funnelGroupOf(userId: string): FunnelGroup {
   const n = parseInt(userId.replace(/-/g, "").slice(2, 4), 16);
@@ -33,7 +38,8 @@ export function funnelGroup(userId: string, createdAt: string | null | undefined
   // Après la fin, les nouveaux comptes reviennent au funnel actuel ; ceux déjà
   // inscrits pendant le test gardent le leur (le groupe ne change pas en route).
   if (createdAt >= FUNNEL_AB_END || now >= Date.parse(FUNNEL_AB_END) + 30 * 86_400_000) return "current";
-  return funnelGroupOf(userId);
+  const raw = funnelGroupOf(userId);
+  return RETIRED[raw] ?? raw;
 }
 
 /** Nom du funnel d'un compte pour l'admin : « Avant le test » pour les comptes créés avant FUNNEL_AB_START. */
