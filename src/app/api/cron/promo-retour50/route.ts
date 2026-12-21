@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PROMO50, planPromo50Salve, sendPromo50Batch } from "@/lib/campaigns/promo50";
+import { PROMO50, planPromo50Salve, sendPromo50Batch, sendPromo50Reminders } from "@/lib/campaigns/promo50";
 
 // Email « retour du site, -50 % pendant 24 h » (21/12) : salves horaires, 9 h à 20 h (Paris), jusqu'au 23/12.
 export const maxDuration = 300;
@@ -11,7 +11,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
   const now = Date.now();
-  if (planPromo50Salve(now, 0).kind === "skipped") return NextResponse.json(planPromo50Salve(now, 0));
+  const reminders = await sendPromo50Reminders(now);
+  if (reminders.sent > 0 || reminders.failures.length > 0) console.log("promo-retour50 rappel", JSON.stringify({ sent: reminders.sent, failures: reminders.failures.length }));
+  if (planPromo50Salve(now, 0).kind === "skipped") return NextResponse.json({ ...planPromo50Salve(now, 0), rappel: reminders.sent });
   const { count, error } = await createAdminClient()
     .from("user_events")
     .select("id", { count: "exact", head: true })

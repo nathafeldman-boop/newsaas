@@ -166,3 +166,96 @@ export async function promo50DeadlineFor(userId: string, now: number = Date.now(
   const t = at ? Date.parse(at) : NaN;
   return Number.isFinite(t) && t <= now && now < t + PROMO50.hours * HOUR_MS ? t + PROMO50.hours * HOUR_MS : null;
 }
+
+// Rappel « dernières heures » (21/12) : aux comptes qui ont reçu RETOUR50 il y a 12 h à 22 h et n'ont
+// toujours pas payé, une seule fois, de 9 h à 20 h (Paris). Mêmes exclusions que l'envoi principal.
+const REMINDER_EVENT = "email_promo50_rappel_2026_12";
+const REMINDER_TAG = "promo50_rappel_2026_12_21";
+
+export function renderPromo50Reminder(p: CampaignProfile, deadlineAt: number): RenderedEmail {
+  const name = firstName(p.full_name);
+  const greeting = name ? `Salut ${name},` : "Salut,";
+  const deadline = formatParis(new Date(deadlineAt));
+  const link = goLink(p.id, "monthly", `${PROMO50.utm.replace("promo50-1221", "promo50-rappel-1221")}&auto=1`, Date.now());
+  const unsubscribeUrl = unsubscribeUrlFor(p.id);
+  const subject = `Dernières heures : -${PROMO50.percent} % sur Stageio`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
+<p>${escapeHtml(greeting)}</p>
+<p>Ton code <b>${PROMO50.code}</b> (-${PROMO50.percent} % sur ton premier paiement) se termine le ${escapeHtml(deadline)}. Après, le prix redevient normal.</p>
+<p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block">UTILISER MES -${PROMO50.percent} %</a></p>
+<p>Nathan, de Stageio</p>
+<p style="font-size:12px;color:#888;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
+</div>`;
+  const text = [
+    greeting,
+    "",
+    `Ton code ${PROMO50.code} (-${PROMO50.percent} % sur ton premier paiement) se termine le ${deadline}. Après, le prix redevient normal.`,
+    `UTILISER MES -${PROMO50.percent} % : ${link}`,
+    "",
+    "Nathan, de Stageio",
+    "",
+    "Tu reçois cet email parce que tu as un compte sur stageio.fr.",
+    `Ne plus recevoir d'emails de Stageio : ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+export async function sendPromo50Reminders(now: number = Date.now()): Promise<{ sent: number; failures: string[]; skipped?: string }> {
+  const h = parisHour(now);
+  if (now < PROMO50.start + 12 * HOUR_MS || now >= PROMO50.end + PROMO50.hours * HOUR_MS || h < 9 || h >= 20) return { sent: 0, failures: [], skipped: "hors_fenetre" };
+  const from = campaignSender();
+  if (!from) return { sent: 0, failures: [], skipped: "no_sender" };
+  const db = createAdminClient();
+  const failures: string[] = [];
+  try {
+    const lo = new Date(now - 22 * HOUR_MS).toISOString();
+    const hi = new Date(now - 12 * HOUR_MS).toISOString();
+    const received = await fetchAllRowsByIdCursor<{ id: string; user_id: string; created_at: string }>((afterId, limit) => {
+      let q = db.from("user_events").select("id, user_id, created_at").eq("event_type", PROMO50.event).gte("created_at", lo).lte("created_at", hi);
+      if (afterId) q = q.gt("id", afterId);
+      return q.order("id").limit(limit);
+    });
+    if (received.length === 0) return { sent: 0, failures };
+    const done = new Set<string>();
+    const ids = received.map((r) => r.user_id);
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data } = await db.from("user_events").select("user_id").eq("event_type", REMINDER_EVENT).in("user_id", ids.slice(i, i + 200));
+      for (const r of data ?? []) done.add(r.user_id as string);
+    }
+    const at = new Map(received.map((r) => [r.user_id, Date.parse(r.created_at)]));
+    const todo: CampaignProfile[] = [];
+    for (let i = 0; i < ids.length && todo.length < PROMO50.salve; i += 200) {
+      const { data } = await db.from("profiles").select(PROFILE_COLUMNS).in("id", ids.slice(i, i + 200));
+      for (const p of (data ?? []) as unknown as CampaignProfile[]) if (!baseExclusion(p, done, now)) todo.push(p);
+    }
+    const resend = getResendClient();
+    let count = 0;
+    for (let i = 0; i < Math.min(todo.length, PROMO50.salve); i += 100) {
+      const chunk = todo.slice(i, i + 100);
+      const { data: reserved, error: reserveError } = await db.from("user_events").insert(chunk.map((p) => ({ user_id: p.id, event_type: REMINDER_EVENT, metadata: {} }))).select("id, user_id");
+      if (reserveError || !reserved) { failures.push(`Base indisponible : ${reserveError?.message ?? "vide"}`); break; }
+      const rowByUser = new Map(reserved.map((r) => [r.user_id, r.id]));
+      const release = async (users: string[]) => {
+        const rows = users.map((u) => rowByUser.get(u)).filter((x): x is string => Boolean(x));
+        if (rows.length) await db.from("user_events").delete().in("id", rows);
+      };
+      const payload = chunk.map((p) => {
+        const e = renderPromo50Reminder(p, (at.get(p.id) ?? now) + PROMO50.hours * HOUR_MS);
+        return { from, to: p.email as string, subject: e.subject, html: e.html, text: e.text, headers: unsubscribeHeaders(p.id), tags: [{ name: "campaign", value: REMINDER_TAG }] };
+      });
+      const { data, error } = await resend.batch.send(payload, {
+        batchValidation: "permissive",
+        idempotencyKey: `${REMINDER_TAG}-${Math.floor(now / HOUR_MS)}-${chunk[0].id}-${chunk[chunk.length - 1].id}`,
+      });
+      if (error || !data) { await release(chunk.map((p) => p.id)); failures.push(error?.message ?? "réponse vide"); console.error("promo50 rappel: Resend a refusé le lot", error?.message); break; }
+      const rejected = (data.errors ?? []).map((e) => chunk[e.index]).filter(Boolean);
+      await release(rejected.map((p) => p.id));
+      for (const e of data.errors ?? []) failures.push(`${chunk[e.index]?.email}: ${e.message}`);
+      count += chunk.length - rejected.length;
+    }
+    return { sent: count, failures };
+  } catch (e) {
+    console.error("promo50 rappel: erreur", e instanceof Error ? e.message : e);
+    return { sent: 0, failures: [e instanceof Error ? e.message : "erreur"], skipped: "erreur" };
+  }
+}
