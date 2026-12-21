@@ -22,8 +22,9 @@ import { allocateVariants, loadVariantCounts } from "@/lib/campaigns/newsTest";
 // adresse de test ne délivre qu'au propriétaire du compte Resend, une
 // campagne partie de là échouerait en silence pour tout le monde.
 export function campaignSender(): string | null {
-  const from = process.env.RESEND_FROM_EMAIL;
-  return from ? `Stageio <${from}>` : null;
+  // Tolère « Nom <adresse> » et une ponctuation parasite : on extrait l'adresse seule.
+  const match = process.env.RESEND_FROM_EMAIL?.match(/[^\s<>"',;]+@[^\s<>"',;]+?(?=[.>\s,;]*(?:>|$))/);
+  return match ? `Stageio <${match[0]}>` : null;
 }
 
 export type BatchResult =
