@@ -249,27 +249,79 @@ export async function sendPromo50Test(to: string, now: number = Date.now()): Pro
   if (["active", "trialing", "lifetime", "comp"].includes(profile.subscription_status ?? "")) {
     return { ok: false, reason: "Ce compte a déjà Premium : le paiement ne s'ouvrirait pas. Prends un compte gratuit." };
   }
+  return sendPromo50TestTo(profile, from, now, { test: true });
+}
+
+// Réserve (c'est ce qui ouvre les 24 h), envoie, et retire la réservation si Resend refuse.
+async function sendPromo50TestTo(
+  profile: CampaignProfile,
+  from: string,
+  now: number,
+  metadata: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const db = createAdminClient();
   const { data: opened, error: openError } = await db
     .from("user_events")
-    .insert({ user_id: profile.id, event_type: PROMO50.event, metadata: { test: true } })
+    .insert({ user_id: profile.id, event_type: PROMO50.event, metadata })
     .select("id")
     .single();
   if (openError || !opened) return { ok: false, reason: "Base indisponible, rien envoyé." };
   const email = renderPromo50Email(profile, now);
-  const { error: sendError } = await getResendClient().emails.send({
-    from,
-    to,
-    subject: `[TEST] ${email.subject}`,
-    html: email.html,
-    text: email.text,
-    headers: unsubscribeHeaders(profile.id),
-    tags: [{ name: "campaign", value: `${PROMO50.tag}_test` }],
-  });
+  const { error: sendError } = await getResendClient().emails.send(
+    {
+      from,
+      to: profile.email as string,
+      subject: `[TEST] ${email.subject}`,
+      html: email.html,
+      text: email.text,
+      headers: unsubscribeHeaders(profile.id),
+      tags: [{ name: "campaign", value: `${PROMO50.tag}_test` }],
+    },
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
   if (sendError) {
-    await db.from("user_events").delete().eq("id", opened.id);
+    const { error: releaseError } = await db.from("user_events").delete().eq("id", opened.id);
+    if (releaseError) console.error("promo50 test: réservation non retirée", releaseError.message);
     return { ok: false, reason: `Resend a refusé le test : ${sendError.message}` };
   }
   return { ok: true };
+}
+
+// Test unique demandé par Nathan (22/12) : un seul email, au compte de test
+// ci-dessous et à aucun autre, envoyé par le cron même pendant la pause.
+// Ignoré après `until` ; plus rien ne part une fois la clé notée.
+export const PROMO50_ONE_SHOT_TEST = {
+  userId: "d868b9dd-71f8-4fda-ade4-2013d614265e",
+  key: "promo50-test-2026-12-22-1",
+  until: Date.parse("2026-12-22T12:00:00Z"),
+} as const;
+
+export type Promo50OneShotResult = "expire" | "deja_envoye" | "base_illisible" | "envoi_impossible" | "envoye";
+
+export async function sendPromo50OneShotTest(now: number = Date.now()): Promise<Promo50OneShotResult> {
+  const { userId, key, until } = PROMO50_ONE_SHOT_TEST;
+  if (now >= until) return "expire";
+  const from = campaignSender();
+  if (!from) return "envoi_impossible";
+  const db = createAdminClient();
+  const { data: done, error: doneError } = await db
+    .from("user_events")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("event_type", PROMO50.event)
+    .contains("metadata", { test_key: key })
+    .limit(1);
+  if (doneError || !done) return "base_illisible";
+  if (done.length > 0) return "deja_envoye";
+  const { data, error } = await db.from("profiles").select(PROFILE_COLUMNS).eq("id", userId).maybeSingle();
+  if (error) return "base_illisible";
+  const profile = data as unknown as CampaignProfile | null;
+  if (!profile?.email || ["active", "trialing", "lifetime", "comp"].includes(profile.subscription_status ?? "")) return "envoi_impossible";
+  // Deux passages en même temps : même clé Resend, donc un seul email.
+  const result = await sendPromo50TestTo(profile, from, now, { test: true, test_key: key }, key);
+  if (!result.ok) console.error("promo50 test unique: échec", result.reason);
+  return result.ok ? "envoye" : "envoi_impossible";
 }
 
 /** Fin du code RETOUR50 de ce compte (email reçu il y a moins de 24 h), sinon null. */
