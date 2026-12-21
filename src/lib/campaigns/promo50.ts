@@ -22,7 +22,7 @@ export const PROMO50 = {
   tag: "promo50_2026_12_21",
   salve: 1000,
   gapMs: 50 * 60_000,
-  start: Date.parse("2026-12-21T12:30:00Z"),
+  start: Date.parse("2026-12-21T12:00:00Z"),
   end: Date.parse("2026-12-23T19:00:00Z"),
   utm: "utm_source=email&utm_medium=relance&utm_campaign=promo50-1221",
 } as const;
