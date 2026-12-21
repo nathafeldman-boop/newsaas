@@ -6,6 +6,7 @@ import Stripe from "stripe";
 import { recordCheckoutOpened } from "@/lib/stripe/checkoutReminder";
 import { EXIT_OFFER, exitOfferVariant } from "@/lib/ab/exitOffer";
 import { PROMO20, promo20DeadlineFor } from "@/lib/campaigns/promo20";
+import { PROMO50, promo50DeadlineFor } from "@/lib/campaigns/promo50";
 import {
   AUTO_PRICE_IDS,
   FLASH_OFFER,
@@ -209,7 +210,8 @@ export async function startCheckout(
   // Test A/B des prix de bienvenue (12/12) : groupe du compte.
   const group = priceGroup(user.id);
   const welcomeIds = welcomePriceIdsFor(group);
-  const promoDeadline = await promo20DeadlineFor(user.id, now).catch(() => null);
+  const promo50Deadline = await promo50DeadlineFor(user.id, now).catch(() => null);
+  const promoDeadline = promo50Deadline ?? (await promo20DeadlineFor(user.id, now).catch(() => null));
   const rawPriceId = funnelPlan
     ? funnelPlan.priceId
     : isWeeklyExit
@@ -283,7 +285,7 @@ export async function startCheckout(
     // compte. La session expire à l'échéance (Stripe impose 30 min au moins).
     ...(promoDeadline
       ? {
-          discounts: [{ coupon: PROMO20.couponId }],
+          discounts: [{ coupon: promo50Deadline ? PROMO50.couponId : PROMO20.couponId }],
           expires_at: Math.floor(Math.max(Math.min(now + 24 * 3_600_000, promoDeadline), now + 31 * 60_000) / 1000),
         }
       : {}),

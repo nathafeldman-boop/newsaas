@@ -9,6 +9,7 @@ import { isAutoOfferAvailable } from "@/lib/subscription/autoAvailability";
 import { payFromEmailLinkAction } from "./actions";
 import { AutoSubmit } from "@/components/premium/AutoSubmit";
 import { promo20DeadlineFor, PROMO20 } from "@/lib/campaigns/promo20";
+import { promo50DeadlineFor, PROMO50 } from "@/lib/campaigns/promo50";
 import { euroAmount } from "@/lib/pricing/plans";
 
 // Lien de paiement d'un email ouvert sans être connecté (6/11, voir
@@ -73,10 +74,10 @@ type Signed = { u?: string; e?: string; s?: string };
 // Une formule : prix, délai de l'offre, avantages et bouton « Payer ».
 const euroText = (n: number) => `${(Math.round(n * 100) / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
 
-function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckoutPlan; offer: GoPlanOffer; signed: Signed; highlight: boolean; promo: boolean }) {
+function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckoutPlan; offer: GoPlanOffer; signed: Signed; highlight: boolean; promo: { code: string; percent: number } | null }) {
   const { minutesLeft } = offer;
   // Code STAGE20 (12/12) : -20 % sur ce premier paiement, appliqué par Stripe.
-  const discounted = promo ? euroText(euroAmount(offer.price) * (1 - PROMO20.percent / 100)) : null;
+  const discounted = promo ? euroText(euroAmount(offer.price) * (1 - promo.percent / 100)) : null;
   return (
     <div
       style={{
@@ -122,7 +123,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
       </ul>
       {discounted && (
         <p style={{ fontSize: 14, margin: "8px 0 0", textAlign: "center", fontWeight: 700, color: "var(--color-accent-700)" }}>
-          Code {PROMO20.code} appliqué : {discounted} pour ce premier paiement
+          Code {promo?.code} appliqué : {discounted} pour ce premier paiement
         </p>
       )}
       <form action={payFromEmailLinkAction} id="pay-form" style={{ marginTop: 18 }}>
@@ -163,7 +164,12 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   // Compte déjà Premium qui prend l'Auto : prix normal, comme au paywall.
   const welcome = isPremium(profile) ? null : await getWelcomeState(userId);
   const offers = plans.map((p) => ({ plan: p, offer: goPlanOffer(p, welcome) }));
-  const promo = (await promo20DeadlineFor(userId).catch(() => null)) !== null;
+  const promo =
+    (await promo50DeadlineFor(userId).catch(() => null)) !== null
+      ? { code: PROMO50.code, percent: PROMO50.percent }
+      : (await promo20DeadlineFor(userId).catch(() => null)) !== null
+        ? { code: PROMO20.code, percent: PROMO20.percent }
+        : null;
   // Email -20 % : une seule formule, direct vers Stripe (jamais après une erreur ni un retour de Stripe).
   const autoPay = autoParam === "1" && promo && offers.length === 1 && !error && !retour;
   const account = maskEmail(email);

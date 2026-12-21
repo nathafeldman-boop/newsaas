@@ -95,6 +95,10 @@
     {
       "path": "/api/cron/promo-stage20",
       "schedule": "10 * * * *"
+    },
+    {
+      "path": "/api/cron/promo-retour50",
+      "schedule": "25 * * * *"
     }
   ]
 }
