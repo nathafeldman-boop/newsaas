@@ -11,6 +11,7 @@ import { AutoSubmit } from "@/components/premium/AutoSubmit";
 import { promo20DeadlineFor, PROMO20 } from "@/lib/campaigns/promo20";
 import { promo50DeadlineFor, PROMO50 } from "@/lib/campaigns/promo50";
 import { euroAmount } from "@/lib/pricing/plans";
+import { centsText, discountedCents } from "@/lib/pricing/discount";
 
 // Lien de paiement d'un email ouvert sans être connecté (6/11, voir
 // /premium/go et lib/premium/goLink.ts) : la formule, son prix, et un bouton
@@ -72,12 +73,12 @@ async function loadAccount(userId: string) {
 type Signed = { u?: string; e?: string; s?: string };
 
 // Une formule : prix, délai de l'offre, avantages et bouton « Payer ».
-const euroText = (n: number) => `${(Math.round(n * 100) / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
 
 function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckoutPlan; offer: GoPlanOffer; signed: Signed; highlight: boolean; promo: { code: string; percent: number } | null }) {
   const { minutesLeft } = offer;
   // Code STAGE20 (12/12) : -20 % sur ce premier paiement, appliqué par Stripe.
-  const discounted = promo ? euroText(euroAmount(offer.price) * (1 - promo.percent / 100)) : null;
+  // Même calcul que Stripe, en centimes (4,99 € et non 5 €).
+  const discounted = promo ? centsText(discountedCents(Math.round(euroAmount(offer.price) * 100), promo.percent)) : null;
   return (
     <div
       style={{
@@ -124,6 +125,11 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
       {discounted && (
         <p style={{ fontSize: 14, margin: "8px 0 0", textAlign: "center", fontWeight: 700, color: "var(--color-accent-700)" }}>
           Code {promo?.code} appliqué : {discounted} pour ce premier paiement
+        </p>
+      )}
+      {discounted && offer.perMonth && (
+        <p style={{ fontSize: 12.5, margin: "4px 0 0", textAlign: "center", color: muted }}>
+          Puis {offer.price} / mois, sans engagement : tu résilies quand tu veux.
         </p>
       )}
       <form action={payFromEmailLinkAction} id="pay-form" style={{ marginTop: 18 }}>
@@ -177,7 +183,7 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
 
   return (
     <Shell>
-      {autoPay && <AutoSubmit formId="pay-form" />}
+      {autoPay && <AutoSubmit formId="pay-form" onceKey={s} />}
       {retour && !error && (
         <p style={{ fontSize: 13.5, margin: "0 0 14px", color: muted, textAlign: "center" }}>Ton offre t&apos;attend encore ici.</p>
       )}

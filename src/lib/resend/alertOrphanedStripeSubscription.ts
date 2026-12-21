@@ -1,4 +1,5 @@
 import { getResendClient } from "@/lib/resend/client";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Filet de sécurité pour deleteAccountAction (profil/delete-account-actions.ts) :
 // si l'annulation Stripe échoue pendant une suppression de compte, le
@@ -27,7 +28,7 @@ export async function alertOrphanedStripeSubscription({
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: adminEmails,
     subject: "Abonnement Stripe orphelin après suppression de compte",
     html: `<p>L'annulation Stripe a échoué pendant la suppression d'un compte, qui a quand même été supprimé (droit à l'effacement RGPD) — cet abonnement continue probablement d'être facturé sans qu'aucun compte ne puisse plus le résilier lui-même.</p>

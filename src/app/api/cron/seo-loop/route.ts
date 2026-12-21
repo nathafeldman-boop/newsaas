@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { readServiceAccount } from "@/lib/seo/googleIndexing";
 import { weeklyComparison, type PageDelta } from "@/lib/seo/seoLoop";
 import { getResendClient } from "@/lib/resend/client";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Boucle SEO hebdomadaire (voir lib/seo/seoLoop.ts) : rapport envoyé à
 // contact@stageio.fr, à reprendre avec Claude pour décider quoi reproduire.
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
   console.log(`seo-loop: ${JSON.stringify(summary)}`);
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   await getResendClient().emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: "contact@stageio.fr",
     subject: `Boucle SEO : ${totals.c} clics (semaine d'avant ${totals.pc}), ${totals.i} impressions`,
     html: `<p>Semaine passée contre la précédente (Search Console, ${site}).</p>

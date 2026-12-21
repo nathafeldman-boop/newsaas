@@ -1,6 +1,7 @@
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
 import { unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Relance pour un compte qui a cliqué sur un plan Premium (un client Stripe
 // a été créé, voir getOrCreateStripeCustomer dans premium/actions.ts) mais
@@ -13,7 +14,7 @@ export async function notifyCheckoutAbandoned(email: string, fullName: string | 
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
 
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: email,
     subject: "Tu n'as pas terminé ton passage Premium sur Stageio",
     html: `<p>Salut${fullName ? ` ${fullName}` : ""},</p>
@@ -51,7 +52,7 @@ export async function scheduleCheckoutReminder(params: {
   const plan = params.lifetime ? "ton accès à vie à Stageio" : "Stageio Premium";
 
   const { data, error } = await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: params.email,
     subject: "Tu y étais presque",
     scheduledAt: new Date(Date.now() + (params.delayMs ?? CHECKOUT_REMINDER_DELAY_MS)).toISOString(),

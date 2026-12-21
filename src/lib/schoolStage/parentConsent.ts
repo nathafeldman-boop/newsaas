@@ -3,6 +3,7 @@ import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
 import { SCHOOL_STAGES } from "@/lib/schoolStage/levels";
 import type { SchoolStageLevel } from "@/types/database";
+import { fromWithName } from "@/lib/resend/sender";
 
 // Accord parental (18/11) : sous 15 ans, Stageio ne montre rien à l'élève
 // tant qu'un parent n'a pas cliqué sur le lien reçu par e-mail. Le lien porte
@@ -63,7 +64,7 @@ export async function sendParentConsentEmail(input: { userId: string; parentEmai
   const what = SCHOOL_STAGES[input.level].label.toLowerCase();
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   const { error } = await getResendClient().emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: input.parentEmail.trim(),
     subject: `${input.firstName?.trim() || "Votre enfant"} a besoin de votre accord pour chercher son ${what}`,
     html: `<p>Bonjour,</p>

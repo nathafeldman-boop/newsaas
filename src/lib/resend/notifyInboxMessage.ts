@@ -1,5 +1,6 @@
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
+import { fromWithName } from "@/lib/resend/sender";
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -19,7 +20,7 @@ export async function notifyInboxMessage(
   const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
   const link = `${SITE_URL}/boite/${messageId}`;
   await resend.emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to,
     subject: `Nouveau message de ${sender} dans ta boîte Stageio`,
     html: `<p>Salut${firstName ? ` ${escapeHtml(firstName)}` : ""},</p>

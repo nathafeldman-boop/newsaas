@@ -1,5 +1,6 @@
 import { getResendClient } from "@/lib/resend/client";
 import { SITE_URL } from "@/lib/site";
+import { fromWithName } from "@/lib/resend/sender";
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -21,7 +22,7 @@ export async function notifyInterviewReply(params: {
   const prep = `${SITE_URL}/dashboard?prep=${encodeURIComponent(params.offerTitle ?? params.company)}#simulateur`;
   const company = escapeHtml(params.company);
   await getResendClient().emails.send({
-    from: `Stageio <${fromEmail}>`,
+    from: fromWithName("Stageio", fromEmail),
     to: params.to,
     subject: `${params.company} veut te rencontrer : prépare ton entretien`,
     html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">

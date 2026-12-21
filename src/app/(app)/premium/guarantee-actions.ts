@@ -15,6 +15,7 @@ import {
 import { getResendClient } from "@/lib/resend/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { fromWithName } from "@/lib/resend/sender";
 
 const SUPPORT_EMAIL = "contact@stageio.fr";
 
@@ -82,7 +83,7 @@ export async function requestRefundAction(formData: FormData) {
   try {
     const resend = getResendClient();
     await resend.emails.send({
-      from: `Stageio <${fromEmail}>`,
+      from: fromWithName("Stageio", fromEmail),
       to: SUPPORT_EMAIL,
       subject: `Garantie : demande de remboursement de ${profile.email ?? user.id}`,
       html: `<p>Demande de remboursement (garantie « pas d'entretien en ${GUARANTEE_MONTHS} mois ») le ${formatParis(new Date(now))}.</p>
@@ -98,7 +99,7 @@ export async function requestRefundAction(formData: FormData) {
     });
     if (profile.email) {
       await resend.emails.send({
-        from: `Stageio <${fromEmail}>`,
+        from: fromWithName("Stageio", fromEmail),
         to: profile.email,
         subject: "On a bien reçu ta demande de remboursement",
         html: `<p>Salut${profile.full_name ? ` ${profile.full_name}` : ""},</p>
@@ -151,7 +152,7 @@ export async function requestRefund48Action(formData: FormData) {
   try {
     const resend = getResendClient();
     await resend.emails.send({
-      from: `Stageio <${fromEmail}>`,
+      from: fromWithName("Stageio", fromEmail),
       to: SUPPORT_EMAIL,
       subject: `Garantie ${status.kind === "1m" ? "1 mois" : "48 h"} : demande de remboursement de ${profile.email ?? user.id}`,
       html: `<p>Demande (garantie ${status.kind === "1m" ? "1 mois" : "48 h"}) le ${formatParis(new Date(now))}.</p>
