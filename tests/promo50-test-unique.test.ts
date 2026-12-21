@@ -44,11 +44,10 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return json(rows.filter((r) => `eq.${r.user_id}` === url.searchParams.get("user_id") && r.metadata.test_key === wanted.test_key).map((r) => ({ id: r.id })));
 }) as typeof fetch;
 
-import { PROMO50, PROMO50_ONE_SHOT_TEST, PROMO50_PAUSED, sendPromo50OneShotTest } from "../src/lib/campaigns/promo50";
+import { PROMO50, PROMO50_ONE_SHOT_TEST, sendPromo50OneShotTest } from "../src/lib/campaigns/promo50";
 
 async function main() {
   const now = Date.parse("2026-12-21T23:20:00Z");
-  assert.equal(PROMO50_PAUSED, true, "les envois à tous restent en pause");
 
   // Un ancien évènement promo50 du compte (sans la clé) ne bloque pas le test.
   rows = [{ id: "ancien", user_id: PROMO50_ONE_SHOT_TEST.userId, event_type: PROMO50.event, metadata: { subject: "A" } }];

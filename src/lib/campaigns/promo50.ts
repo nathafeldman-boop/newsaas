@@ -28,16 +28,16 @@ export const PROMO50 = {
   salve: 1000,
   gapMs: 50 * 60_000,
   start: Date.parse("2026-12-21T12:00:00Z"),
-  // 22/12 à 20 h (Paris) : le coupon Stripe s'éteint le 24/12 à 20 h, le
+  // 23/12 à 20 h (Paris) : le coupon Stripe s'éteint le 24/12 à 20 h, le
   // dernier compte servi garde ainsi ses 24 h promises.
-  end: Date.parse("2026-12-22T19:00:00Z"),
+  end: Date.parse("2026-12-23T19:00:00Z"),
   utm: "utm_source=email&utm_medium=relance&utm_campaign=promo50-1221",
 } as const;
 
 const HOUR_MS = 3_600_000;
 
-// 21/12 : envois automatiques (et rappels) en pause tant que Nathan n'a pas validé le nouvel email. Le test de /admin/relance marche quand même.
-export const PROMO50_PAUSED: boolean = true;
+// true : envois automatiques et rappels en pause (le test de /admin/relance marche quand même). Relancés le 22/12, nouvel email validé par Nathan.
+export const PROMO50_PAUSED: boolean = false;
 
 export type Promo50Plan = { kind: "skipped"; reason: "en_pause" | "avant_debut" | "terminee" | "hors_horaires" | "deja_parti" } | { kind: "run"; size: number };
 
@@ -399,7 +399,9 @@ export async function sendPromo50Reminders(now: number = Date.now()): Promise<{ 
     const done = new Set<string>();
     const ids = received.map((r) => r.user_id);
     for (let i = 0; i < ids.length; i += 200) {
-      const { data } = await db.from("user_events").select("user_id").eq("event_type", REMINDER_EVENT).in("user_id", ids.slice(i, i + 200));
+      const { data, error } = await db.from("user_events").select("user_id").eq("event_type", REMINDER_EVENT).in("user_id", ids.slice(i, i + 200));
+      // Sans cette liste, un compte pourrait recevoir le rappel deux fois : rien ne part.
+      if (error) throw new Error(error.message);
       for (const r of data ?? []) done.add(r.user_id as string);
     }
     const at = new Map(received.map((r) => [r.user_id, Date.parse(r.created_at)]));

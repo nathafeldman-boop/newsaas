@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PROMO50, planPromo50Salve, sendPromo50Batch, sendPromo50OneShotTest, sendPromo50Reminders } from "@/lib/campaigns/promo50";
 
-// Email « retour du site, -50 % pendant 24 h » (21/12) : salves horaires, 9 h à 20 h (Paris), jusqu'au 22/12 à 20 h. En pause tant que PROMO50_PAUSED est vrai (lib/campaigns/promo50.ts).
+// Email « retour du site, -50 % pendant 24 h » (21/12) : salves horaires, 9 h à 20 h (Paris), jusqu'au 23/12 à 20 h. En pause si PROMO50_PAUSED est vrai (lib/campaigns/promo50.ts).
 export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {

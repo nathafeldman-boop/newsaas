@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { planPromo50Salve, promo50OffersFor, renderPromo50Email, renderPromo50Reminder } from "../src/lib/campaigns/promo50";
+import { PROMO50, PROMO50_PAUSED, planPromo50Salve, promo50OffersFor, renderPromo50Email, renderPromo50Reminder } from "../src/lib/campaigns/promo50";
 import type { CampaignProfile } from "../src/lib/campaigns/relanceOffres";
 import { goPlanOffer, isGoCheckoutPlan } from "../src/lib/premium/goOffer";
 import { centsText, discountedCents } from "../src/lib/pricing/discount";
@@ -42,7 +42,11 @@ assert.deepEqual([quarterly.price, quarterly.unit, quarterly.regular], ["20 €"
 // Pause : rien ne part, même en pleine plage d'envoi.
 assert.deepEqual(planPromo50Salve(now, 0, true), { kind: "skipped", reason: "en_pause" });
 assert.deepEqual(planPromo50Salve(now, 0, false), { kind: "run", size: 1000 });
-assert.deepEqual(planPromo50Salve(Date.parse("2026-12-22T19:00:00Z"), 0, false), { kind: "skipped", reason: "terminee" });
+// Envois actifs jusqu'au mercredi 23/12 à 20 h (Paris) ; le dernier servi garde ses 24 h avant la fin du coupon Stripe (24/12 à 20 h).
+assert.equal(PROMO50_PAUSED, false);
+assert.deepEqual(planPromo50Salve(Date.parse("2026-12-23T18:50:00Z"), 0), { kind: "run", size: 1000 });
+assert.deepEqual(planPromo50Salve(Date.parse("2026-12-23T19:00:00Z"), 0), { kind: "skipped", reason: "terminee" });
+assert.ok(PROMO50.end + PROMO50.hours * 3_600_000 <= Date.parse("2026-12-24T19:00:00Z"), "24 h promises avant la fin du coupon");
 
 // Expéditeur : quel que soit le format saisi dans RESEND_FROM_EMAIL, une seule paire de chevrons.
 for (const raw of ["contact@stageio.fr", "Stageio <contact@stageio.fr>", '"Stageio" <contact@stageio.fr>', "contact@stageio.fr.", " contact@stageio.fr "]) {
