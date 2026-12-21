@@ -40,13 +40,24 @@ export function planPromo50Salve(now: number, sentRecently: number): Promo50Plan
   return size > 0 ? { kind: "run", size } : { kind: "skipped", reason: "deja_parti" };
 }
 
+// Test d'objet (21/12) sur les salves restantes : A = objet d'origine, B = objet plus personnel.
+// La variante est enregistrée dans l'évènement (metadata.subject) pour comparer les résultats.
+export function promo50VariantOf(userId: string): "A" | "B" {
+  return parseInt(userId.replace(/-/g, "").slice(-2), 16) % 2 === 0 ? "A" : "B";
+}
+export function promo50SubjectFor(userId: string): string {
+  return promo50VariantOf(userId) === "A"
+    ? `Stageio est de retour : -${PROMO50.percent} % pendant ${PROMO50.hours} h`
+    : "Ta recherche d'alternance ou de stage : une offre pour toi";
+}
+
 export function renderPromo50Email(p: CampaignProfile, now: number): RenderedEmail {
   const name = firstName(p.full_name);
   const greeting = name ? `Salut ${name},` : "Salut,";
   const deadline = formatParis(new Date(now + PROMO50.hours * HOUR_MS));
   const link = goLink(p.id, "monthly", `${PROMO50.utm}&auto=1`, now);
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
-  const subject = `Stageio est de retour : -${PROMO50.percent} % pendant ${PROMO50.hours} h`;
+  const subject = promo50SubjectFor(p.id);
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
 <p>${escapeHtml(greeting)}</p>
 <p>Stageio est de nouveau en ligne après une coupure technique de quelques jours. Pour nous faire pardonner et fêter ça, voilà une offre.</p>
@@ -117,7 +128,7 @@ export async function sendPromo50Batch(size: number, now: number = Date.now()): 
     // Chaque compte est noté AVANT l'envoi (c'est ce qui lance ses 24 h), dé-noté si Resend refuse.
     const { data: reserved, error: reserveError } = await db
       .from("user_events")
-      .insert(chunk.map((p) => ({ user_id: p.id, event_type: PROMO50.event, metadata: {} })))
+      .insert(chunk.map((p) => ({ user_id: p.id, event_type: PROMO50.event, metadata: { subject: promo50VariantOf(p.id) } })))
       .select("id, user_id");
     if (reserveError || !reserved) {
       failures.push(`Base indisponible, rien envoyé : ${reserveError?.message ?? "réponse vide"}`);
