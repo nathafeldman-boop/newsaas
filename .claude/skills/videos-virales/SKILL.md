@@ -46,6 +46,15 @@ Nathan, le 7/11 : « plus personne ne cherche d'alternance en ce moment » ; tou
 - Situation forte ou incongrue (le contexte fait le hook).
 - POV (mise en scène signalée comme telle).
 
+## Vidéos « X euros » (références pour les créateurs, ajoutées le 22/12)
+Le format « argent concret » : un montant chiffré dans la toute première phrase. Deux vidéos Instagram à regarder avant de tourner (liens d'origine, à ouvrir dans l'appli Instagram) :
+- https://www.instagram.com/reel/Dfm1IAksq1K/ : « POV : de 0 à 712 € en 40 secondes ». Un créateur face caméra en haut, la démonstration à l'écran en dessous, étapes numérotées (« 1) Tape … sur Google »), compteur de temps affiché. Environ 50 s.
+- https://www.instagram.com/reel/DfztC9MxWkM/ : « J'ai fait 10.000 € après 2 mois dans ce nouveau business / j'ai acheté un Mac en 2 mois ». Un créateur en réaction qui commente la vidéo d'un autre, un sous-titre qui annonce « il a dévoilé sa technique », la preuve (l'objet acheté) montrée à l'écran. Environ 1 min 30.
+
+Ce qu'on en retient : le chiffre est dans la première ligne, la preuve est visible tout de suite, un format unique par vidéo.
+
+Règle non négociable pour nos vidéos : ce sont des références de FORME, pas de fond. On ne copie ni leurs montants ni leurs promesses. Un montant n'est utilisé que s'il est vrai et vérifiable (par exemple un vrai gain de créateur ou un vrai tarif), jamais un chiffre inventé ni une promesse de revenus.
+
 ## Le nom Stageio
 - **Nathan, 7/11 : mettre « stageio.fr » dans le CTA final, à l'écran ou à la voix, en gardant le même CTA.** Fin de vidéo : « Commente OFFRES » + « stageio.fr » (gros texte sur la dernière carte, ou la voix : « Commente OFFRES, ou va sur stageio.fr »). Les vidéos du 8 et du 9/11, déjà montées, n'ont pas encore ce CTA.
 - **Nathan, 12/11 : nouveau CTA, remplace « Commente OFFRES » (on n'a pas le temps de répondre aux commentaires).** Voix : « Tape Stageio point F R sur Google, et mets-le en favoris pour ne rien manquer. » Carte finale : « Tape sur Google », barre de recherche qui tape « stageio.fr », puis « et mets-le en favoris ⭐ / pour ne rien manquer ». Même phrase dans les légendes TikTok, YouTube, Facebook et Pinterest.
