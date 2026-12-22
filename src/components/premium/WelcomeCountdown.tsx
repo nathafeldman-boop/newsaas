@@ -178,3 +178,19 @@ export function WelcomePriceBanner({
     </motion.div>
   );
 }
+
+/** Chrono du prix de bienvenue sur une ligne (22/12, page des prix simplifiée). */
+export function WelcomePriceLine({ endsAt, initialActive, flash = false }: { endsAt: number | null; initialActive: boolean; flash?: boolean }) {
+  const { active, remaining } = useWelcomeCountdown(endsAt, initialActive);
+  if (!active) return null;
+  return (
+    <p role="timer" aria-live="off" style={{ margin: "4px 0 0", fontSize: 13.5, fontWeight: 700, color: "var(--color-accent-700)" }}>
+      {flash ? "Ton offre de l'email" : "Prix de bienvenue"} : encore{" "}
+      <span style={{ fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{remaining ?? "––:––"}</span>
+      {/* L'abonnement garde le prix payé à chaque renouvellement (prix Stripe fixe). */}
+      <span style={{ display: "block", fontSize: 12.5, fontWeight: 600, color: "color-mix(in srgb, var(--color-text) 62%, transparent)" }}>
+        Ton prix reste le même à chaque renouvellement.
+      </span>
+    </p>
+  );
+}

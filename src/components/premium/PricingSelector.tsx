@@ -203,7 +203,7 @@ function PlanRow({
           )}
           {afterPrice && (
             <div style={{ fontSize: 11.5, fontWeight: 700, marginTop: 2, color: "var(--color-accent-700)", whiteSpace: "nowrap" }}>
-              ensuite {afterPrice}
+              {afterPrice} après le chrono
             </div>
           )}
         </div>
@@ -515,20 +515,19 @@ function ClassicPricing({
   const quarterlyPerMonth = `${(Math.ceil((euroAmount(quarterlyPrice) / 3) * 100) / 100).toFixed(2).replace(".", ",")} €`;
   // Prix par jour (comme TrendSaaS), arrondi au centime supérieur : 30 jours pour 1 mois, 90 pour 3 mois.
   const perDay = (price: string, days: number) => `${(Math.ceil((euroAmount(price) / days) * 100) / 100).toFixed(2).replace(".", ",")} €`;
-  // Trois formules, celle du milieu mise en avant et cochée (26/11, Nathan :
-  // « un paywall comme TrendSaaS »). Le prix de la formule choisie est écrit
-  // sur le bouton : aucune surprise au paiement.
-  const [plan, setPlan] = useState<ClassicPlan>("quarterly");
-  // Comparaisons sous chaque prix (9/12, Nathan). Seulement quand elles sont
-  // vraies : menu fast-food et plateau de sushis pour les prix de bienvenue
-  // (10,99 € et 39,99 €), « un mois offert » tant que 3 mois coûtent moins
-  // que 2 mois au mensuel.
+  // 1 mois coché d'office depuis le 22/12. Du 26/11 au 22/12, le 3 mois était
+  // coché : 38 personnes ont quand même ouvert le paiement du 1 mois (12 ont
+  // payé), contre 20 pour le 3 mois (2 ont payé). « Le plus choisi » dit donc
+  // vrai. Le prix de la formule choisie est écrit sur le bouton.
+  const [plan, setPlan] = useState<ClassicPlan>("monthly");
+  // « Un mois offert » seulement tant que 3 mois coûtent moins que 2 mois au mensuel.
   const quarterFreeMonth = euroAmount(quarterlyPrice) < 2 * euroAmount(monthlyPrice);
   // Fenêtre de paiement : la clé de session Stripe, ou null (fenêtre fermée).
   const [checkoutSecret, setCheckoutSecret] = useState<string | null>(null);
   const [checkoutLifetime, setCheckoutLifetime] = useState(false);
   const [opening, setOpening] = useState(false);
   const [showExit, setShowExit] = useState(exitOffer && exitOfferAtStart);
+  const [openedAt] = useState(() => Date.now());
   async function openEmbeddedCheckout(chosen: string = plan) {
     if (opening) return;
     setOpening(true);
@@ -561,22 +560,20 @@ function ClassicPricing({
           selected={plan === "monthly"}
           onSelect={() => setPlan("monthly")}
           label="1 mois"
-          sublabel={`Soit ${perDay(monthlyPrice, 30)} par jour · sans engagement`}
+          sublabel={`Soit ${perDay(monthlyPrice, 30)} par jour, sans engagement`}
           price={monthlyPrice}
           priceSuffix="/mois"
-          afterPrice={welcome ? `${prices.monthly.regular}/mois` : undefined}
-        >
-          {welcome && <PlanCompare>Le prix d&apos;un menu au fast-food, pour trouver un job qui t&apos;en paiera plein d&apos;autres.</PlanCompare>}
-        </PlanRow>
+          afterPrice={welcome ? prices.monthly.regular : undefined}
+          badge="Le plus choisi"
+        />
         <PlanRow
           selected={plan === "quarterly"}
           onSelect={() => setPlan("quarterly")}
           label="3 mois"
-          sublabel={`Soit ${perDay(quarterlyPrice, 90)} par jour (${quarterlyPerMonth} par mois), renouvelé tous les 3 mois`}
+          sublabel={`Soit ${quarterlyPerMonth} par mois, renouvelé tous les 3 mois`}
           price={quarterlyPrice}
           priceSuffix="/3 mois"
-          afterPrice={welcome ? `${prices.quarterly.regular}/3 mois` : undefined}
-          badge="Recommandé"
+          afterPrice={welcome ? prices.quarterly.regular : undefined}
         >
           {quarterFreeMonth && <PlanCompare>Un mois offert : 3 mois pour moins que le prix de 2.</PlanCompare>}
         </PlanRow>
@@ -590,9 +587,7 @@ function ClassicPricing({
             strikePrice={promo?.strike ?? undefined}
             afterPrice={welcome ? prices.lifetime.regular : undefined}
             badge={promo ? promo.badge : undefined}
-          >
-            {welcome && !promo && <PlanCompare>Le prix d&apos;un plateau de sushis, et tu changes de job quand tu veux, à vie.</PlanCompare>}
-          </PlanRow>
+          />
         )}
       </div>
 
@@ -611,7 +606,9 @@ function ClassicPricing({
         </p>
       )}
 
-      <form id="checkout-form" action={createCheckoutSessionAction} style={{ marginTop: 14 }}>
+      <ChristmasReminder now={openedAt} />
+      {/* Collé en bas de l'écran tant qu'on choisit sa formule (22/12) : le bouton reste toujours visible. */}
+      <form id="checkout-form" action={createCheckoutSessionAction} style={{ marginTop: 14, position: "sticky", bottom: 12, zIndex: 5 }}>
         <input type="hidden" name="plan" value={plan} />
         <CheckoutButton label={label} onClick={embeddedCheckout ? () => void openEmbeddedCheckout() : undefined} loading={opening} />
       </form>

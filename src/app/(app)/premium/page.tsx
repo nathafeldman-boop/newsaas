@@ -18,13 +18,11 @@ import { isAdminEmail } from "@/lib/admin/assertAdmin";
 import { funnelGroup } from "@/lib/ab/funnel";
 import { StageiaPaywall, JowblyPaywall } from "@/components/funnels/FunnelPaywalls";
 import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
-import { WelcomePriceBanner } from "@/components/premium/WelcomeCountdown";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, priceGroup, priceSheet } from "@/lib/pricing/plans";
 import { exitOfferVariant } from "@/lib/ab/exitOffer";
-import { PaywallPledge } from "@/components/premium/PaywallPledge";
-import { PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
-import { ChristmasBanner } from "@/components/premium/ChristmasBanner";
+import { PaywallSimple } from "@/components/premium/PaywallSimple";
+import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
 import { requestNow } from "@/lib/applications/status";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
@@ -46,6 +44,12 @@ const ERROR_MESSAGES: Record<string, string> = {
   auto_closed: "Stageio Auto n'est plus proposé. Les formules Premium ci-dessous donnent accès à toutes les offres et aux outils.",
   upgrade_failed: "Le passage à Stageio Auto n'a pas pu se faire (paiement refusé ou carte à mettre à jour). Rien n'a changé sur ton abonnement.",
 };
+
+const BLOCKED_NOTICES = {
+  swipe_like: "Liker une offre est réservé aux membres Premium.",
+  swipe_limit: "Ton essai gratuit de 3 swipes est terminé.",
+  swipe_apply: "Candidater est réservé aux membres Premium.",
+} as const;
 
 const BENEFITS = [
   { label: "Liker & mettre en favori" },
@@ -96,6 +100,23 @@ async function loadGuarantee(
   } catch (err) {
     console.error("PremiumPage: guarantee status failed", err, { userId });
     return null;
+  }
+}
+
+const PREVIEW_TIMEOUT_MS = 1500;
+
+async function loadPreviewQuickly(...args: Parameters<typeof loadPaywallPreview>): Promise<PaywallPreviewData | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), PREVIEW_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([loadPaywallPreview(...args), timeout]);
+  } catch (err) {
+    console.error("PremiumPage: offers preview failed", err);
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -161,20 +182,18 @@ export default async function PremiumPage({
         })
       : null;
 
-  // Avant le paywall, à chaque arrivée (Nathan, 22/10) : vrai nombre
-  // d'inscrits, garantie, chrono (l'engagement à l'empreinte est à la fin de
-  // l'onboarding depuis le 28/10). Pas après une erreur de
-  // paiement ni au retour de Stripe sans payer : le paywall directement.
-  // Garantie : badge si elle a déjà été vue.
-  const showPledge = !premium && !paymentIssue && !error && retour !== "paiement";
-  const trustCount = showPledge ? await getTrustCount().catch(() => 0) : 0;
   // Vrais avis approuvés (26/11, bloc avis du paywall) : rien si aucun.
   const onPaywall = !premium && !paymentIssue;
-  const [dbTestimonials, reviewStats] = onPaywall
-    ? await Promise.all([getPublicTestimonials(6).catch(() => []), getPublicReviewStats().catch(() => ({ count: 0, average: null }))])
-    : [[], { count: 0, average: null }];
+  const [dbTestimonials, reviewStats, preview] = onPaywall
+    ? await Promise.all([
+        getPublicTestimonials(6).catch(() => []),
+        getPublicReviewStats().catch(() => ({ count: 0, average: null })),
+        // Ses vraies offres (22/12). Lecture en échec ou trop lente : la page s'affiche sans.
+        loadPreviewQuickly(supabase, profile ?? {}),
+      ])
+    : [[], { count: 0, average: null }, null];
   // Avis du paywall : 5 étoiles seulement, ceux des membres qui ont trouvé (27/11) en premier.
-  const testimonials = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)].slice(0, 8);
+  const testimonials = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)].slice(0, 4);
   // Peur (Nathan, 25/11 : « accentue la peur des étudiants ») : le délai et
   // ce qu'on perd à attendre, selon le contrat cherché. Faits vrais
   // seulement (lib/premium/painCopy.ts).
@@ -185,7 +204,8 @@ export default async function PremiumPage({
     contract === "cdi" ? "Trouve ton CDI plus efficacement." : contract === "cdd" ? "Trouve ton CDD plus efficacement." : contract === "alternance" ? "Trouve ton alternance plus efficacement." : "Trouve ton stage plus efficacement.";
 
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
-  const variant = "mensuel" as const; // test paywall-a-vie-1 terminé le 12/11
+  // « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
+  const variant = "simple" as const;
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
     after(async () => {
@@ -199,7 +219,7 @@ export default async function PremiumPage({
   const funnel = isAdminEmail(user.email) && (funnelParam === "stageia" || funnelParam === "jowbly") ? funnelParam : funnelGroup(user.id, profile?.created_at);
   if (!premium && !paymentIssue && (funnel === "stageia" || funnel === "jowbly")) {
     const { count: onlineOffers } = await supabase.from("offers").select("id", { count: "exact", head: true }).eq("is_active", true).eq("seo_only", false);
-    return funnel === "stageia" ? <StageiaPaywall offers={onlineOffers ?? null} trust={trustCount ?? 0} /> : <JowblyPaywall offersOnline={onlineOffers ?? null} />;
+    return funnel === "stageia" ? <StageiaPaywall offers={onlineOffers ?? null} trust={await getTrustCount().catch(() => 0)} /> : <JowblyPaywall offersOnline={onlineOffers ?? null} />;
   }
 
   const pricing = (
@@ -226,6 +246,7 @@ export default async function PremiumPage({
       <div
         className="flex w-full flex-col"
         style={{
+          minWidth: 0,
           padding: "28px 22px",
           background: "linear-gradient(180deg,#f7fbfa 0%,var(--color-bg) 45%,#e2f0ee 100%)",
           borderRadius: "var(--radius-lg)",
@@ -352,153 +373,18 @@ export default async function PremiumPage({
         </div>
       ) : (
         <>
-          {showPledge && (
-            <PaywallPledge
-              trustCount={trustCount}
-              welcomeEndsAt={welcome?.endsAt ?? null}
-              welcomeActive={welcome?.active ?? false}
-              lifetimeOffer={lifetimeOffer}
-              prices={prices}
-              reviews={testimonials}
-            />
-          )}
-          <div className="flex-1">
-            {/* Header : marque + badge PREMIUM + fermeture -- maquette
-                fournie par Nathan ("Paywall Stageio — 1b", 26/09). Le X
-                remplace le lien texte "Continuer à parcourir gratuitement"
-                qui vivait en bas de page (retiré, redondant avec ceci). */}
-            <div className="flex items-center justify-between animate-in">
-              <div className="flex items-center gap-2">
-                <span aria-hidden style={{ width: 9, height: 9, borderRadius: "50%", background: "var(--color-accent)" }} />
-                <span style={{ fontFamily: "var(--font-heading)", fontSize: 17, fontWeight: 800, letterSpacing: "-0.02em" }}>
-                  Stageio
-                </span>
-                <span
-                  className="tag tag-accent"
-                  style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: "0.03em", padding: "3px 9px" }}
-                >
-                  PREMIUM
-                </span>
-              </div>
-              <Link
-                href="/swipe"
-                aria-label="Fermer et continuer à parcourir gratuitement"
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: "var(--color-surface)",
-                  color: "color-mix(in srgb, var(--color-text) 70%, transparent)",
-                  flexShrink: 0,
-                }}
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              </Link>
-            </div>
-
-            {blockedAction && (
-              <div
-                className="flex items-center gap-2.5 animate-in"
-                style={{
-                  background: "var(--color-surface)",
-                  border: "1px solid var(--color-divider)",
-                  borderRadius: 14,
-                  padding: "11px 14px",
-                  marginTop: 16,
-                }}
-              >
-                <div
-                  aria-hidden
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 7,
-                    background: "var(--color-accent-100)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                    <rect x="5" y="11" width="14" height="9" rx="2" stroke="var(--color-accent-700)" strokeWidth="2" />
-                    <path d="M8 11V7a4 4 0 118 0v4" stroke="var(--color-accent-700)" strokeWidth="2" fill="none" />
-                  </svg>
-                </div>
-                <div style={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.4 }}>
-                  {source === "swipe_apply"
-                    ? "Candidater est réservé aux membres Premium."
-                    : source === "swipe_limit"
-                      ? "Ton essai gratuit de 3 swipes est terminé — passe Premium pour continuer."
-                      : "Liker (= mettre en favori) est réservé aux membres Premium."}
-                </div>
-              </div>
-            )}
-
-            {/* Nouveaux tarifs (20/10, décision de Nathan) : le bandeau
-                « Offre spéciale rentrée » (tarifs garantis 1 mois puis hausse,
-                22/09) laisse la place au prix de bienvenue de 10 minutes. Voir
-                lib/pricing/plans.ts : jamais de « −X % » ni de prix barré. */}
-            <ChristmasBanner now={requestNow()} />
-            <WelcomePriceBanner endsAt={welcome?.endsAt ?? null} initialActive={welcome?.active ?? false} flash={lifetimeOffer?.kind === "flash"} prices={prices} />
-
-
-            <h1
-              className="animate-in"
-              style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.22, letterSpacing: "-0.01em", margin: "14px 0 0" }}
-            >
-              {headline}
-            </h1>
-            <p
-              className="animate-in"
-              style={{
-                fontSize: 13.5,
-                lineHeight: 1.5,
-                maxWidth: "34ch",
-                margin: "8px 0 0",
-                color: "color-mix(in srgb, var(--color-text) 62%, transparent)",
-              }}
-            >
-              Débloque toutes les opportunités et les outils pour maximiser tes chances.
-            </p>
-
-            {/* 3/12 (Nathan : « mettre le prix plus en avant ») : les formules
-                juste sous le titre, avant « Le temps presse ». */}
-            {testimonials[0] && (
-              <p style={{ margin: "14px 0 0", fontSize: 13.5, lineHeight: 1.45 }}>
-                <span style={{ color: "var(--color-accent-700)", letterSpacing: 1 }}>★★★★★</span> « {testimonials[0].quote} »{" "}
-                <strong style={{ fontSize: 12.5 }}>{testimonials[0].author}</strong>
-              </p>
-            )}
-            <h2 id="formules" style={{ fontSize: 19, margin: "20px 0 0", scrollMarginTop: 16 }}>
-              Choisis ta formule
-            </h2>
-            {under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
-
-            {/* Le temps presse : faits vrais (règle des 3 mois, places, salaire perdu). */}
-            <div
-              className="animate-in"
-              role="note"
-              style={{ marginTop: 14, background: "#fdeee6", border: "1px solid #f6c9b0", borderRadius: 14, padding: "11px 13px" }}
-            >
-              <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.06em", color: "#b3261e" }}>LE TEMPS PRESSE</p>
-              <p style={{ margin: "5px 0 0", fontSize: 13.5, lineHeight: 1.45, fontWeight: 700 }}>{pain.deadline}</p>
-              <p style={{ margin: "5px 0 0", fontSize: 13, lineHeight: 1.45, color: "#8a3410" }}>{pain.pain}</p>
-            </div>
-
-            {/* 9/12 (Nathan : « rajoute des avis sur le paywall ») : avis avant la FAQ. */}
-            <PaywallReviews reviews={testimonials} average={reviewStats.average} count={reviewStats.count} />
-            <PaywallFaq />
-            <h2 style={{ fontSize: 18, margin: "26px 0 0" }}>Reprends là où tu en étais</h2>
-            <a href="#formules" className="btn btn-primary btn-block" style={{ marginTop: 10 }}>
-              Choisir ma formule
-            </a>
-          </div>
+          <PaywallSimple
+            fallbackHeadline={headline}
+            preview={preview}
+            notice={blockedAction ? BLOCKED_NOTICES[source] : null}
+            welcomeEndsAt={welcome?.endsAt ?? null}
+            welcomeActive={welcome?.active ?? false}
+            flash={lifetimeOffer?.kind === "flash"}
+            reviews={testimonials}
+            reviewStats={reviewStats}
+            pain={pain}
+            pricing={under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
+          />
         </>
       )}
       </div>

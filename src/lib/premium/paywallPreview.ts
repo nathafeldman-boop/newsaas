@@ -80,12 +80,19 @@ export async function loadPaywallPreview(supabase: SupabaseClient<Database>, pro
   if (byJob && jobs[0]) parts.push(`en ${jobs[0].trim().toLowerCase()}`);
   if (city) parts.push(`à ${city}`);
 
+  // La même annonce est souvent publiée dans plusieurs villes : une seule fois à l'écran.
+  const seen = new Set<string>();
+  const distinct = rows.filter((o) => {
+    const key = `${o.title}|${o.company}`.toLowerCase();
+    return seen.has(key) ? false : (seen.add(key), true);
+  });
+
   return {
     count,
     capped,
     where,
     noticed: `On a remarqué : tu cherches ${parts.join(", ")}.`,
-    offers: rows.slice(0, 4).map((o) => ({
+    offers: distinct.slice(0, 4).map((o) => ({
       id: o.id,
       title: o.title,
       company: o.company,
