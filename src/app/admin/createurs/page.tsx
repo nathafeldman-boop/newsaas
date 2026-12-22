@@ -26,11 +26,13 @@ const fr = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, 
 export default async function AdminCreatorsPage({ searchParams }: { searchParams: Promise<{ rpm?: string }> }) {
   const { rpm } = await searchParams;
   const admin = createAdminClient();
-  const [defaults, { data: creators, error }, { data: videos }] = await Promise.all([
+  const [defaults, { data: creators, error }, { data: videos }, { data: ownVideos }] = await Promise.all([
     loadRpmDefaults(),
     admin.from("creators").select("*").order("created_at", { ascending: false }).limit(500),
     admin.from("creator_videos").select("*").not("creator_id", "is", null).order("added_at", { ascending: false }).limit(5000),
+    admin.from("creator_videos").select("*").is("creator_id", null).order("added_at", { ascending: false }).limit(200),
   ]);
+  const own: CreatorVideo[] = ownVideos ?? [];
   const list: Creator[] = creators ?? [];
   const vids: CreatorVideo[] = videos ?? [];
   const pending = vids.filter((v) => v.review_status === "pending");
@@ -55,6 +57,43 @@ export default async function AdminCreatorsPage({ searchParams }: { searchParams
           Le même lien pour tous.
         </p>
       </div>
+
+      {/* Nos propres TikTok (23/12) : liens ajoutés sans compte créateur, donc absents du tableau des créateurs. */}
+      <section id="nos-tiktok" className="cockpit-card" style={{ padding: 16, marginTop: 14, overflowX: "auto" }}>
+        <p style={{ margin: 0, fontWeight: 700 }}>
+          🎬 Nos TikTok ({own.length}) · {own.reduce((s, v) => s + (v.views ?? 0), 0).toLocaleString("fr-FR")} vues
+        </p>
+        <p style={{ margin: "4px 0 10px", fontSize: 12.5, ...muted }}>Publiés sur nos comptes, sans créateur à payer. Vues relevées toutes les 30 min.</p>
+        <table className="cockpit-table" style={{ width: "100%", fontSize: 13, borderCollapse: "collapse", whiteSpace: "nowrap" }}>
+          <thead>
+            <tr style={{ textAlign: "left", ...muted }}>
+              {["Compte", "Format", "Vues", "Dernier relevé", "Lien"].map((h) => (
+                <th key={h} style={{ padding: "4px 12px 4px 0", fontWeight: 500 }}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {own.map((v) => (
+              <tr key={v.id} style={{ borderTop: "1px solid var(--color-divider)" }}>
+                <td style={{ padding: "6px 12px 6px 0", fontWeight: 700 }}>{v.creator ? `@${v.creator}` : "—"}</td>
+                <td style={{ padding: "6px 12px 6px 0" }}>{v.kind === "carousel" ? "Carrousel" : v.kind === "video" ? "Vidéo" : "—"}</td>
+                <td style={{ padding: "6px 12px 6px 0", fontWeight: 700 }}>{v.views === null ? "en attente" : v.views.toLocaleString("fr-FR")}</td>
+                <td style={{ padding: "6px 12px 6px 0", ...muted }} title={v.last_error ?? undefined}>
+                  {v.checked_at ? new Date(v.checked_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "—"}
+                  {v.last_error ? " · dernier relevé en échec" : ""}
+                </td>
+                <td style={{ padding: "6px 0" }}>
+                  <a href={v.url} target="_blank" rel="noreferrer">
+                    Voir
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
 
       <div id="rpm" className="cockpit-card" style={{ padding: 16, marginTop: 14 }}>
         <p style={{ margin: 0, fontWeight: 700 }}>💶 RPM : ce que tu paies pour 1 000 vues</p>
