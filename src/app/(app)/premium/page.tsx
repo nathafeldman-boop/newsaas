@@ -21,6 +21,7 @@ import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, priceGroup, priceSheet } from "@/lib/pricing/plans";
 import { exitOfferVariant } from "@/lib/ab/exitOffer";
+import { trustVariant } from "@/lib/ab/trust";
 import { PaywallSimple } from "@/components/premium/PaywallSimple";
 import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
 import { isChristmasTime } from "@/components/premium/ChristmasBanner";
@@ -209,7 +210,9 @@ export default async function PremiumPage({
 
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
   // « simple_confiance » : montant et suite sous le bouton, avis et créateur du site (22/12) ; « simple_noel » : urgence de Noël et preuves de confiance (22/12) ; « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
-  const variant = "simple_confiance" as const;
+  // Test A/B depuis le 22/12 : une moitié « simple_confiance », l'autre « simple_noel » (lib/ab/trust.ts).
+  const trust = trustVariant(user.id) === "confiance";
+  const variant = trust ? "simple_confiance" : "simple_noel";
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
     after(async () => {
@@ -236,6 +239,7 @@ export default async function PremiumPage({
               lifetimeOffer={lifetimeOffer}
               prices={prices}
               exitOffer={exitOfferVariant(user.id) === "offre"}
+              trust={trust}
               exitOfferAtStart={retour === "paiement" || offre === "decouverte"}
               lifetimeAvailable
               autoAvailable={isAutoOfferAvailable(profile)}
@@ -390,6 +394,7 @@ export default async function PremiumPage({
             prices={prices}
             members={members}
             pain={pain}
+            trust={trust}
             pricing={under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
           />
         </>

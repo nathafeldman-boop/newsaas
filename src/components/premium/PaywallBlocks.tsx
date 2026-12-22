@@ -161,6 +161,37 @@ export function PaywallFounder({ members }: { members: number }) {
   );
 }
 
+/** Pourquoi faire confiance (22/12) : seulement des faits vérifiables. */
+export function PaywallTrust({ members }: { members: number }) {
+  // Arrondi vers le bas, pour que « plus de » reste vrai.
+  const floor = Math.floor(members / 100) * 100;
+  const lines: { title: string; text: string }[] = [
+    ...(floor >= 100 ? [{ title: `Plus de ${floor.toLocaleString("fr-FR")} inscrits`, text: "Ils cherchent leur alternance, leur stage ou leur emploi avec Stageio." }] : []),
+    { title: "Paiement par Stripe", text: "Ta carte est saisie chez Stripe. Stageio ne la voit jamais." },
+    { title: "Tu arrêtes quand tu veux", text: "Tu résilies toi-même depuis ton profil, et tu gardes l'accès jusqu'à la fin de la période payée." },
+    { title: "Une question avant de payer ?", text: "Écris-nous : contact@stageio.fr" },
+  ];
+  return (
+    <section style={{ marginTop: 22 }}>
+      <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>Tu peux nous faire confiance</h2>
+      <ul style={{ listStyle: "none", margin: 0, padding: "4px 14px", borderRadius: 16, border: "1px solid var(--color-divider)", background: "#fff" }}>
+        {lines.map((l, i) => (
+          <li key={l.title} className="flex gap-3" style={{ padding: "11px 0", borderTop: i > 0 ? "1px solid var(--color-divider)" : undefined }}>
+            <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <circle cx="12" cy="12" r="9.5" />
+              <path d={TRUST_ICON} />
+            </svg>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>{l.title}</div>
+              <div style={{ marginTop: 2, fontSize: 13, lineHeight: 1.4, color: muted }}>{l.text}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const MONTH_EMOJI = ["", "", "", "", "", "", "", "", "", "", "", ""];
 
 /** Image du mois (page de calendrier), pour l'écran « c'est le moment » avant le paywall (27/11). */
