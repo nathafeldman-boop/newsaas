@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PaywallFaq, PaywallReviews, PaywallTrust } from "@/components/premium/PaywallBlocks";
+import { PaywallFaq, PaywallFounder, PaywallReviews } from "@/components/premium/PaywallBlocks";
 import { UrgencyCard } from "@/components/premium/WelcomeCountdown";
 import type { PainCopy } from "@/lib/premium/painCopy";
 import type { PaywallPreviewData } from "@/lib/premium/paywallPreview";
@@ -122,9 +122,9 @@ export function PaywallSimple({
       <p style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 600, color: muted }}>Tu gardes ce prix à chaque renouvellement.</p>
       {pricing}
 
-      <PaywallTrust members={members} />
-
       <PaywallReviews reviews={reviews} />
+
+      <PaywallFounder members={members} />
 
       <div role="note" style={{ marginTop: 26, background: "#fdeee6", border: "1px solid #f6c9b0", borderRadius: 14, padding: "11px 13px" }}>
         <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.45, fontWeight: 700 }}>{pain.deadline}</p>
