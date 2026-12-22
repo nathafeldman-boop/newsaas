@@ -41,6 +41,7 @@ export function CookieBanner() {
     <div
       role="dialog"
       aria-label="Cookies"
+      className="cookie-banner"
       style={{ position: "fixed", left: 12, right: 12, bottom: 12, zIndex: 60, maxWidth: 460, margin: "0 auto", background: "#ffffff", color: "#1a1a1a", border: "1px solid #e3e3e3", borderRadius: 14, padding: 16, boxShadow: "0 8px 30px rgba(0,0,0,.18)" }}
     >
       <p style={{ margin: "0 0 12px", fontSize: 13.5, lineHeight: 1.5 }}>
