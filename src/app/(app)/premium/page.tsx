@@ -23,9 +23,10 @@ import { lifetimeOfferFor, priceGroup, priceSheet } from "@/lib/pricing/plans";
 import { exitOfferVariant } from "@/lib/ab/exitOffer";
 import { PaywallSimple } from "@/components/premium/PaywallSimple";
 import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
+import { isChristmasTime } from "@/components/premium/ChristmasBanner";
 import { requestNow } from "@/lib/applications/status";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
-import { getPublicReviewStats, getPublicTestimonials } from "@/lib/reviews/publicStats";
+import { getPublicTestimonials } from "@/lib/reviews/publicStats";
 import { GuaranteeCard, type GuaranteePhase } from "@/components/premium/GuaranteeCard";
 import { getGuarantee48Status, getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
 import { Guarantee48Card } from "@/components/premium/Guarantee48Card";
@@ -184,28 +185,31 @@ export default async function PremiumPage({
 
   // Vrais avis approuvés (26/11, bloc avis du paywall) : rien si aucun.
   const onPaywall = !premium && !paymentIssue;
-  const [dbTestimonials, reviewStats, preview] = onPaywall
+  const [dbTestimonials, members, preview] = onPaywall
     ? await Promise.all([
         getPublicTestimonials(6).catch(() => []),
-        getPublicReviewStats().catch(() => ({ count: 0, average: null })),
+        getTrustCount().catch(() => 0),
         // Ses vraies offres (22/12). Lecture en échec ou trop lente : la page s'affiche sans.
         loadPreviewQuickly(supabase, profile ?? {}),
       ])
-    : [[], { count: 0, average: null }, null];
+    : [[], 0, null];
   // Avis du paywall : 5 étoiles seulement, ceux des membres qui ont trouvé (27/11) en premier.
-  const testimonials = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)].slice(0, 4);
   // Peur (Nathan, 25/11 : « accentue la peur des étudiants ») : le délai et
   // ce qu'on perd à attendre, selon le contrat cherché. Faits vrais
   // seulement (lib/premium/painCopy.ts).
   const lookingFor = (profile?.looking_for ?? null) as ContractType[] | null;
   const pain = painCopy(lookingFor);
   const contract = primaryContract(lookingFor);
+  // En premier, les avis qui parlent du contrat cherché.
+  const word = { alternance: "alternance", stage: "stage", stage_scolaire: "stage", cdi: "CDI", cdd: "entretiens" }[contract];
+  const allReviews = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)];
+  const testimonials = [...allReviews.filter((r) => r.quote.includes(word)), ...allReviews.filter((r) => !r.quote.includes(word))].slice(0, 4);
   const headline =
     contract === "cdi" ? "Trouve ton CDI plus efficacement." : contract === "cdd" ? "Trouve ton CDD plus efficacement." : contract === "alternance" ? "Trouve ton alternance plus efficacement." : "Trouve ton stage plus efficacement.";
 
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
-  // « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
-  const variant = "simple" as const;
+  // « simple_noel » : urgence de Noël et preuves de confiance (22/12) ; « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
+  const variant = "simple_noel" as const;
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
     after(async () => {
@@ -381,7 +385,10 @@ export default async function PremiumPage({
             welcomeActive={welcome?.active ?? false}
             flash={lifetimeOffer?.kind === "flash"}
             reviews={testimonials}
-            reviewStats={reviewStats}
+            christmas={isChristmasTime(requestNow())}
+            calm={under15}
+            prices={prices}
+            members={members}
             pain={pain}
             pricing={under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
           />

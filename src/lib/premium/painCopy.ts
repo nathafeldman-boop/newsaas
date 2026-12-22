@@ -25,6 +25,8 @@ function yearsOfPremium(monthlyPay: number): string {
 }
 
 export type PainCopy = {
+  /** Une phrase, en haut de la page des prix (22/12). */
+  short: string;
   /** Ce qui se passe si tu attends. */
   deadline: string;
   /** Ce que ça te coûte de ne rien faire. */
@@ -53,6 +55,7 @@ export function painCopy(lookingFor: ContractType[] | null | undefined): PainCop
   const type = primary(lookingFor);
   if (type === "alternance") {
     return {
+      short: "Rentrée en septembre ou octobre ? Sans contrat, tes 3 mois finissent en décembre ou janvier.",
       deadline: "Sans contrat, ton école ne peut te garder que 3 mois après ta rentrée. Pour une rentrée en septembre ou en octobre, la limite tombe en décembre ou en janvier.",
       pain: "Passé ce délai, tu risques de perdre ta place en formation, ou de devoir la payer toi-même : souvent plusieurs milliers d'euros.",
       investment: `Une alternance, c'est un salaire : au minimum ${euros(APPRENTICE_MONTHLY_MIN)} brut par mois, souvent bien plus. Ton premier salaire paie déjà ${yearsOfPremium(APPRENTICE_MONTHLY_MIN)}.`,
@@ -60,6 +63,7 @@ export function painCopy(lookingFor: ContractType[] | null | undefined): PainCop
   }
   if (type === "stage") {
     return {
+      short: "Beaucoup de stages se décident des mois avant le début. Chaque semaine, des places partent.",
       deadline: "Beaucoup d'entreprises choisissent leurs stagiaires des mois avant le début. Chaque semaine qui passe, des places partent à d'autres.",
       pain: "Sans stage, ton année risque de ne pas être validée : c'est le cas dans la plupart des formations.",
       investment: `Au-delà de 2 mois, un stage est payé au moins ${STAGE_HOURLY_MIN.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €/h, environ ${euros(STAGE_MONTHLY_MIN)} par mois à temps plein. Un seul mois paie ${yearsOfPremium(STAGE_MONTHLY_MIN)}.`,
@@ -68,12 +72,14 @@ export function painCopy(lookingFor: ContractType[] | null | undefined): PainCop
   if (type === "stage_scolaire") {
     // Stage scolaire : pas de salaire, donc pas de calcul « X mois de Premium ».
     return {
+      short: "Ton stage est obligatoire, et chaque entreprise ne prend que quelques élèves.",
       deadline: "Ton stage est obligatoire, et les entreprises près de chez toi ne prennent que quelques élèves. Ceux qui demandent tôt prennent les places.",
       pain: "Si tu attends, il ne restera que les entreprises que personne n'a choisies.",
       investment: "Un stage dans un métier qui te plaît, c'est une vraie expérience à raconter dans ton rapport de stage et dans tes prochains dossiers.",
     };
   }
   return {
+    short: `Chaque mois sans poste, c'est au moins ${euros(SMIC_MONTHLY_GROSS)} brut de salaire en moins.`,
     deadline: "Chaque mois sans poste, c'est un mois de salaire que tu ne récupéreras jamais.",
     pain: `Au SMIC, ça fait ${euros(SMIC_MONTHLY_GROSS)} brut de perdus par mois d'attente.`,
     investment: `Ton premier salaire, même au SMIC, paie ${yearsOfPremium(SMIC_MONTHLY_GROSS)}. Et Premium coûte moins qu'une journée de SMIC par mois.`,

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PaywallFaq, PaywallReviews } from "@/components/premium/PaywallBlocks";
-import { WelcomePriceLine } from "@/components/premium/WelcomeCountdown";
+import { PaywallFaq, PaywallReviews, PaywallTrust } from "@/components/premium/PaywallBlocks";
+import { UrgencyCard } from "@/components/premium/WelcomeCountdown";
 import type { PainCopy } from "@/lib/premium/painCopy";
 import type { PaywallPreviewData } from "@/lib/premium/paywallPreview";
+import type { PriceSheet } from "@/lib/pricing/plans";
 import type { PublicTestimonial } from "@/lib/reviews/publicStats";
 
 // Page des prix simplifiée (22/12, Nathan : « commence par la page des
@@ -31,8 +32,11 @@ export function PaywallSimple({
   welcomeEndsAt,
   welcomeActive,
   flash,
+  christmas,
+  calm,
+  prices,
+  members,
   reviews,
-  reviewStats,
   pain,
   pricing,
 }: {
@@ -43,8 +47,13 @@ export function PaywallSimple({
   welcomeEndsAt: number | null;
   welcomeActive: boolean;
   flash: boolean;
+  christmas: boolean;
+  /** Moins de 15 ans : pas de pression à l'achat. */
+  calm: boolean;
+  prices: PriceSheet;
+  /** Vrai nombre d'inscrits (getTrustCount). */
+  members: number;
   reviews: PublicTestimonial[];
-  reviewStats: { average: number | null; count: number };
   pain: PainCopy;
   pricing: ReactNode;
 }) {
@@ -80,12 +89,12 @@ export function PaywallSimple({
         </Link>
       </div>
 
+      <UrgencyCard endsAt={welcomeEndsAt} initialActive={welcomeActive} flash={flash} christmas={christmas} calm={calm} prices={prices} />
+
       {notice && <p style={{ margin: "12px 0 0", fontSize: 13, fontWeight: 700, lineHeight: 1.4, color: "var(--color-accent-700)" }}>{notice}</p>}
 
       <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.18, letterSpacing: "-0.01em", margin: `${notice ? 6 : 14}px 0 0` }}>{title ?? fallbackHeadline}</h1>
-      <p style={{ fontSize: 14, lineHeight: 1.45, margin: "6px 0 0", color: muted }}>
-        Avec Premium, tu likes et tu postules sans limite, avec une lettre de motivation prête pour chaque offre.
-      </p>
+      <p style={{ fontSize: 14, lineHeight: 1.45, margin: "6px 0 0", fontWeight: 600 }}>{pain.short}</p>
 
       {title && preview && (
         <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, borderRadius: 16, border: "1px solid var(--color-divider)", background: "var(--color-surface)", overflow: "hidden" }}>
@@ -100,13 +109,22 @@ export function PaywallSimple({
         </ul>
       )}
 
+      {reviews[0] && (
+        <p style={{ margin: "12px 0 0", fontSize: 13.5, lineHeight: 1.45 }}>
+          <span aria-label="5 étoiles sur 5" style={{ color: "var(--color-accent-700)", letterSpacing: 1 }}>★★★★★</span> « {reviews[0].quote} » <strong>{reviews[0].author}</strong>
+        </p>
+      )}
+
       <h2 id="formules" style={{ fontSize: 18, margin: "18px 0 0", scrollMarginTop: 16 }}>
         Choisis ta formule
       </h2>
-      <WelcomePriceLine endsAt={welcomeEndsAt} initialActive={welcomeActive} flash={flash} />
+      {/* L'abonnement garde le prix payé à chaque renouvellement (prix Stripe fixe). */}
+      <p style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 600, color: muted }}>Tu gardes ce prix à chaque renouvellement.</p>
       {pricing}
 
-      <PaywallReviews reviews={reviews} average={reviewStats.average} count={reviewStats.count} />
+      <PaywallTrust members={members} />
+
+      <PaywallReviews reviews={reviews} />
 
       <div role="note" style={{ marginTop: 26, background: "#fdeee6", border: "1px solid #f6c9b0", borderRadius: 14, padding: "11px 13px" }}>
         <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.45, fontWeight: 700 }}>{pain.deadline}</p>

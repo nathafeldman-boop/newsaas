@@ -14,11 +14,11 @@ const FAQ = [
   },
   {
     q: "Je peux arrêter quand je veux ?",
-    a: "Oui. Le mensuel et le trimestriel se résilient en deux clics depuis ton profil : tu gardes l'accès jusqu'à la fin de la période payée et rien n'est plus prélevé. L'accès à vie se paie une seule fois.",
+    a: "Oui. Le mensuel et le trimestriel se résilient depuis ton profil : tu gardes l'accès jusqu'à la fin de la période payée et rien n'est plus prélevé. L'accès à vie se paie une seule fois.",
   },
   {
     q: "Puis-je être remboursé ?",
-    a: "Non : ton accès s'ouvre dès le paiement, et en payant tu renonces à ton droit de rétractation (CGV). Tu peux en revanche résilier à tout moment pour arrêter les prochains prélèvements.",
+    a: "Oui, avec la garantie 1 mois : 200 candidatures envoyées avec Stageio, 20 jours de connexion de suite, et aucun entretien obtenu, on te rembourse ton premier paiement (conditions complètes dans les CGV). En dehors de cette garantie, non : ton accès s'ouvre dès le paiement et tu renonces à ton droit de rétractation. Tu peux résilier à tout moment pour arrêter les prochains prélèvements.",
   },
   {
     q: "Quelle formule choisir ?",
@@ -42,17 +42,15 @@ export function PaywallFaq() {
   );
 }
 
-/** Vrais avis approuvés (table reviews), jamais d'avis inventé ; rien si aucun. */
-export function PaywallReviews({ reviews, average, count }: { reviews: PublicTestimonial[]; average: number | null; count: number }) {
+/**
+ * Vrais avis seulement, rien si aucun. Pas de note moyenne (22/12) : les avis
+ * à 1 étoile ne sont pas publiés, une moyenne « 5/5 » serait donc trompeuse.
+ */
+export function PaywallReviews({ reviews }: { reviews: PublicTestimonial[] }) {
   if (reviews.length === 0) return null;
   return (
     <section style={{ marginTop: 26 }}>
-      <h2 style={{ fontSize: 18, margin: 0 }}>Ce qu&apos;ils en disent</h2>
-      {average !== null && count > 0 && (
-        <p style={{ margin: "4px 0 10px", fontSize: 13, color: muted }}>
-          ★ {String(average).replace(".", ",")}/5 sur {count.toLocaleString("fr-FR")} avis vérifiés
-        </p>
-      )}
+      <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>Ils nous ont écrit</h2>
       <div className="flex flex-col gap-2">
         {reviews.map((r, i) => (
           <figure key={i} className="card flex gap-3" style={{ margin: 0, padding: "12px 14px", flexDirection: "row", alignItems: "flex-start" }}>
@@ -79,11 +77,44 @@ export function PaywallReviews({ reviews, average, count }: { reviews: PublicTes
               {"★".repeat(r.rating)}
             </div>
             <blockquote style={{ margin: "4px 0 0", fontSize: 13.5, lineHeight: 1.5 }}>« {r.quote} »</blockquote>
-            <figcaption style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: muted }}>{r.author}</figcaption>
+            <figcaption style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: muted }}>{r.author} · {r.via ?? "avis laissé sur Stageio"}</figcaption>
             </div>
           </figure>
         ))}
       </div>
+    </section>
+  );
+}
+
+const TRUST_ICON = "M8 12.3l2.7 2.7L16 9.6";
+
+/** Pourquoi faire confiance (22/12) : seulement des faits vérifiables. */
+export function PaywallTrust({ members }: { members: number }) {
+  // Arrondi vers le bas, pour que « plus de » reste vrai.
+  const floor = Math.floor(members / 100) * 100;
+  const lines: { title: string; text: string }[] = [
+    ...(floor >= 100 ? [{ title: `Plus de ${floor.toLocaleString("fr-FR")} inscrits`, text: "Ils cherchent leur alternance, leur stage ou leur emploi avec Stageio." }] : []),
+    { title: "Paiement par Stripe", text: "Ta carte est saisie chez Stripe. Stageio ne la voit jamais." },
+    { title: "Tu arrêtes quand tu veux", text: "Tu résilies toi-même depuis ton profil, et tu gardes l'accès jusqu'à la fin de la période payée." },
+    { title: "Une question avant de payer ?", text: "Écris-nous : contact@stageio.fr" },
+  ];
+  return (
+    <section style={{ marginTop: 22 }}>
+      <h2 style={{ fontSize: 18, margin: "0 0 10px" }}>Tu peux nous faire confiance</h2>
+      <ul style={{ listStyle: "none", margin: 0, padding: "4px 14px", borderRadius: 16, border: "1px solid var(--color-divider)", background: "#fff" }}>
+        {lines.map((l, i) => (
+          <li key={l.title} className="flex gap-3" style={{ padding: "11px 0", borderTop: i > 0 ? "1px solid var(--color-divider)" : undefined }}>
+            <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <circle cx="12" cy="12" r="9.5" />
+              <path d={TRUST_ICON} />
+            </svg>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>{l.title}</div>
+              <div style={{ marginTop: 2, fontSize: 13, lineHeight: 1.4, color: muted }}>{l.text}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -179,18 +179,52 @@ export function WelcomePriceBanner({
   );
 }
 
-/** Chrono du prix de bienvenue sur une ligne (22/12, page des prix simplifiée). */
-export function WelcomePriceLine({ endsAt, initialActive, flash = false }: { endsAt: number | null; initialActive: boolean; flash?: boolean }) {
+/**
+ * L'urgence de la page des prix (22/12, Nathan : « dès qu'ils arrivent, qu'ils
+ * se disent que c'est une urgence », avec Noël). Un seul chrono, le vrai : à
+ * zéro, le mois passe du prix de bienvenue au prix normal, et il ne repart pas.
+ * `calm` (moins de 15 ans) : une simple ligne, sans pression à l'achat.
+ */
+export function UrgencyCard({
+  endsAt,
+  initialActive,
+  flash = false,
+  christmas,
+  calm,
+  prices,
+}: {
+  endsAt: number | null;
+  initialActive: boolean;
+  flash?: boolean;
+  christmas: boolean;
+  calm: boolean;
+  prices: PriceSheet;
+}) {
   const { active, remaining } = useWelcomeCountdown(endsAt, initialActive);
   if (!active) return null;
+  const clock = <span style={{ fontVariantNumeric: "tabular-nums" }}>{remaining ?? "––:––"}</span>;
+  if (calm) {
+    return (
+      <p role="timer" aria-live="off" style={{ margin: "12px 0 0", fontSize: 13.5, fontWeight: 700, color: "var(--color-accent-700)" }}>
+        Prix de bienvenue : encore {clock}
+      </p>
+    );
+  }
+  const label = flash ? "Ton offre de l'email" : christmas ? "Ton prix de Noël" : "Ton prix de bienvenue";
   return (
-    <p role="timer" aria-live="off" style={{ margin: "4px 0 0", fontSize: 13.5, fontWeight: 700, color: "var(--color-accent-700)" }}>
-      {flash ? "Ton offre de l'email" : "Prix de bienvenue"} : encore{" "}
-      <span style={{ fontSize: 16, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{remaining ?? "––:––"}</span>
-      {/* L'abonnement garde le prix payé à chaque renouvellement (prix Stripe fixe). */}
-      <span style={{ display: "block", fontSize: 12.5, fontWeight: 600, color: "color-mix(in srgb, var(--color-text) 62%, transparent)" }}>
-        Ton prix reste le même à chaque renouvellement.
-      </span>
-    </p>
+    <div
+      role="timer"
+      aria-live="off"
+      className="flex items-center justify-between gap-3"
+      style={{ marginTop: 12, padding: "11px 14px", borderRadius: 16, background: "#b3261e", color: "#fff", boxShadow: "0 10px 22px rgba(179,38,30,0.22)" }}
+    >
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.25 }}>{label} s&apos;arrête bientôt</div>
+        <div style={{ marginTop: 2, fontSize: 12.5, fontWeight: 600, lineHeight: 1.35 }}>
+          À zéro, le mois passe de {prices.monthly.welcome.replace(" ", "\u00a0")} à {prices.monthly.regular.replace(" ", "\u00a0")}.
+        </div>
+      </div>
+      <div style={{ flexShrink: 0, fontFamily: "var(--font-heading)", fontSize: 30, fontWeight: 800, lineHeight: 1 }}>{clock}</div>
+    </div>
   );
 }

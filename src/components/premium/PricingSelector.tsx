@@ -527,7 +527,6 @@ function ClassicPricing({
   const [checkoutLifetime, setCheckoutLifetime] = useState(false);
   const [opening, setOpening] = useState(false);
   const [showExit, setShowExit] = useState(exitOffer && exitOfferAtStart);
-  const [openedAt] = useState(() => Date.now());
   async function openEmbeddedCheckout(chosen: string = plan) {
     if (opening) return;
     setOpening(true);
@@ -606,7 +605,6 @@ function ClassicPricing({
         </p>
       )}
 
-      <ChristmasReminder now={openedAt} />
       {/* Collé en bas de l'écran tant qu'on choisit sa formule (22/12) : le bouton reste toujours visible. */}
       <form id="checkout-form" action={createCheckoutSessionAction} style={{ marginTop: 14, position: "sticky", bottom: 12, zIndex: 5 }}>
         <input type="hidden" name="plan" value={plan} />
