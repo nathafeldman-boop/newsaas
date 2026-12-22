@@ -20,3 +20,8 @@ export const PROMO20_EVENT = "email_promo20_2026_12";
 // écrit dans l'email reste donc vrai jusqu'à la date annoncée.
 export const PROMO50_EVENT = "email_promo50_2026_12";
 export const PROMO50_HOURS = 24;
+
+// Email « ton paiement n'est pas passé » du 22/12 (lib/campaigns/paiementRefuse.ts) :
+// renouvellement refusé. Le prix de bienvenue tient 48 h à partir de l'envoi.
+export const PAYMENT_REFUSED_EVENT = "email_paiement_refuse";
+export const PAYMENT_REFUSED_HOURS = 48;

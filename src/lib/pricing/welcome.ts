@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, priceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
 import { LASTCALL_CAMPAIGN_EVENT, NEWS_CAMPAIGN_EVENT, OFFER48_CAMPAIGN_EVENT } from "@/lib/campaigns/relanceOffres";
-import { PRICES_SEEN_EVENT, PROMO20_EVENT, PROMO50_EVENT, PROMO50_HOURS, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
+import { PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS, PRICES_SEEN_EVENT, PROMO20_EVENT, PROMO50_EVENT, PROMO50_HOURS, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
 
 // Mise en place des nouveaux tarifs : seuls les affichages de la page
 // Premium à partir de ce moment ouvrent un prix de bienvenue (chacun a ses
@@ -21,18 +21,24 @@ const PRICING_CHANGE_AT = "2026-10-20T10:45:00Z";
 // Email -50 % du 21/12 : prix de bienvenue pendant les 24 h du code. Avant, un
 // compte qui avait déjà vu le paywall payait -50 % du prix normal (10,39 €,
 // puis 20,79 €/mois) au lieu de 4,99 € puis 9,99 €/mois.
+// Email « ton paiement n'est pas passé » (22/12) : idem pendant 48 h.
 export async function getWelcomeEndsAt(userId: string): Promise<number> {
-  const [windowEndsAt, promo50EndsAt] = await Promise.all([getWindowEndsAt(userId), getPromo50EndsAt(userId)]);
-  return Math.max(windowEndsAt, promo50EndsAt ?? 0);
+  const ends = await Promise.all([
+    getWindowEndsAt(userId),
+    getSentOfferEndsAt(userId, PROMO50_EVENT, PROMO50_HOURS),
+    getSentOfferEndsAt(userId, PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS),
+  ]);
+  return Math.max(...ends.map((t) => t ?? 0));
 }
 
-async function getPromo50EndsAt(userId: string): Promise<number | null> {
-  const windowMs = PROMO50_HOURS * 3_600_000;
+// Fin du prix ouvert par l'envoi d'un email (heures comptées depuis l'envoi), ou null.
+async function getSentOfferEndsAt(userId: string, event: string, hours: number): Promise<number | null> {
+  const windowMs = hours * 3_600_000;
   const { data } = await createAdminClient()
     .from("user_events")
     .select("created_at")
     .eq("user_id", userId)
-    .eq("event_type", PROMO50_EVENT)
+    .eq("event_type", event)
     .gte("created_at", new Date(Date.now() - windowMs).toISOString())
     .order("created_at", { ascending: false })
     .limit(1)
