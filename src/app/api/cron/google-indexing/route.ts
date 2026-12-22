@@ -47,9 +47,9 @@ export async function GET(request: NextRequest) {
   );
   // Le quota (200/jour) est plus petit que le nombre de nouvelles offres
   // (~1 200/jour) et ce qui ne part pas aujourd'hui ne sera pas renvoyé demain
-  // (fenêtre de 26 h). Stages et alternances d'abord, c'est la cible de
-  // Stageio ; les CDI/CDD prennent les places restantes. Tri stable : au sein
-  // d'un groupe, les plus récentes d'abord (ordre de la requête).
+  // (fenêtre de 26 h). Alternances et stages d'abord, sans leurs
+  // doublons (voir indexingPriority.ts). Tri stable : au sein d'un groupe, les
+  // plus récentes d'abord (ordre de la requête).
   const eligible = sortByContractPriority(rows.filter(isJobPostingEligible));
   const notifications = eligible
     .slice(0, dailyLimit)

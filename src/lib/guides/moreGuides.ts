@@ -2793,65 +2793,105 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "rythme-alternance",
-    title: "Rythme d'alternance 2026 : 2 jours/3 jours, 1 semaine/3 semaines, lequel choisir ?",
+    title: "Rythme d'alternance 2027 : calendrier par diplôme et durée",
     metaDescription:
-      "2 jours / 3 jours, 1 semaine / 3 semaines, blocs d'un mois : les rythmes d'alternance, ce que dit la loi (25 % de formation minimum en apprentissage) et comment choisir.",
+      "2 jours / 3 jours, 1 semaine / 3 semaines ou blocs d'un mois : les rythmes d'alternance en BTS, bachelor et master, avec le calendrier, la durée du contrat et les jours de révision.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
-    related: ["contrat-apprentissage-ou-contrat-pro", "alternance-deux-villes", "conges-alternant"],
+    updatedAt: "2026-12-22",
+    related: ["contrat-apprentissage-ou-contrat-pro", "rentree-decalee-alternance", "temps-de-travail-apprenti", "conges-alternant"],
     intro: [
-      "En alternance, tu partages ton temps entre l'école (ou le CFA) et l'entreprise. Le rythme change d'une formation à l'autre : quelques jours par semaine, une semaine sur trois, ou des blocs de plusieurs semaines. Voici ce que dit la loi, les rythmes les plus courants et comment choisir.",
+      "Le rythme d'alternance, c'est la façon dont tu partages ton temps entre l'école (ou le CFA) et l'entreprise. Les plus courants : 2 jours à l'école et 3 en entreprise, 1 semaine à l'école et 3 en entreprise, ou des blocs d'un mois. C'est l'école qui le fixe, pas toi ni l'employeur.",
     ],
     sections: [
       {
-        heading: "Ce que dit la loi",
-        list: [
-          "Contrat d'apprentissage : la formation au CFA représente au moins 25 % de la durée totale du contrat.",
-          "Contrat de professionnalisation : la formation représente entre 15 % et 25 % de la durée du contrat, avec au moins 150 heures (plus si un accord de branche le prévoit).",
-          "Dans les deux cas, le temps passé en formation compte comme du temps de travail : tu es payé ces jours-là.",
-        ],
-      },
-      {
-        heading: "Les rythmes les plus courants",
+        heading: "Les rythmes d'alternance les plus courants",
         table: {
-          headers: ["Rythme", "Pour qui", "À savoir"],
+          headers: ["Rythme", "Part du temps à l'école", "Pour quel métier"],
           rows: [
-            ["2 jours école / 3 jours entreprise", "BTS, commerce, vente", "Tu es en entreprise chaque semaine : idéal pour suivre des clients ou un magasin."],
-            ["1 semaine école / 2 ou 3 semaines entreprise", "BUT, licence pro, bachelor", "Bon compromis : des périodes en entreprise assez longues pour avancer sur un projet."],
-            ["2 semaines / 2 semaines", "Bachelor, master", "Rythme régulier, pratique pour organiser ton logement."],
-            ["Blocs d'un mois ou plus", "Master, écoles d'ingénieurs", "Idéal pour les projets longs (développement, ingénierie) et si l'école est loin de l'entreprise."],
+            ["2 jours école / 3 jours entreprise", "40 % des semaines de cours", "Vente, commerce, relation client : tu vois tes clients chaque semaine."],
+            ["1 semaine école / 3 semaines entreprise", "25 %", "Gestion, RH, marketing : assez de temps pour avancer sur un projet."],
+            ["1 semaine école / 2 semaines entreprise", "33 %", "Un bon compromis entre cours et missions."],
+            ["2 semaines / 2 semaines", "50 %", "Régulier, pratique pour organiser ton logement."],
+            ["1 mois / 1 mois, ou des blocs plus longs", "50 % en 1 mois / 1 mois", "Développement, data, ingénierie : idéal pour les projets longs."],
           ],
         },
       },
       {
-        heading: "Qui décide du rythme ?",
+        heading: "Quel rythme en BTS, bachelor ou master ?",
         paragraphs: [
-          "C'est l'école ou le CFA qui fixe le rythme de chaque formation. L'entreprise l'accepte en signant le contrat. Demande le calendrier de l'année avant de candidater, et mets-le en avant en entretien : certains recruteurs cherchent un rythme précis.",
+          "Aucune loi n'impose un rythme par diplôme : deux écoles qui préparent le même diplôme peuvent avoir deux calendriers différents. Voici les tendances.",
+        ],
+        list: [
+          "BTS : souvent un rythme court, comme 2 jours de cours et 3 jours en entreprise, ou une semaine sur deux ou trois.",
+          "Bachelor, licence pro et BUT : souvent 1 semaine de cours pour 2 ou 3 semaines en entreprise.",
+          "Master et école d'ingénieurs : plus souvent des blocs de plusieurs semaines, et parfois une dernière période longue en entreprise.",
+        ],
+      },
+      {
+        heading: "À quoi ressemble un calendrier d'alternance ?",
+        paragraphs: [
+          "L'école te remet un planning pour l'année entière, avec les semaines de cours, les périodes en entreprise et les examens. Le tableau plus bas montre un mois type avec un rythme 1 semaine / 3 semaines.",
+        ],
+        table: {
+          headers: ["Semaine", "Où tu es"],
+          rows: [
+            ["Semaine 1", "École : 5 jours de cours"],
+            ["Semaines 2 à 4", "Entreprise : 15 jours de travail"],
+            ["Semaine 5", "Retour à l'école, et ainsi de suite"],
+          ],
+        },
+        list: [
+          "Demande ce planning avant de signer, et donne-le à l'entreprise dès l'entretien.",
+          "Les jours de cours comptent comme du temps de travail : tu es payé aussi quand tu es à l'école.",
+          "Quand l'école ferme pour les vacances, tu es en entreprise, sauf si tu poses des congés.",
+        ],
+      },
+      {
+        heading: "Combien de temps dure un contrat en alternance ?",
+        table: {
+          headers: ["", "Apprentissage", "Contrat pro"],
+          rows: [
+            ["Durée en CDD", "De 6 mois à 3 ans", "6 à 12 mois, parfois 24 ou 36"],
+            ["Temps de formation", "Au moins 25 % de la durée du contrat", "15 à 25 %, et au moins 150 h par an"],
+          ],
+        },
+        paragraphs: [
+          "En pratique, le contrat d'apprentissage suit en général la durée du diplôme : le plus souvent 1 an pour une troisième année de bachelor, 2 ans pour un BTS ou un master complet.",
+          "Un contrat de professionnalisation peut aller jusqu'à 24 mois si un accord de branche le prévoit, et 36 mois pour certains publics, comme les personnes inscrites à France Travail depuis plus d'un an.",
+        ],
+      },
+      {
+        heading: "Les jours de révision avant les examens",
+        paragraphs: [
+          "Si tu es en contrat d'apprentissage, tu as droit à 5 jours ouvrables de congé supplémentaire pour préparer tes épreuves. Ils se prennent dans le mois qui précède l'examen, ils sont payés, et ils s'ajoutent à tes congés payés. Préviens ton employeur dès que tu connais les dates.",
         ],
       },
       {
         heading: "Comment choisir ton rythme",
         list: [
-          "Métiers de terrain (vente, commerce, relation client) : un rythme court te garde au contact des clients chaque semaine.",
-          "Métiers de projet (développement, data, ingénierie, marketing) : les blocs longs te laissent le temps de livrer quelque chose.",
-          "École et entreprise dans deux villes : préfère les blocs, sinon les trajets et le double loyer deviennent vite épuisants (voir notre guide sur l'alternance dans deux villes).",
-        ],
-      },
-      {
-        heading: "Et pendant les vacances scolaires ?",
-        paragraphs: [
-          "Tu es salarié : pas de vacances scolaires. Quand l'école ferme, tu es en entreprise. Tu as droit à 5 semaines de congés payés par an, comme les autres salariés, à poser en accord avec ton employeur (voir notre guide sur les congés d'un alternant).",
+          "Métiers de terrain (vente, commerce, relation client) : un rythme court te garde au contact des clients.",
+          "Métiers de projet (développement, data, ingénierie, marketing) : des périodes longues te laissent le temps de livrer quelque chose.",
+          "École et entreprise dans deux villes : préfère les blocs, sinon les trajets et le double loyer deviennent vite épuisants.",
+          "En entretien, annonce ton rythme en une phrase : certains recruteurs cherchent un rythme précis.",
         ],
       },
     ],
     faq: [
       {
         q: "Quel est le rythme le plus courant en alternance ?",
-        a: "Il n'y a pas de rythme unique : 2 jours à l'école et 3 en entreprise en BTS, une semaine sur trois ou des blocs de plusieurs semaines en licence, bachelor ou master. Chaque école fixe le sien.",
+        a: "Il n'y a pas de rythme unique. Les plus répandus sont 2 jours à l'école et 3 en entreprise, 1 semaine à l'école et 3 en entreprise, et les blocs de plusieurs semaines. Chaque école fixe le sien.",
+      },
+      {
+        q: "Peut-on changer de rythme en cours d'année ?",
+        a: "Rarement : le calendrier est fixé par l'école pour toute la promotion. Si le rythme pose problème, parles-en à l'école et à ton maître d'apprentissage.",
       },
       {
         q: "Combien de temps de formation en contrat d'apprentissage ?",
-        a: "Au moins 25 % de la durée totale du contrat. En contrat de professionnalisation, c'est entre 15 % et 25 %, avec un minimum de 150 heures.",
+        a: "Au moins 25 % de la durée totale du contrat. En contrat de professionnalisation, c'est entre 15 % et 25 %, avec un minimum de 150 heures par an.",
+      },
+      {
+        q: "Quelle est la durée minimale d'un contrat d'apprentissage ?",
+        a: "6 mois. La durée maximale est de 3 ans dans le cas général.",
       },
       {
         q: "Un alternant a-t-il les vacances scolaires ?",
@@ -2861,6 +2901,7 @@ export const MORE_GUIDES: Guide[] = [
     sources: [
       { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
       { label: "Contrat de professionnalisation (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F15478" },
+      { label: "Congé pour examen de l'apprenti (Code du travail, L6222-35)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-35" },
     ],
   },
   {
@@ -4471,72 +4512,133 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "rentree-decalee-alternance",
-    title: "Alternance en janvier, février ou mars 2027 : rentrée décalée, mode d'emploi",
+    title: "Rentrée décalée 2027 : se former en alternance dès janvier",
     metaDescription:
-      "Pas d'alternance en septembre ? Certaines formations démarrent en janvier, février ou mars. Quelles formations, comment s'inscrire, comment trouver l'entreprise à temps : le guide.",
+      "Rentrée décalée en janvier, février ou mars 2027 : BTS, bachelor, master, école de commerce ou université. Où c'est possible en alternance, comment candidater et jusqu'à quand signer.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
-    related: ["je-ne-trouve-pas-d-alternance", "alternance-sans-entreprise", "quand-chercher-son-alternance", "choisir-son-ecole-en-alternance"],
+    updatedAt: "2026-12-22",
+    related: ["je-ne-trouve-pas-d-alternance", "alternance-sans-entreprise", "rythme-alternance", "choisir-son-ecole-en-alternance"],
     intro: [
-      "Tu n'as pas trouvé d'entreprise pour septembre, ou tu veux te réorienter ? La rentrée décalée te permet de commencer une formation en alternance en janvier, février ou mars. Il y a moins de places qu'en septembre et tout va plus vite : voici comment t'y prendre dès maintenant.",
+      "Une rentrée décalée, c'est une formation qui commence en janvier, février ou mars au lieu de septembre. En 2027, elle existe surtout en école de commerce, en école privée et dans quelques BTS, BUT et universités. En alternance, c'est possible surtout à partir de bac+2 : juste après le bac, les places sont rares.",
+      "Il reste du temps, mais il faut agir maintenant : contacte les écoles cette semaine et cherche ton entreprise en parallèle.",
     ],
     sections: [
       {
-        heading: "Quelles formations proposent une rentrée décalée",
-        list: [
-          "Surtout des écoles privées : beaucoup d'écoles de commerce ouvrent une rentrée en janvier, en bachelor comme en master.",
-          "Quelques BTS, surtout en commerce (MCO, NDRC) et en gestion (GPME), le plus souvent dans des établissements privés.",
-          "Les places sont nettement moins nombreuses qu'en septembre, et chaque école a son propre calendrier.",
-          "Les candidatures se font souvent directement auprès de l'école, hors Parcoursup.",
-        ],
-      },
-      {
-        heading: "Comment s'inscrire",
-        list: [
-          "Liste les écoles proches de chez toi qui proposent ta formation en rentrée décalée et en alternance, puis contacte leur service des admissions dès octobre.",
-          "Demande les dates exactes de rentrée et la date limite pour signer ton contrat.",
-          "L'admission se fait en général sur dossier et entretien de motivation.",
-          "Choisis une école qui t'aide vraiment à trouver ton entreprise : demande combien de ses étudiants ont signé un contrat l'an dernier, et quelles entreprises sont partenaires.",
-        ],
-      },
-      {
-        heading: "Trouver l'entreprise à temps",
-        list: [
-          "Commence ta recherche en même temps que ton inscription, sans attendre ton admission définitive.",
-          "Le contrat d'apprentissage peut démarrer jusqu'à 3 mois après le début de ta formation : tu gardes un peu de marge après la rentrée.",
-          "Cible les PME, commerces et associations, qui recrutent toute l'année, et envoie des candidatures spontanées.",
-          "Mentionne clairement ta date de rentrée et ton rythme dans ton CV et ta lettre : c'est la première question du recruteur.",
-        ],
-      },
-      {
-        heading: "Ce qui change par rapport à septembre",
+        heading: "Quelles formations ont une rentrée décalée en 2027 ?",
+        table: {
+          headers: ["Formation", "Quand", "En alternance ?"],
+          rows: [
+            ["BTS", "Janvier à mars, surtout en commerce et gestion (MCO, NDRC, GPME, CG, SAM)", "Rare en 1re année"],
+            ["Bachelor", "Janvier ou février, surtout en école privée", "Surtout en 3e année"],
+            ["Master, MSc, mastère", "Janvier à mars, surtout en école de commerce", "Oui, c'est là qu'il y a le plus de choix"],
+            ["École de commerce", "Janvier ou février", "Selon le programme et l'année"],
+            ["École d'ingénieurs", "Janvier ou février, dans certaines écoles", "À vérifier avec l'école"],
+            ["BUT", "Janvier, dans certains IUT", "À vérifier avec l'IUT"],
+            ["Université", "Souvent une réorientation à la fin du premier semestre", "À vérifier avec l'université"],
+          ],
+        },
         paragraphs: [
-          "Le rythme est plus soutenu : tu rattrapes souvent une partie du premier semestre, et certaines écoles ajoutent des journées de cours. Pour un BTS, certaines écoles raccourcissent aussi la formation, par exemple sur 18 mois au lieu de 24. Renseigne-toi précisément avant de signer.",
+          "Attention : une école qui propose à la fois la rentrée décalée et l'alternance ne propose pas toujours les deux ensemble. Pose la question avant de payer des frais de dossier.",
         ],
+      },
+      {
+        heading: "Rentrée décalée en BTS",
+        list: [
+          "Dans le privé : rentrée entre janvier et mars, candidature directe auprès de l'école. Vérifie que tu prépares bien le BTS national et demande les frais de scolarité.",
+          "Dans le public : quelques académies ouvrent des BTS en 18 mois, surtout pour les étudiants de première année de licence qui se réorientent. Lille et Nancy-Metz en ont proposé.",
+          "Le programme de première année est condensé sur quelques mois, puis tu rejoins en général les autres en septembre. L'examen et le diplôme sont les mêmes.",
+        ],
+      },
+      {
+        heading: "Rentrée décalée en bachelor, master et école de commerce",
+        list: [
+          "Après un bac+2 ou un bac+3, tu as nettement plus de choix en alternance : troisième année de bachelor, mastère, MSc, programme Grande École.",
+          "Juste après le bac, beaucoup d'écoles t'acceptent en formation classique et gardent l'alternance pour les années suivantes. Tu peux commencer comme ça, puis passer en alternance.",
+          "Demande si le titre est reconnu (diplôme visé, grade ou titre RNCP), et combien d'étudiants de la rentrée décalée ont signé un contrat l'an dernier.",
+        ],
+      },
+      {
+        heading: "Comment s'inscrire, étape par étape",
+        list: [
+          "Liste 5 à 10 écoles qui ouvrent ta formation en janvier, février ou mars. La plupart recrutent hors Parcoursup.",
+          "Appelle le service des admissions : places restantes, date de rentrée, alternance possible ou non, date limite pour signer un contrat.",
+          "Envoie ton dossier : bulletins, notes, lettre qui explique ton changement. Il y a souvent un entretien.",
+          "Attends une réponse écrite avant de quitter ta formation actuelle.",
+          "Si tu as une bourse, préviens le Crous : elle ne se cumule pas avec un contrat d'alternance.",
+        ],
+      },
+      {
+        heading: "Jusqu'à quand trouver ton entreprise ?",
+        paragraphs: [
+          "Ton contrat d'apprentissage peut commencer jusqu'à 3 mois avant le début de la formation. Si tu n'as pas encore d'entreprise, le CFA peut t'accueillir sans contrat pendant 3 mois au maximum : c'est ce qui te laisse jusqu'à 3 mois après la rentrée pour en trouver une.",
+        ],
+        table: {
+          headers: ["Début de la formation", "Au plus tard pour commencer ton contrat"],
+          rows: [
+            ["Début janvier 2027", "Début avril 2027"],
+            ["Début février 2027", "Début mai 2027"],
+            ["Début mars 2027", "Début juin 2027"],
+          ],
+        },
+        list: [
+          "Demande à l'école si elle accepte les étudiants sans entreprise à la rentrée, et sa propre date limite : elle peut être plus courte.",
+          "Le contrat dure au moins 6 mois : si ta formation est très condensée, demande à l'école comment il sera construit.",
+        ],
+      },
+      {
+        heading: "Trouver une entreprise en plein hiver",
+        list: [
+          "Il y a moins d'annonces en hiver qu'au printemps. Réponds aux offres le jour où elles sortent, et ajoute des candidatures spontanées.",
+          "Vise les PME, les commerces et les associations, qui recrutent selon leurs besoins, toute l'année.",
+          "Écris ta date de début et ton rythme dès les premières lignes : c'est la première question du recruteur.",
+          "Demande à l'école sa liste d'entreprises partenaires.",
+        ],
+      },
+      {
+        heading: "Avantages et inconvénients",
+        table: {
+          headers: ["Avantages", "Inconvénients"],
+          rows: [
+            ["Tu ne perds pas une année", "Un rythme plus soutenu, avec du rattrapage"],
+            ["Une promotion souvent plus petite", "Moins de places et moins de spécialités"],
+            ["Un nouveau délai de 3 mois pour signer un contrat", "Des écoles souvent privées, donc payantes hors alternance"],
+          ],
+        },
       },
     ],
     faq: [
       {
         q: "Peut-on commencer une alternance en janvier ?",
-        a: "Oui, certaines formations ont une rentrée décalée en janvier, février ou mars, surtout en école privée (écoles de commerce, quelques BTS). Il y a moins de places qu'en septembre.",
-      },
-      {
-        q: "Quels BTS proposent une rentrée décalée en alternance ?",
-        a: "Surtout des BTS du commerce (MCO, NDRC) et de la gestion (GPME), le plus souvent dans des établissements privés. Vérifie auprès de chaque école.",
+        a: "Oui. Certaines formations ouvrent en janvier, février ou mars, surtout à partir de bac+2 et en école privée. Juste après le bac, les places en alternance sont rares.",
       },
       {
         q: "La rentrée décalée passe-t-elle par Parcoursup ?",
-        a: "Souvent non : beaucoup d'écoles recrutent directement pour leur rentrée décalée, sur dossier et entretien. Contacte leur service des admissions.",
+        a: "En général non : tu candidates directement auprès de chaque établissement, sur dossier et souvent avec un entretien.",
       },
       {
-        q: "Jusqu'à quand peut-on signer son contrat en rentrée décalée ?",
-        a: "Le contrat d'apprentissage peut démarrer jusqu'à 3 mois après le début de la formation. Demande aussi à ton école sa propre date limite.",
+        q: "Quels BTS proposent une rentrée décalée ?",
+        a: "Surtout ceux du commerce et de la gestion : MCO, NDRC, GPME, CG et SAM. La plupart sont dans des établissements privés ; quelques lycées publics proposent un BTS en 18 mois.",
+      },
+      {
+        q: "Est-il trop tard pour une rentrée en février 2027 ?",
+        a: "Pas forcément : chaque école fixe sa date limite, et certaines acceptent des dossiers jusqu'en janvier. Les places partent vite, donc appelle les admissions avant d'envoyer ton dossier.",
+      },
+      {
+        q: "Jusqu'à quand peut-on signer son contrat ?",
+        a: "Le CFA peut t'accueillir sans contrat pendant 3 mois au maximum. Pour une rentrée début février 2027, cela mène à début mai 2027. L'école peut fixer une date plus proche.",
+      },
+      {
+        q: "Le diplôme a-t-il la même valeur ?",
+        a: "Oui, si tu prépares le même diplôme : même programme et même examen qu'une rentrée de septembre.",
       },
     ],
     sources: [
-      { label: "La deuxième rentrée de l'alternance (L'Étudiant)", url: "https://www.letudiant.fr/alternance/alternance-et-apprentissage/la-deuxieme-rentree-de-l-alternance-12026.html" },
-      { label: "Rentrée décalée : tout savoir (Diplomeo)", url: "https://diplomeo.com/actualite-rentree_decalee_tout_savoir" },
-      { label: "Durée et dates du contrat d'apprentissage (Code du travail, L6222-7 à L6222-14, Légifrance)", url: "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006195910" },
+      { label: "Début du contrat d'apprentissage (Code du travail, L6222-12)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12" },
+      { label: "Commencer sans contrat (Code du travail, L6222-12-1)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12-1" },
+      { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
+      { label: "Rentrée décalée en alternance (Diplomeo)", url: "https://diplomeo.com/actualite-rentree_decalee_alternance" },
+      { label: "Rentrée décalée en BTS (Diplomeo)", url: "https://diplomeo.com/actualite-rentree_decalee_bts" },
+      { label: "Rentrées décalées (L'Étudiant)", url: "https://www.letudiant.fr/etudes/rentrees-decalees-2026-se-reorienter-sans-perdre-une-annee.html" },
     ],
   },
   {
