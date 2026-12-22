@@ -7,6 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import { isAutoOfferAvailable } from "@/lib/subscription/autoAvailability";
 import { payFromEmailLinkAction } from "./actions";
+import { PayFacts, membersLabel, type TrustPlan } from "@/components/premium/PaywallBlocks";
+import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
+import { getTrustCount } from "@/lib/premium/trustCount";
 import { AutoSubmit } from "@/components/premium/AutoSubmit";
 import { formatParis, GUARANTEE_1M_TEXT } from "@/lib/premium/guaranteeTerms";
 import { promo20DeadlineFor, PROMO20 } from "@/lib/campaigns/promo20";
@@ -189,6 +192,12 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
         : null;
   const account = maskEmail(email);
   const signed = { u, e, s };
+  // Ce qui rassure avant Stripe (22/12) : montant et suite, un vrai avis, le nombre d'inscrits.
+  const trustPlan: TrustPlan | null = offers.length === 1 && (plan === "monthly" || plan === "quarterly" || plan === "lifetime") ? plan : null;
+  const fullPrice = offers[0].offer.price;
+  const paidToday = promo ? centsText(discountedCents(Math.round(euroAmount(fullPrice) * 100), promo.percent)) : fullPrice;
+  const members = membersLabel(await getTrustCount().catch(() => 0));
+  const review = FEATURED_REVIEWS[0];
   // Bouton d'un email promo : Stripe s'ouvre tout seul (jamais au retour de Stripe ni après une erreur).
   const autoOpen = autoParam === "1" && offers.length === 1 && !error && !retour;
 
@@ -216,6 +225,11 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
           <OfferCard key={p} plan={p} offer={offer} signed={signed} highlight={i === 0} promo={promo} />
         ))}
       </div>
+      {trustPlan && <PayFacts plan={trustPlan} price={paidToday} nextPrice={fullPrice} />}
+      <p style={{ fontSize: 13.5, lineHeight: 1.5, margin: "16px 0 0", textAlign: "center" }}>
+        « {review.quote} » <strong>{review.author}</strong>
+        {members && <span style={{ display: "block", marginTop: 2, color: muted }}>{members} sur Stageio</span>}
+      </p>
       <p style={{ fontSize: 12.5, lineHeight: 1.5, margin: "14px 0 0", textAlign: "center", color: muted }}>
         <strong>{GUARANTEE_1M_TEXT.title}</strong> {GUARANTEE_1M_TEXT.hook}{" "}
         <Link href={GUARANTEE_1M_TEXT.link} style={{ color: muted }}>

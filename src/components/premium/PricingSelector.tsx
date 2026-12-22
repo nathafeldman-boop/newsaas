@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { createCheckoutSessionAction, createEmbeddedCheckoutAction } from "@/app/(app)/premium/actions";
+import { PayFacts } from "@/components/premium/PaywallBlocks";
 import { AccessCodeForm } from "@/components/premium/AccessCodeForm";
 import { AutoComparison, AutoHelpButton } from "@/components/premium/AutoExplainer";
 import { useWelcomeCountdown } from "@/components/premium/WelcomeCountdown";
@@ -636,14 +637,9 @@ function ClassicPricing({
         />
       )}
 
-      <div
-        className="flex flex-wrap items-center justify-center gap-2"
-        style={{ marginTop: 10, fontSize: 11.5, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}
-      >
-        <span>Paiement sécurisé par Stripe</span>
-        <span style={{ opacity: 0.5 }}>·</span>
-        <span>{plan === "lifetime" ? "Paiement unique" : "Résiliable à tout moment"}</span>
-        <span style={{ opacity: 0.5 }}>·</span>
+      <PayFacts plan={plan} price={plan === "lifetime" ? lifetimePrice : plan === "quarterly" ? quarterlyPrice : monthlyPrice} />
+
+      <div className="flex justify-center" style={{ marginTop: 10, fontSize: 11.5, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}>
         <AccessCodeForm />
       </div>
 

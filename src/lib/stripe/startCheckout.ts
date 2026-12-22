@@ -88,8 +88,8 @@ async function checkoutPresentation(lifetime: boolean, embedded = false): Promis
   // le texte du 5/12, dernier jour de paiements, sans emojis et avec la garantie
   // actuelle (1 mois, 200 candidatures et 20 jours de connexion de suite).
   const message = [
-    "Paiement sécurisé par Stripe pour Stageio. Ton accès s'ouvre dès le paiement.",
-    lifetime ? "Paiement unique : aucun abonnement, rien à résilier." : "Sans engagement : tu résilies quand tu veux, depuis ton compte Stageio.",
+    "Paiement sécurisé par Stripe : Stageio ne voit jamais ta carte. Ton accès s'ouvre dès le paiement.",
+    lifetime ? "Paiement unique : aucun abonnement, rien à résilier." : "Sans engagement : tu arrêtes toi-même depuis ton profil Stageio, et tu gardes l'accès jusqu'à la fin de la période payée.",
     // 21/12 : version courte ; les conditions chiffrées sont sur /paiement et dans les CGV.
     "Garantie 1 mois sous conditions (voir les CGV).",
     "En payant, tu acceptes les CGV de Stageio et tu renonces au délai de rétractation, l'accès étant immédiat.",

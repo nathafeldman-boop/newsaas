@@ -208,8 +208,8 @@ export default async function PremiumPage({
     contract === "cdi" ? "Trouve ton CDI plus efficacement." : contract === "cdd" ? "Trouve ton CDD plus efficacement." : contract === "alternance" ? "Trouve ton alternance plus efficacement." : "Trouve ton stage plus efficacement.";
 
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
-  // « simple_noel » : urgence de Noël et preuves de confiance (22/12) ; « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
-  const variant = "simple_noel" as const;
+  // « simple_confiance » : montant et suite sous le bouton, avis et créateur du site (22/12) ; « simple_noel » : urgence de Noël et preuves de confiance (22/12) ; « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
+  const variant = "simple_confiance" as const;
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
     after(async () => {
