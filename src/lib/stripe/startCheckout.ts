@@ -1,3 +1,4 @@
+import { trustVariant } from "@/lib/ab/trust";
 import { after } from "next/server";
 import { isAdminEmail } from "@/lib/admin/assertAdmin";
 import { FUNNEL_PLANS, isFunnelPlanKey } from "@/lib/funnels/plans";
@@ -83,13 +84,18 @@ const GUEST_SUCCESS_URL = `${SITE_URL}/paiement-recu?session_id={CHECKOUT_SESSIO
 // (branding_settings), jamais sur le compte. Sous le bouton payer, ce qui
 // rassure : paiement sécurisé, accès immédiat, sans engagement (mensuel) ou
 // paiement unique (à vie), et la garantie quand l'étudiant l'a vue.
-async function checkoutPresentation(lifetime: boolean, embedded = false): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
+async function checkoutPresentation(lifetime: boolean, embedded: boolean, trust: boolean): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
   // 14/12 (Nathan : « remets la page qui convertissait, même description ») :
   // le texte du 5/12, dernier jour de paiements, sans emojis et avec la garantie
   // actuelle (1 mois, 200 candidatures et 20 jours de connexion de suite).
   const message = [
-    "Paiement sécurisé par Stripe : Stageio ne voit jamais ta carte. Ton accès s'ouvre dès le paiement.",
-    lifetime ? "Paiement unique : aucun abonnement, rien à résilier." : "Sans engagement : tu arrêtes toi-même depuis ton profil Stageio, et tu gardes l'accès jusqu'à la fin de la période payée.",
+    // trust : test A/B « confiance » (22/12, lib/ab/trust.ts) ; sinon le texte d'avant.
+    trust ? "Paiement sécurisé par Stripe : Stageio ne voit jamais ta carte. Ton accès s'ouvre dès le paiement." : "Paiement sécurisé par Stripe pour Stageio. Ton accès s'ouvre dès le paiement.",
+    lifetime
+      ? "Paiement unique : aucun abonnement, rien à résilier."
+      : trust
+        ? "Sans engagement : tu arrêtes toi-même depuis ton profil Stageio, et tu gardes l'accès jusqu'à la fin de la période payée."
+        : "Sans engagement : tu résilies quand tu veux, depuis ton compte Stageio.",
     // 21/12 : version courte ; les conditions chiffrées sont sur /paiement et dans les CGV.
     "Garantie 1 mois sous conditions (voir les CGV).",
     "En payant, tu acceptes les CGV de Stageio et tu renonces au délai de rétractation, l'accès étant immédiat.",
@@ -112,16 +118,16 @@ async function checkoutPresentation(lifetime: boolean, embedded = false): Promis
 
 // Si Stripe refuse l'habillage (logo injoignable, réglage refusé), la page de
 // paiement s'ouvre quand même, sans lui : jamais de paiement bloqué pour ça.
-async function createCheckoutSession(params: Stripe.Checkout.SessionCreateParams, lifetime: boolean): Promise<Stripe.Checkout.Session> {
+async function createCheckoutSession(params: Stripe.Checkout.SessionCreateParams, lifetime: boolean, trust: boolean): Promise<Stripe.Checkout.Session> {
   const stripe = getStripeClient();
   const embedded = params.ui_mode === "embedded_page";
   try {
-    return await stripe.checkout.sessions.create({ ...params, ...(await checkoutPresentation(lifetime, embedded)) });
+    return await stripe.checkout.sessions.create({ ...params, ...(await checkoutPresentation(lifetime, embedded, trust)) });
   } catch (err) {
     if (!(err instanceof Stripe.errors.StripeInvalidRequestError)) throw err;
     console.error("startCheckout: habillage Stageio refusé par Stripe, page standard", err.message);
     // Le texte légal (CGV, renonciation à la rétractation) reste affiché.
-    const { custom_text } = await checkoutPresentation(lifetime, embedded);
+    const { custom_text } = await checkoutPresentation(lifetime, embedded, trust);
     return stripe.checkout.sessions.create({ ...params, custom_text });
   }
 }
@@ -304,7 +310,7 @@ export async function startCheckout(
           invoice_creation: { enabled: true },
         }
       : { subscription_data: { metadata: { supabase_user_id: user.id } } }),
-  }, isLifetime);
+  }, isLifetime, trustVariant(user.id) === "confiance");
 
   if (embedded ? !session.client_secret : !session.url) return { error: "checkout_failed" };
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
@@ -406,7 +412,7 @@ async function startAutoCheckout(
     ...(lifetime
       ? { payment_intent_data: { metadata: { supabase_user_id: user.id, tier: "auto" } }, invoice_creation: { enabled: true } }
       : { subscription_data: { metadata: { supabase_user_id: user.id, tier: "auto" } } }),
-  }, lifetime);
+  }, lifetime, false);
   if (!session.url) return { error: "checkout_failed" };
   // Mesure seulement : la relance « paiement pas finalisé » parle des prix
   // Premium, elle n'est pas programmée pour l'offre Auto.

@@ -10,6 +10,7 @@ import { armStats, PLAN_LABELS, probabilityTestBetter, purchasesIn, verdictFor, 
 import { PRICE_TESTS, type PriceTest } from "@/lib/pricing/tests";
 import { PAYWALL_TEST, paywallVariant, type PaywallVariant } from "@/lib/premium/paywallTest";
 import { EXIT_OFFER, exitOfferVariant, type ExitOfferVariant } from "@/lib/ab/exitOffer";
+import { TRUST_LABELS, TRUST_TEST, trustVariant, type TrustVariant } from "@/lib/ab/trust";
 import { FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelGroupOf, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
@@ -65,12 +66,13 @@ export default async function TestsPage() {
       </Card>
     );
   }
-  const [funnelAb, results, paywallAb, priceAb, exitAb] = await Promise.all([
+  const [funnelAb, results, paywallAb, priceAb, exitAb, trustAb] = await Promise.all([
     funnelAbResult(snap, now),
     Promise.all(PRICE_TESTS.map((t) => testResult(snap, t, now))),
     paywallAbResult(snap, now),
     priceAbResult(snap, now),
     exitAbResult(snap, now),
+    trustAbResult(snap, now),
   ]);
 
   return (
@@ -80,6 +82,7 @@ export default async function TestsPage() {
         Chaque test est comparé aux mêmes heures juste avant son début. Le chiffre qui tranche : l&apos;argent encaissé par personne qui voit le
         paywall. Un prix plus haut peut faire moins de payants mais plus d&apos;argent ; seul ce chiffre dit lequel l&apos;emporte.
       </p>
+      <TrustAbBlock rows={trustAb} />
       <FunnelAbBlock rows={funnelAb} />
       <ExitAbBlock rows={exitAb} />
       <PriceAbBlock rows={priceAb} />
@@ -171,6 +174,80 @@ async function exitAbResult(snap: StripeSnapshot, now: number): Promise<ExitRow[
     row.cents += p.cents;
   }
   return [rows.offre, rows.rien];
+}
+
+// Version « confiance » (22/12, lib/ab/trust.ts), parmi ceux qui voient la page des prix.
+type TrustRow = { variant: TrustVariant; viewers: number; checkouts: number; buyers: number; cents: number };
+
+async function trustAbResult(snap: StripeSnapshot, now: number): Promise<TrustRow[] | null> {
+  if (now <= TRUST_TEST.start) return [];
+  const events = await withTimeout(
+    loadArmEvents(new Date(TRUST_TEST.start).toISOString(), new Date(now).toISOString()).catch(() => null),
+    20_000,
+    null,
+  ).then((r) => r.value);
+  if (!events) return null;
+  const viewers = new Set(events.viewers);
+  const row = (variant: TrustVariant): TrustRow => ({ variant, viewers: 0, checkouts: 0, buyers: 0, cents: 0 });
+  const rows: Record<TrustVariant, TrustRow> = { avant: row("avant"), confiance: row("confiance") };
+  for (const u of viewers) rows[trustVariant(u)].viewers++;
+  for (const u of new Set(events.checkouts)) if (viewers.has(u)) rows[trustVariant(u)].checkouts++;
+  for (const p of purchasesIn(snap, { start: TRUST_TEST.start, end: now })) {
+    if (!p.first || !p.userId || !viewers.has(p.userId)) continue;
+    const r = rows[trustVariant(p.userId)];
+    r.buyers++;
+    r.cents += p.cents;
+  }
+  return [rows.avant, rows.confiance];
+}
+
+function TrustAbBlock({ rows }: { rows: TrustRow[] | null }) {
+  return (
+    <Section title="Test A/B : version « confiance » au moment de payer" subtitle={`Depuis le ${dateTime(TRUST_TEST.start)} · la moitié des comptes chacun`}>
+      {!rows ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture des événements impossible pour l&apos;instant : recharge dans quelques minutes.</p>
+      ) : rows.length === 0 ? (
+        <p style={{ fontSize: 13, margin: 0, ...muted }}>Le test n&apos;a pas encore commencé.</p>
+      ) : (
+        <Card>
+          <div style={{ overflowX: "auto" }}>
+            <table className="cockpit-table" style={{ width: "100%", fontSize: 13 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>Version</th>
+                  <th>Ont vu la page des prix</th>
+                  <th>Ont ouvert le paiement</th>
+                  <th>Ont payé</th>
+                  <th>Encaissé</th>
+                  <th>Par personne</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.variant}>
+                    <td style={{ textAlign: "left", fontWeight: 600 }}>{TRUST_LABELS[r.variant]}</td>
+                    <td>{int(r.viewers)}</td>
+                    <td>
+                      {int(r.checkouts)} ({pct(r.viewers ? r.checkouts / r.viewers : null)})
+                    </td>
+                    <td>
+                      {int(r.buyers)} ({pct(r.viewers ? r.buyers / r.viewers : null)})
+                    </td>
+                    <td>{euros(r.cents)}</td>
+                    <td>{r.viewers ? euros(Math.round(r.cents / r.viewers), { decimals: true }) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ fontSize: 12, lineHeight: 1.55, margin: "10px 0 0", ...muted }}>
+            Premier paiement seulement. Le chiffre qui tranche : ceux qui paient parmi ceux qui voient la page. Pas de verdict avant environ 300
+            personnes par version : en dessous, l&apos;écart peut venir du hasard.
+          </p>
+        </Card>
+      )}
+    </Section>
+  );
 }
 
 function ExitAbBlock({ rows }: { rows: ExitRow[] | null }) {

@@ -488,6 +488,7 @@ function ClassicPricing({
   prices = priceSheet(),
   exitOffer = false,
   exitOfferAtStart = false,
+  trust = false,
 }: {
   // Test A/B du 10/12 (lib/ab/checkout.ts) : paiement dans une fenêtre de l'appli.
   embeddedCheckout?: boolean;
@@ -495,6 +496,8 @@ function ClassicPricing({
   // affichage dès l'arrivée (retour de Stripe sans payer).
   exitOffer?: boolean;
   exitOfferAtStart?: boolean;
+  /** Test A/B « confiance » (lib/ab/trust.ts). */
+  trust?: boolean;
   benefits?: ReactNode;
   lifetimeAvailable: boolean;
   errorMessage: string | null;
@@ -637,9 +640,19 @@ function ClassicPricing({
         />
       )}
 
-      <PayFacts plan={plan} price={plan === "lifetime" ? lifetimePrice : plan === "quarterly" ? quarterlyPrice : monthlyPrice} />
-
-      <div className="flex justify-center" style={{ marginTop: 10, fontSize: 11.5, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}>
+      {trust && <PayFacts plan={plan} price={plan === "lifetime" ? lifetimePrice : plan === "quarterly" ? quarterlyPrice : monthlyPrice} />}
+      <div
+        className="flex flex-wrap items-center justify-center gap-2"
+        style={{ marginTop: 10, fontSize: 11.5, color: "color-mix(in srgb, var(--color-text) 55%, transparent)" }}
+      >
+        {!trust && (
+          <>
+            <span>Paiement sécurisé par Stripe</span>
+            <span style={{ opacity: 0.5 }}>·</span>
+            <span>{plan === "lifetime" ? "Paiement unique" : "Résiliable à tout moment"}</span>
+            <span style={{ opacity: 0.5 }}>·</span>
+          </>
+        )}
         <AccessCodeForm />
       </div>
 
@@ -676,6 +689,8 @@ type SelectorProps = {
   prices?: PriceSheet;
   exitOffer?: boolean;
   exitOfferAtStart?: boolean;
+  /** Test A/B « confiance » (lib/ab/trust.ts). */
+  trust?: boolean;
 };
 
 // Paywall : onglets Mensuel / À vie avec Stageio Auto quand elle est en
