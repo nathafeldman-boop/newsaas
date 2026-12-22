@@ -740,7 +740,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Les semaines d'école ne sont pas des congés",
         paragraphs: [
-          "Le temps passé en formation compte comme du temps de travail : il est payé, mais ce ne sont pas des vacances. Si ton école ferme pendant les vacances scolaires, tu es censé être en entreprise (sauf si tu poses des congés).",
+          "Le temps passé en formation compte comme du [temps de travail de l'apprenti](/guides/temps-de-travail-apprenti) : il est payé, mais ce ne sont pas des vacances. Si ton école ferme pendant les vacances scolaires, tu es censé être en entreprise (sauf si tu poses des congés).",
         ],
       },
       {
@@ -1269,7 +1269,7 @@ export const MORE_GUIDES: Guide[] = [
         ],
       },
       {
-        heading: "Jusqu'à quand peut-on signer un contrat ?",
+        heading: "Quelle est la date limite pour trouver une alternance ?",
         paragraphs: [
           "Tu peux signer avant la rentrée : le contrat d'apprentissage peut commencer jusqu'à 3 mois avant le début des cours (article L6222-12 du Code du travail). Pour une rentrée début septembre, il peut donc démarrer dès début juin.",
           "Tu peux aussi signer après. Si tu as entre 16 et 29 ans et pas encore d'employeur, la loi te permet de commencer la formation pendant 3 mois au maximum sans contrat (article L6222-12-1). Pour une rentrée début septembre, cela te laisse jusqu'à début décembre. Demande à ton CFA : tous n'acceptent pas, et certains fixent une date plus courte.",
@@ -1278,14 +1278,14 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Tu cherches pour janvier ou février 2027 ?",
         paragraphs: [
-          "C'est la rentrée décalée : certaines écoles ouvrent une session en janvier, février ou mars. Là, il faut aller vite. Vérifie d'abord que l'école a encore des places, puis candidate tous les jours aux offres récentes.",
+          "C'est la [rentrée décalée en alternance](/guides/rentree-decalee-alternance) : certaines écoles ouvrent une session en janvier, février ou mars. Là, il faut aller vite. Vérifie d'abord que l'école a encore des places, puis candidate tous les jours aux [offres d'alternance pour janvier 2027](/alternance/janvier-2027).",
         ],
       },
       {
         heading: "Combien de candidatures envoyer ?",
         list: [
           "De janvier à mars : 3 à 5 candidatures soignées par semaine.",
-          "D'avril à août : 5 à 10 par semaine, entre offres publiées et candidatures spontanées.",
+          "D'avril à août : 5 à 10 par semaine, entre offres publiées et [candidatures spontanées](/guides/candidature-spontanee-alternance).",
           "Sans réponse après 7 à 10 jours ouvrés : relance une fois, par email ou par téléphone.",
           "Regarde les nouvelles offres chaque jour : arriver dans les premiers t'évite de passer après des dizaines de CV.",
         ],
@@ -1783,7 +1783,7 @@ export const MORE_GUIDES: Guide[] = [
       "Diplôme reconnu (RNCP), taux de réussite et d'insertion, rythme, aide à trouver une entreprise, frais : comment choisir une école ou un CFA en alternance sans te faire avoir.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-10-07",
-    related: ["bts-bachelor-master-alternance", "quand-chercher-son-alternance", "contrat-apprentissage-ou-contrat-pro"],
+    related: ["alternance-a-distance", "bts-bachelor-master-alternance", "quand-chercher-son-alternance", "contrat-apprentissage-ou-contrat-pro"],
     intro: [
       "En alternance, ton école compte autant que ton entreprise : c'est elle qui délivre ton diplôme, qui t'aide (ou pas) à trouver un contrat et qui fixe ton rythme. Les écoles d'alternance se sont multipliées, et toutes ne se valent pas. Voici ce qu'il faut vérifier avant de t'inscrire.",
     ],
@@ -1830,7 +1830,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "7. Le lieu",
         paragraphs: [
-          "Pendant l'alternance, tu feras des allers-retours entre ton école et ton entreprise. Choisir une école dans la ville où il y a le plus d'offres dans ton métier augmente beaucoup tes chances. Regarde le nombre d'offres par ville avant de choisir.",
+          "Pendant l'alternance, tu feras des allers-retours entre ton école et ton entreprise. Choisir une école dans la ville où il y a le plus d'offres dans ton métier augmente beaucoup tes chances. Regarde le nombre d'offres par ville avant de choisir. Si aucune école n'est près de chez toi, regarde aussi les [écoles en ligne en alternance](/guides/alternance-a-distance).",
         ],
       },
     ],
@@ -1860,7 +1860,7 @@ export const MORE_GUIDES: Guide[] = [
       "Les diplômes qu'on peut préparer en alternance, du CAP au master : durée, niveau, débouchés et comment choisir selon ton profil et le métier que tu vises.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-10-07",
-    related: ["choisir-son-ecole-en-alternance", "alternance-age-limite", "trouver-une-alternance"],
+    related: ["choisir-son-ecole-en-alternance", "alternance-a-distance", "alternance-age-limite", "trouver-une-alternance"],
     intro: [
       "Presque tous les diplômes peuvent se préparer en alternance, du CAP au diplôme d'ingénieur. Le bon choix dépend de ton niveau actuel, du métier visé et du temps que tu veux passer en études. Voici les principaux, avec leur niveau officiel.",
     ],
@@ -2143,7 +2143,7 @@ export const MORE_GUIDES: Guide[] = [
       "Apprentissage : 45 jours en entreprise pour rompre librement. Contrat pro : période d'essai du CDD ou du CDI. Durées, renouvellement et comment ça se passe si ça s'arrête.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-10-07",
-    related: ["rupture-contrat-apprentissage", "contrat-apprentissage-ou-contrat-pro", "premier-jour-en-entreprise"],
+    related: ["rupture-contrat-apprentissage", "temps-de-travail-apprenti", "contrat-apprentissage-ou-contrat-pro", "premier-jour-en-entreprise"],
     intro: [
       "Les premières semaines d'une alternance servent à vérifier que ça colle, de ton côté comme de celui de l'entreprise. Mais les règles ne sont pas les mêmes en contrat d'apprentissage et en contrat de professionnalisation. Voici ce qu'il faut savoir.",
     ],
@@ -2362,7 +2362,7 @@ export const MORE_GUIDES: Guide[] = [
       "École à Paris, entreprise à Lyon ? Comment organiser une alternance entre deux villes : logement, transport, aides possibles, rythme et budget.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-10-07",
-    related: ["aides-alternants", "choisir-son-ecole-en-alternance", "premier-jour-en-entreprise"],
+    related: ["alternance-a-distance", "aides-alternants", "choisir-son-ecole-en-alternance", "premier-jour-en-entreprise"],
     intro: [
       "Trouver une entreprise loin de ton école, c'est fréquent : ça élargit beaucoup tes possibilités, mais ça demande de l'organisation et un budget. Avant de dire oui, fais les comptes et choisis la bonne formule.",
     ],
@@ -2370,7 +2370,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Est-ce compatible avec ton rythme ?",
         paragraphs: [
-          "Le rythme de ton école change tout. Avec des périodes longues (2 à 4 semaines en entreprise, puis 1 à 2 semaines de cours), une double vie entre deux villes se gère bien. Avec un rythme de 2 ou 3 jours par semaine, les allers-retours hebdomadaires deviennent vite épuisants et chers.",
+          "Le rythme de ton école change tout. Avec des périodes longues (2 à 4 semaines en entreprise, puis 1 à 2 semaines de cours), une double vie entre deux villes se gère bien. Avec un rythme de 2 ou 3 jours par semaine, les allers-retours hebdomadaires deviennent vite épuisants et chers. Autre solution : une [alternance à distance](/guides/alternance-a-distance), avec les cours en ligne.",
         ],
       },
       {
@@ -2856,7 +2856,7 @@ export const MORE_GUIDES: Guide[] = [
         },
         list: [
           "Demande ce planning avant de signer, et donne-le à l'entreprise dès l'entretien.",
-          "Les jours de cours comptent comme du temps de travail : tu es payé aussi quand tu es à l'école.",
+          "Les jours de cours comptent comme du [temps de travail](/guides/temps-de-travail-apprenti) : tu es payé aussi quand tu es à l'école.",
           "Quand l'école ferme pour les vacances, tu es en entreprise, sauf si tu poses des congés.",
         ],
       },
@@ -3365,11 +3365,11 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Les cours comptent-ils dans les 35 heures ?",
         paragraphs: [
-          "Oui. Le temps passé au CFA est du temps de travail : il compte dans tes heures et il est payé. Une semaine de 35 heures de cours est une semaine complète. Si ton entreprise te fait venir en plus cette semaine-là, ces heures sont des heures supplémentaires, et tu dois garder ton repos.",
+          "Oui. Le temps passé au CFA est du temps de travail : il compte dans tes heures et il est payé. Une semaine de 35 heures de cours est une semaine complète. Si ton entreprise te fait venir en plus cette semaine-là, ces heures sont des heures supplémentaires, et tu dois garder ton repos. Voir aussi les [rythmes d'alternance](/guides/rythme-alternance).",
         ],
       },
       {
-        heading: "Si tu as moins de 18 ans",
+        heading: "Horaires d'un apprenti mineur (15, 16 ou 17 ans)",
         list: [
           "8 heures par jour et 35 heures par semaine.",
           "Une pause de 30 minutes d'affilée au plus tard après 4 h 30 de travail.",
@@ -3860,7 +3860,7 @@ export const MORE_GUIDES: Guide[] = [
         list: [
           "Le contrat d'apprentissage peut démarrer jusqu'à 3 mois après le début de ta formation.",
           "Sans entreprise, tu peux commencer ta formation au CFA pendant 3 mois maximum, avec le statut de stagiaire de la formation professionnelle, si ton CFA l'accepte. Le CFA doit alors t'aider à trouver un employeur.",
-          "Demande à ton école ou ton CFA leur date limite exacte : certains accordent un délai supplémentaire, d'autres proposent de décaler ta rentrée.",
+          "Demande à ton école ou ton CFA leur date limite exacte : certains accordent un délai supplémentaire, d'autres proposent de décaler ta rentrée. Le détail est dans notre calendrier : [quand chercher une alternance](/guides/quand-chercher-son-alternance).",
         ],
       },
       {
@@ -4223,7 +4223,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Quel salaire en alternance à distance ?",
         paragraphs: [
-          "Le même que pour une alternance classique. En apprentissage, le minimum dépend de ton âge et de ton année de contrat, pas de la façon dont tu suis les cours. Montants bruts par mois :",
+          "Le même que pour une alternance classique. En apprentissage, le minimum dépend de ton âge et de ton année de contrat, pas de la façon dont tu suis les cours. Montants bruts par mois (pour le net, utilise le [simulateur de salaire](/outils/simulateur-salaire-alternance)) :",
         ],
         table: {
           headers: ["Ton âge", "1re année", "2e année"],
@@ -4248,13 +4248,13 @@ export const MORE_GUIDES: Guide[] = [
           "Oui si tu vis loin des écoles de ton secteur, ou si tu veux éviter un deuxième loyer.",
           "Oui si tu sais travailler seul et tenir un planning.",
           "Plutôt non si tu as besoin d'une classe et de profs en face de toi : seul derrière un écran, on décroche plus vite.",
-          "Pense au réseau : une école en ligne a parfois moins d'entreprises partenaires près de chez toi. Commence donc à chercher ton entreprise tôt.",
+          "Pense au réseau : une école en ligne a parfois moins d'entreprises partenaires près de chez toi. Commence donc à chercher ton entreprise tôt : [voici le calendrier](/guides/quand-chercher-son-alternance).",
         ],
       },
       {
         heading: "Attention aux annonces publiées par des écoles",
         paragraphs: [
-          "Sur les sites d'emploi, Stageio compris, une partie des annonces « alternance » vient d'écoles qui cherchent des étudiants, souvent pour des cours en ligne. Ce n'est pas forcément une arnaque : certaines t'aident vraiment à trouver une entreprise. Mais l'annonce ne te donne pas un poste. Demande quelle entreprise t'embaucherait, et ne signe rien qui t'engage à payer.",
+          "Sur les sites d'emploi, Stageio compris, une partie des annonces « alternance » vient d'écoles qui cherchent des étudiants, souvent pour des cours en ligne. Ce n'est pas forcément une arnaque : certaines t'aident vraiment à trouver une entreprise. Mais l'annonce ne te donne pas un poste. Demande quelle entreprise t'embaucherait, et ne signe rien qui t'engage à payer. Notre guide pour [choisir son école en alternance](/guides/choisir-son-ecole-en-alternance) détaille les autres points.",
         ],
       },
     ],
@@ -4297,7 +4297,7 @@ export const MORE_GUIDES: Guide[] = [
       "Qui peut être maître d'apprentissage (diplôme et 1 an d'expérience, ou 2 ans d'expérience), combien d'apprentis il encadre, ses missions, et que faire s'il n'a pas le temps.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-10-07",
-    related: ["premier-jour-en-entreprise", "rythme-alternance", "rupture-contrat-apprentissage"],
+    related: ["premier-jour-en-entreprise", "temps-de-travail-apprenti", "rythme-alternance", "rupture-contrat-apprentissage"],
     intro: [
       "En apprentissage, une personne de l'entreprise est chargée de te former : ton maître d'apprentissage. C'est ton repère au quotidien, et le lien entre ton entreprise et ton CFA. Voici qui peut l'être, ce qu'il doit faire, et comment bien travailler avec lui.",
     ],
@@ -4613,7 +4613,7 @@ export const MORE_GUIDES: Guide[] = [
       "Rentrée décalée en janvier, février ou mars 2027 : BTS, bachelor, master, école de commerce ou université. Où c'est possible en alternance, comment candidater et jusqu'à quand signer.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-12-22",
-    related: ["je-ne-trouve-pas-d-alternance", "alternance-sans-entreprise", "rythme-alternance", "choisir-son-ecole-en-alternance"],
+    related: ["quand-chercher-son-alternance", "je-ne-trouve-pas-d-alternance", "alternance-sans-entreprise", "choisir-son-ecole-en-alternance"],
     intro: [
       "Une rentrée décalée, c'est une formation qui commence en janvier, février ou mars au lieu de septembre. En 2027, elle existe surtout en école de commerce, en école privée et dans quelques BTS, BUT et universités. En alternance, c'est possible surtout à partir de bac+2 : juste après le bac, les places sont rares.",
       "Il reste du temps, mais il faut agir maintenant : contacte les écoles cette semaine et cherche ton entreprise en parallèle.",

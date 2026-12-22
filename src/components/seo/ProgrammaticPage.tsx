@@ -81,6 +81,8 @@ const TYPE_GUIDES: Record<ContractType, { slug: string; label: string }[]> = {
     { slug: "lettre-de-motivation-alternance", label: "Lettre de motivation" },
     { slug: "contrat-apprentissage-ou-contrat-pro", label: "Apprentissage ou contrat pro" },
     { slug: "aides-alternants", label: "Aides aux alternants" },
+    { slug: "alternance-a-distance", label: "Alternance à distance" },
+    { slug: "temps-de-travail-apprenti", label: "Heures supplémentaires d'un apprenti" },
   ],
   stage: [
     { slug: "trouver-un-stage", label: "Trouver un stage" },

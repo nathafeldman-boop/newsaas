@@ -5,6 +5,7 @@ import { SalarySimulator } from "@/components/tools/SalarySimulator";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import type { Metadata } from "next";
 import { getGuide, GUIDE_HUBS, guidePath, GUIDES } from "@/lib/guides/guidesData";
+import { GuideText } from "@/components/guides/GuideText";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
 import { SITE_URL } from "@/lib/site";
 import { StickySignupBar } from "@/components/signup/StickySignupBar";
@@ -38,6 +39,7 @@ const GUIDE_CITY_LINKS = [
 // Page d'offres la plus proche du sujet du guide, en tête des liens.
 const GUIDE_OFFER_PAGES: Record<string, { href: string; label: string }> = {
   "rentree-decalee-alternance": { href: "/alternance/janvier-2027", label: "Offres d'alternance pour janvier 2027" },
+  "quand-chercher-son-alternance": { href: "/alternance/janvier-2027", label: "Offres d'alternance pour janvier 2027" },
   "je-ne-trouve-pas-d-alternance": { href: "/alternance/urgent", label: "Offres d'alternance de la semaine" },
   "alternance-sans-entreprise": { href: "/alternance/urgent", label: "Offres d'alternance de la semaine" },
   "stage-de-fin-d-etudes": { href: "/stage/fin-d-etudes", label: "Offres de stage de fin d'études" },
@@ -205,7 +207,7 @@ export default async function GuidePage({
 
             {section.paragraphs?.map((p, i) => (
               <p key={i} style={{ fontSize: 14, lineHeight: 1.6, margin: "0 0 10px" }}>
-                {p}
+                <GuideText text={p} />
               </p>
             ))}
 
@@ -213,7 +215,7 @@ export default async function GuidePage({
               <ul style={{ fontSize: 14, lineHeight: 1.6, margin: "0 0 10px", paddingLeft: 20, listStyle: "disc" }}>
                 {section.list.map((item, i) => (
                   <li key={i} style={{ marginBottom: 6 }}>
-                    {item}
+                    <GuideText text={item} />
                   </li>
                 ))}
               </ul>

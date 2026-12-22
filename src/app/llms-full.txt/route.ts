@@ -1,4 +1,5 @@
 import { GUIDES, guidePath, type Guide, type GuideTable } from "@/lib/guides/guidesData";
+import { absoluteInlineLinks } from "@/lib/guides/inlineLinks";
 import { SITE_URL } from "@/lib/site";
 
 // Version longue de /llms.txt (convention llmstxt.org) : le texte complet
@@ -28,7 +29,7 @@ function guideMarkdown(guide: Guide): string {
   if (guide.sources?.length) {
     parts.push(`Sources : ${guide.sources.map((source) => `[${source.label}](${source.url})`).join(" ; ")}`);
   }
-  return parts.join("\n\n");
+  return absoluteInlineLinks(parts.join("\n\n"), SITE_URL);
 }
 
 export function GET() {

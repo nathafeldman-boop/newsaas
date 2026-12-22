@@ -139,14 +139,16 @@ function AlternanceEditorial() {
       </div>
       <p style={{ ...p, marginTop: 12 }}>
         <strong>Le rythme</strong> dépend de l&apos;école : 2 ou 3 jours en entreprise par semaine, une semaine sur
-        deux, ou plusieurs semaines d&apos;affilée. <strong>Quand chercher ?</strong> Les entreprises recrutent surtout
+        deux, ou plusieurs semaines d&apos;affilée. Tu peux aussi suivre les cours en ligne, avec une{" "}
+        <Link href="/guides/alternance-a-distance">alternance à distance</Link>. <strong>Quand chercher ?</strong> Les entreprises recrutent surtout
         entre le printemps et la rentrée, mais des offres paraissent toute l&apos;année, et certaines formations ont
         une rentrée décalée en janvier ou en février.
       </p>
       <p style={p}>
         Pour aller plus loin : <Link href="/outils/simulateur-salaire-alternance">salaire en alternance 2026</Link>,{" "}
         <Link href="/guides/contrat-apprentissage-ou-contrat-pro">apprentissage ou contrat pro</Link>,{" "}
-        <Link href="/guides/quand-chercher-son-alternance">quand chercher</Link>,{" "}
+        <Link href="/guides/quand-chercher-son-alternance">quand chercher une alternance</Link>,{" "}
+        <Link href="/guides/temps-de-travail-apprenti">heures supplémentaires d&apos;un apprenti</Link>,{" "}
         <Link href="/guides/je-ne-trouve-pas-d-alternance">je ne trouve pas d&apos;alternance</Link>,{" "}
         <Link href="/guides/la-bonne-alternance">La Bonne Alternance</Link>,{" "}
         <Link href="/outils/cv-alternance">CV d&apos;alternance</Link> et{" "}
