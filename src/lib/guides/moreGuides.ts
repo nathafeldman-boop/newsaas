@@ -4,6 +4,8 @@ import { APPRENTICE_RATES, PRO_RATES, SMIC_MONTHLY_GROSS, formatEuros, formatPer
 // Montants tirés des barèmes du code (jamais recopiés à la main) : ils
 // suivent automatiquement une revalorisation du SMIC.
 const smicShare = (rate: number) => formatEuros(round2(SMIC_MONTHLY_GROSS * rate), 0);
+// Heure brute au minimum légal (35 h = 151,67 h par mois) : normale, +25 %, +50 %.
+const overtimeRow = (rate: number) => [1, 1.25, 1.5].map((m) => formatEuros(round2(((SMIC_MONTHLY_GROSS * rate) / 151.67) * m)));
 
 // Guides 5 à 10 (Phase 3 de SEO_ROADMAP.md) : sujets très recherchés par
 // les 18-25 ans et sans chiffres légaux susceptibles de changer, sauf
@@ -1234,79 +1236,91 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "quand-chercher-son-alternance",
-    title: "Quand chercher son alternance ? Le calendrier mois par mois",
+    title: "Quand chercher une alternance pour septembre 2027 ?",
     metaDescription:
-      "À quel moment chercher ton alternance pour la rentrée de septembre : le calendrier mois par mois, la règle légale des 3 mois et que faire si tu t'y prends tard.",
+      "Commence à candidater entre janvier et mars pour une rentrée en septembre 2027. Le calendrier mois par mois, la date limite pour signer et quoi faire si tu es en retard.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
-    related: ["alternance-sans-entreprise", "trouver-une-alternance", "candidature-spontanee-alternance", "relancer-candidature"],
+    updatedAt: "2026-12-23",
+    related: ["rentree-decalee-alternance", "alternance-sans-entreprise", "trouver-une-alternance", "candidature-spontanee-alternance"],
     intro: [
-      "La question revient chaque année : trop tôt, les offres ne sont pas encore là ; trop tard, les meilleures sont parties. La bonne réponse : commence à préparer ton dossier 6 à 8 mois avant la rentrée et à candidater 4 à 6 mois avant. Voici le calendrier détaillé pour une rentrée en septembre, et ce que dit la loi si tu signes après la rentrée.",
+      "Pour une rentrée en septembre 2027, prépare ton CV dès maintenant et commence à candidater entre janvier et mars. Le gros des recrutements se fait ensuite au printemps, et beaucoup de petites entreprises recrutent encore en été. Après la rentrée, tu as encore jusqu'à 3 mois pour trouver, si ton CFA t'accepte sans entreprise.",
     ],
     sections: [
       {
-        heading: "Le calendrier pour une rentrée en septembre",
+        heading: "Le calendrier pour une alternance en septembre 2027",
         table: {
-          headers: ["Période", "Ce que tu fais"],
+          headers: ["Quand", "Ce que tu fais", "Qui recrute"],
           rows: [
-            ["Novembre – décembre", "Tu choisis ton diplôme et ton métier cible, tu listes les écoles ou CFA qui le proposent en alternance."],
-            ["Janvier – mars", "Candidatures aux formations (via Parcoursup après le bac, sur les sites des écoles sinon). Tu prépares ton CV et ton profil LinkedIn. Premières candidatures aux grandes entreprises, qui recrutent tôt."],
-            ["Avril – juin", "Période la plus chargée : beaucoup d'offres publiées, entretiens, relances. Vise plusieurs candidatures par semaine."],
-            ["Juillet – août", "Ne t'arrête pas : les PME et les petites structures recrutent souvent tard, et la concurrence baisse pendant l'été."],
-            ["Septembre – novembre", "Encore possible : la loi laisse jusqu'à 3 mois après le début de la formation pour démarrer le contrat (voir plus bas)."],
+            ["Décembre 2026", "Tu choisis ton diplôme, tu listes les écoles, tu prépares ton CV.", "Peu d'offres pour septembre, mais des offres pour janvier et février"],
+            ["Janvier à mars 2027", "Tu candidates aux écoles et aux premières entreprises.", "Les grands groupes, qui s'y prennent tôt"],
+            ["Avril à juin 2027", "Tu candidates chaque semaine, tu passes des entretiens, tu relances.", "Presque tout le monde"],
+            ["Juillet et août 2027", "Tu continues : beaucoup de candidats arrêtent.", "Les PME, les commerces, les remplacements de dernière minute"],
+            ["Septembre à novembre 2027", "Tu commences au CFA sans entreprise s'il l'accepte, et tu cherches à fond.", "Les entreprises qui ont encore un poste libre"],
           ],
         },
       },
       {
-        heading: "Pourquoi les grandes entreprises recrutent tôt",
-        paragraphs: [
-          "Les grands groupes (banques, distribution, industrie, cabinets de conseil) organisent leurs campagnes d'alternance comme des campagnes de recrutement classiques : publication groupée des offres en début d'année, tests en ligne, entretiens au printemps. Si tu vises ces entreprises, candidate dès janvier-février.",
-          "Les PME, les commerces et les associations recrutent plutôt quand le besoin apparaît, souvent entre mai et septembre. Ce sont aussi celles qui répondent le mieux aux candidatures spontanées.",
-        ],
-      },
-      {
-        heading: "La règle des 3 mois : jusqu'à quand peut-on signer ?",
-        paragraphs: [
-          "Pour le contrat d'apprentissage, le Code du travail (article L6222-12) fixe une fenêtre : le contrat ne peut pas commencer plus de 3 mois avant le début du cycle de formation au CFA, ni plus de 3 mois après. Pour une formation qui démarre début septembre, tu peux donc signer un contrat qui commence jusqu'à début décembre environ.",
-          "Bonus : si tu n'as pas encore d'entreprise à la rentrée, tu peux dans certains cas commencer la formation au CFA sans employeur pendant 3 mois maximum, le temps de trouver. On t'explique tout dans notre guide dédié à l'alternance sans entreprise.",
-          "Le contrat de professionnalisation, lui, n'est pas calé sur une rentrée unique : beaucoup d'organismes de formation ont plusieurs entrées dans l'année. Si tu rates septembre, renseigne-toi.",
-        ],
-      },
-      {
-        heading: "Ton rythme de candidatures",
+        heading: "Quand s'y prendre selon l'entreprise que tu vises",
         list: [
-          "De janvier à mars : 3 à 5 candidatures soignées par semaine, ciblées sur les entreprises qui recrutent tôt.",
-          "D'avril à août : 5 à 10 candidatures par semaine, en mélangeant offres publiées et candidatures spontanées.",
-          "Relance chaque candidature sans réponse au bout de 7 à 10 jours ouvrés.",
-          "Les offres de moins de 3 jours sont celles où tu as le plus de chances : regarde les nouvelles offres tous les jours plutôt qu'une fois par semaine.",
+          "Grande entreprise (banque, industrie, conseil, distribution) : dès janvier ou février. Il y a souvent plusieurs entretiens, donc c'est long.",
+          "PME : entre avril et août. Elles recrutent quand le besoin apparaît, et répondent mieux aux candidatures spontanées.",
+          "Commerce, restauration, artisanat : jusqu'à la rentrée, et même après.",
+          "Mairie, hôpital, ministère : au printemps le plus souvent, avec des dates limites précises à surveiller.",
         ],
       },
       {
-        heading: "Les erreurs de calendrier les plus fréquentes",
+        heading: "Jusqu'à quand peut-on signer un contrat ?",
+        paragraphs: [
+          "Tu peux signer avant la rentrée : le contrat d'apprentissage peut commencer jusqu'à 3 mois avant le début des cours (article L6222-12 du Code du travail). Pour une rentrée début septembre, il peut donc démarrer dès début juin.",
+          "Tu peux aussi signer après. Si tu as entre 16 et 29 ans et pas encore d'employeur, la loi te permet de commencer la formation pendant 3 mois au maximum sans contrat (article L6222-12-1). Pour une rentrée début septembre, cela te laisse jusqu'à début décembre. Demande à ton CFA : tous n'acceptent pas, et certains fixent une date plus courte.",
+        ],
+      },
+      {
+        heading: "Tu cherches pour janvier ou février 2027 ?",
+        paragraphs: [
+          "C'est la rentrée décalée : certaines écoles ouvrent une session en janvier, février ou mars. Là, il faut aller vite. Vérifie d'abord que l'école a encore des places, puis candidate tous les jours aux offres récentes.",
+        ],
+      },
+      {
+        heading: "Combien de candidatures envoyer ?",
         list: [
-          "Attendre d'être admis à l'école pour chercher l'entreprise : fais les deux en parallèle.",
-          "Tout miser sur 3 ou 4 grandes entreprises : leurs processus sont longs et très demandés.",
-          "Arrêter en juillet en pensant que « c'est fini » : beaucoup de contrats se signent en août et septembre.",
-          "Oublier de vérifier que l'école accepte encore des alternants : certaines formations ferment leurs inscriptions quand elles sont pleines.",
+          "De janvier à mars : 3 à 5 candidatures soignées par semaine.",
+          "D'avril à août : 5 à 10 par semaine, entre offres publiées et candidatures spontanées.",
+          "Sans réponse après 7 à 10 jours ouvrés : relance une fois, par email ou par téléphone.",
+          "Regarde les nouvelles offres chaque jour : arriver dans les premiers t'évite de passer après des dizaines de CV.",
+        ],
+      },
+      {
+        heading: "Les erreurs qui font perdre du temps",
+        list: [
+          "Attendre la réponse de l'école pour chercher l'entreprise. Fais les deux en même temps.",
+          "Tout miser sur 3 ou 4 grandes entreprises.",
+          "Arrêter en juillet en pensant que c'est fini.",
+          "Oublier que certaines formations ferment leurs inscriptions quand elles sont pleines.",
         ],
       },
     ],
     faq: [
       {
-        q: "Est-il trop tard pour chercher une alternance en septembre ?",
-        a: "Non. Pour un contrat d'apprentissage, le contrat peut démarrer jusqu'à 3 mois après le début de la formation, et certains CFA te laissent commencer la formation sans entreprise pendant ce délai. Mais ne traîne pas : chaque semaine compte.",
+        q: "Quand commencer à chercher une alternance pour septembre ?",
+        a: "Entre janvier et mars, soit 6 à 8 mois avant la rentrée. Les grandes entreprises recrutent dès le début de l'année, les PME plutôt entre avril et août.",
       },
       {
-        q: "Combien de temps faut-il pour trouver une alternance ?",
-        a: "C'est très variable selon le métier et la ville. Compte plusieurs semaines à plusieurs mois : c'est pour ça qu'il vaut mieux commencer 4 à 6 mois avant la rentrée.",
+        q: "Est-il trop tard pour trouver une alternance en septembre ?",
+        a: "Non. Si ton CFA l'accepte, tu peux commencer la formation sans employeur pendant 3 mois au maximum et signer ton contrat pendant ce temps. Ne traîne pas : la durée de ton contrat est réduite des mois déjà passés.",
       },
       {
         q: "Peut-on commencer une alternance en janvier ?",
-        a: "Oui, si ta formation propose une rentrée décalée ou si tu signes dans les 3 mois qui suivent le début du cycle. Le contrat de professionnalisation est souvent plus souple sur les dates d'entrée.",
+        a: "Oui, si ton école propose une rentrée décalée. Le contrat de professionnalisation a souvent plusieurs entrées dans l'année.",
+      },
+      {
+        q: "Combien de temps faut-il pour trouver une alternance ?",
+        a: "Ça dépend beaucoup du métier et de la ville : de quelques semaines à plusieurs mois. C'est pour ça qu'il vaut mieux commencer tôt.",
       },
     ],
     sources: [
-      { label: "Durée et dates du contrat d'apprentissage (Code du travail, L6222-7 à L6222-14, Légifrance)", url: "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006195910" },
+      { label: "Code du travail, article L6222-12 (début du contrat)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12" },
+      { label: "Code du travail, article L6222-12-1 (commencer sans employeur)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12-1" },
       { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
     ],
   },
@@ -3302,71 +3316,113 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "temps-de-travail-apprenti",
-    title: "Temps de travail d'un apprenti : horaires, heures sup et règles pour les mineurs",
+    title: "Apprenti : heures supplémentaires et temps de travail",
     metaDescription:
-      "35 heures par semaine, cours compris, heures supplémentaires, repos, travail de nuit : les règles du temps de travail en apprentissage, et les protections spécifiques si tu as moins de 18 ans.",
+      "Un apprenti peut-il faire des heures supplémentaires ? Oui dès 18 ans, payées 25 % puis 50 % de plus. Montants par âge, règles pour les mineurs, jours fériés et semaines de cours.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
-    related: ["conges-alternant", "rythme-alternance", "contrat-apprentissage-ou-contrat-pro"],
+    updatedAt: "2026-12-23",
+    related: ["conges-alternant", "rythme-alternance", "contrat-apprentissage-ou-contrat-pro", "rupture-contrat-apprentissage"],
     intro: [
-      "En alternance, tu es salarié : ton temps de travail suit les règles du Code du travail, avec une particularité de taille. Les heures de cours au CFA comptent comme du temps de travail. Et si tu as moins de 18 ans, des protections supplémentaires s'appliquent.",
+      "Oui, un apprenti majeur peut faire des heures supplémentaires, comme les autres salariés. Elles commencent après 35 heures par semaine et sont payées plus cher : en général 25 % de plus pour les 8 premières, puis 50 %. À 16 et 17 ans, c'est très limité : 5 heures par semaine au maximum, avec l'accord de l'inspection du travail. Avant 16 ans, c'est interdit.",
     ],
     sections: [
       {
-        heading: "Les règles pour tous les apprentis",
+        heading: "Les règles en un coup d'œil",
+        table: {
+          headers: ["", "18 ans et plus", "Moins de 18 ans"],
+          rows: [
+            ["Durée normale", "35 h par semaine, cours compris", "35 h par semaine, cours compris"],
+            ["Heures sup", "Oui, comme les autres salariés", "À 16-17 ans : 5 h par semaine au plus, avec l'accord de l'inspection du travail. Avant 16 ans : non"],
+            ["Maximum par jour", "10 h", "8 h"],
+            ["Maximum par semaine", "48 h, et 44 h en moyenne sur 12 semaines", "40 h, heures sup comprises"],
+            ["Travail de nuit", "Possible", "Interdit, sauf dérogation"],
+            ["Jours fériés", "Possible, sauf en général le 1er mai", "Interdit, sauf dans certains secteurs"],
+          ],
+        },
+      },
+      {
+        heading: "Combien sont payées les heures supplémentaires d'un apprenti ?",
+        paragraphs: [
+          "La majoration se calcule sur ton salaire à toi, pas sur le SMIC. Sans accord dans ton entreprise ou ta branche, c'est 25 % de plus de la 36e à la 43e heure, puis 50 %. Un accord peut fixer un autre taux, mais jamais moins de 10 %. Voici ce que donne le salaire minimum en 1re année, en brut :",
+        ],
+        table: {
+          headers: ["Ton âge", "Heure normale", "Heure à +25 %", "Heure à +50 %"],
+          rows: [
+            ["18 à 20 ans", ...overtimeRow(APPRENTICE_RATES["18to20"][1])],
+            ["21 à 25 ans", ...overtimeRow(APPRENTICE_RATES["21to25"][1])],
+            ["26 ans et plus", ...overtimeRow(APPRENTICE_RATES["26plus"][1])],
+          ],
+        },
+      },
+      {
+        heading: "Ce que tu dois voir sur ta fiche de paie",
         list: [
-          "35 heures par semaine, comme les autres salariés de l'entreprise.",
-          "Les heures de formation au CFA comptent comme du temps de travail effectif : une semaine de cours compte dans tes 35 heures.",
-          "Si tu as 18 ans ou plus, tu peux faire des heures supplémentaires dans les mêmes conditions que les autres salariés, et elles doivent être payées (ou récupérées) avec la majoration prévue.",
-          "Les durées maximales s'appliquent : 48 heures sur une même semaine, ou 44 heures en moyenne sur 12 semaines.",
+          "Tes heures supplémentaires peuvent être compensées par du repos au lieu d'être payées. Demande la règle de ton entreprise.",
+          "Si elles sont payées, elles doivent apparaître sur ta fiche de paie, avec leur taux.",
+          "Note tes horaires chaque jour (agenda, téléphone) : c'est ta preuve s'il y a un désaccord.",
+        ],
+      },
+      {
+        heading: "Les cours comptent-ils dans les 35 heures ?",
+        paragraphs: [
+          "Oui. Le temps passé au CFA est du temps de travail : il compte dans tes heures et il est payé. Une semaine de 35 heures de cours est une semaine complète. Si ton entreprise te fait venir en plus cette semaine-là, ces heures sont des heures supplémentaires, et tu dois garder ton repos.",
         ],
       },
       {
         heading: "Si tu as moins de 18 ans",
         list: [
-          "8 heures par jour au maximum, et 35 heures par semaine.",
-          "Heures supplémentaires : 5 heures par semaine au maximum, et seulement avec l'accord de l'inspection du travail après avis du médecin du travail.",
-          "Une pause de 30 minutes au moins après 4 heures 30 de travail.",
-          "Un repos de 12 heures consécutives entre deux journées (14 heures avant 16 ans), et 2 jours de repos consécutifs par semaine.",
-          "Le travail de nuit est en principe interdit, avec des dérogations dans certains secteurs comme la boulangerie ou la restauration.",
+          "8 heures par jour et 35 heures par semaine.",
+          "Une pause de 30 minutes d'affilée au plus tard après 4 h 30 de travail.",
+          "2 jours de repos d'affilée par semaine.",
+          "Un repos de 12 heures entre deux journées, 14 heures si tu as moins de 16 ans.",
+          "Pas de travail entre 22 h et 6 h (entre 20 h et 6 h avant 16 ans), sauf dérogation, par exemple en boulangerie ou en restauration.",
+          "Pas de travail le dimanche ni les jours fériés, sauf dans certains secteurs.",
+          "Exception sur les chantiers du bâtiment, des travaux publics et du paysage : jusqu'à 40 heures par semaine et 10 heures par jour quand l'organisation du chantier le justifie.",
         ],
       },
       {
-        heading: "Ce qu'il faut vérifier",
-        list: [
-          "Tes horaires sont-ils écrits dans ton contrat ou affichés dans l'entreprise ?",
-          "Tes heures supplémentaires apparaissent-elles sur ta fiche de paie ?",
-          "Tes semaines de cours sont-elles bien comptées comme travaillées, et payées normalement ?",
-        ],
-      },
-      {
-        heading: "En cas de problème",
+        heading: "Peut-on refuser des heures supplémentaires ?",
         paragraphs: [
-          "Commence par en parler à ton tuteur. Si rien ne change, ton CFA peut intervenir auprès de l'entreprise, et le médiateur de l'apprentissage de ta chambre consulaire (CCI, chambre de métiers ou chambre d'agriculture) aide à régler les désaccords. En dernier recours, l'inspection du travail.",
+          "En principe, un salarié ne peut pas les refuser sans raison valable si l'employeur respecte les règles et prévient assez tôt. Tu peux dire non si elles tombent pendant tes cours, si elles dépassent les maximums, ou si elles ne sont pas payées. Si tu es mineur et qu'il n'y a pas d'accord de l'inspection du travail, elles sont interdites.",
+        ],
+      },
+      {
+        heading: "Tes heures ne sont pas payées : que faire ?",
+        list: [
+          "Parles-en d'abord à ton maître d'apprentissage, avec tes horaires notés.",
+          "Préviens ton CFA : il peut appeler l'entreprise.",
+          "Contacte le médiateur de l'apprentissage de ta chambre consulaire (CCI, chambre de métiers ou d'agriculture). C'est gratuit.",
+          "En dernier recours, l'inspection du travail peut te renseigner et contrôler l'entreprise.",
         ],
       },
     ],
     faq: [
       {
-        q: "Peut-on avoir un job étudiant en plus de son alternance ?",
-        a: "Oui, à condition de respecter les durées maximales de travail, tous emplois confondus et temps de formation compris (pour un majeur : 10 heures par jour et 48 heures par semaine), et de ne pas travailler pour un concurrent de ton entreprise. Si tu es mineur, les limites sont plus strictes : parles-en à ton CFA.",
-      },
-      {
-        q: "Combien d'heures travaille un apprenti ?",
-        a: "35 heures par semaine, comme les autres salariés, en comptant les heures de cours au CFA, qui sont du temps de travail effectif.",
-      },
-      {
         q: "Un apprenti peut-il faire des heures supplémentaires ?",
-        a: "Oui s'il a 18 ans ou plus, dans les mêmes conditions que les autres salariés. Avant 18 ans, 5 heures par semaine au maximum et seulement avec l'accord de l'inspection du travail.",
+        a: "Oui à partir de 18 ans, dans les mêmes conditions que les autres salariés. À 16 et 17 ans, 5 heures par semaine au maximum, avec l'accord de l'inspection du travail et l'avis du médecin du travail. Avant 16 ans, c'est interdit.",
       },
       {
-        q: "Un apprenti mineur peut-il travailler la nuit ?",
-        a: "En principe non, sauf dérogations dans certains secteurs comme la boulangerie ou la restauration.",
+        q: "Comment sont payées les heures supplémentaires d'un apprenti ?",
+        a: "Sur la base de son salaire horaire d'apprenti, avec 25 % de plus pour les 8 premières heures de la semaine et 50 % ensuite, sauf si un accord prévoit un autre taux (10 % au minimum).",
+      },
+      {
+        q: "Combien d'heures travaille un apprenti par semaine ?",
+        a: "35 heures, comme les autres salariés, en comptant les heures de cours au CFA.",
+      },
+      {
+        q: "Un apprenti majeur peut-il travailler un jour férié ?",
+        a: "Oui, si l'entreprise est ouverte ce jour-là. Seul le 1er mai est en principe chômé pour tous, sauf dans les activités qui ne peuvent pas s'arrêter. Avant 18 ans, c'est interdit, sauf dans certains secteurs.",
+      },
+      {
+        q: "Peut-on avoir un job étudiant en plus de son alternance ?",
+        a: "Oui, si tu respectes les durées maximales, tous emplois et cours compris (pour un majeur : 10 heures par jour et 48 heures par semaine), et si tu ne travailles pas pour un concurrent. Si tu es mineur, demande d'abord à ton CFA.",
       },
     ],
     sources: [
-      { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
-      { label: "Apprentis de moins de 18 ans : réglementation spécifique (CFMDA)", url: "https://www.cfmda.fr/fr/apprentis-de-moins-de-18-ans-reglementation-specifique_r_10081.html" },
+      { label: "Contrat d'apprentissage : temps de travail (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
+      { label: "Heures supplémentaires d'un salarié (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2391" },
+      { label: "Durée du travail d'un jeune de moins de 18 ans (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2216" },
+      { label: "Code du travail, article L3162-1 (durée du travail des mineurs)", url: "https://code.travail.gouv.fr/code-du-travail/l3162-1" },
     ],
   },
   {
@@ -4119,78 +4175,118 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "alternance-a-distance",
-    title: "Alternance à distance : comment ça marche et comment repérer une école sérieuse",
+    title: "Alternance à distance 2027 : école en ligne, salaire, pièges",
     metaDescription:
-      "La formation en alternance peut se faire en ligne, mais il te faut toujours une entreprise. Ce que dit la loi, pour qui c'est adapté, les annonces publiées par des écoles, et 4 vérifications avant de t'inscrire.",
+      "Faire son alternance avec une école en ligne : comment ça marche, quelles formations, le salaire, le télétravail, et 5 vérifications avant de t'inscrire. C'est gratuit en apprentissage.",
     publishedAt: "2026-10-08",
-    updatedAt: "2026-10-08",
-    related: ["choisir-son-ecole-en-alternance", "alternance-sans-entreprise", "sites-pour-trouver-une-alternance", "contrat-apprentissage-ou-contrat-pro"],
+    updatedAt: "2026-12-23",
+    related: ["choisir-son-ecole-en-alternance", "rythme-alternance", "alternance-sans-entreprise", "contrat-apprentissage-ou-contrat-pro"],
     intro: [
-      "Les écoles en ligne proposent de plus en plus de formations en alternance « à distance », et beaucoup publient des annonces sur les sites d'emploi pour recruter leurs étudiants. C'est souvent une vraie option, parfois un piège. Voici ce que dit la loi, à qui ça convient, et comment vérifier une école avant de signer quoi que ce soit.",
+      "Oui, tu peux faire une alternance à distance : tes cours se passent en ligne, et tu travailles dans une entreprise le reste du temps. Le diplôme a la même valeur, tu es payé, et en apprentissage la formation est gratuite pour toi. Une seule chose ne change pas : il te faut une entreprise qui t'embauche.",
     ],
     sections: [
       {
-        heading: "C'est légal et reconnu",
-        list: [
-          "En apprentissage, la partie formation peut se faire « en tout ou partie à distance » (article L6211-2 du Code du travail). Elle représente au moins 25 % de la durée du contrat, sauf règles particulières du diplôme.",
-          "Le diplôme est le même qu'en présentiel s'il est enregistré au RNCP : un BTS, un bachelor ou un titre professionnel préparé en ligne a la même valeur.",
-          "Tu restes salarié d'une entreprise, avec un contrat signé, un salaire au moins égal au minimum légal et les mêmes droits qu'un autre apprenti.",
-        ],
-      },
-      {
-        heading: "Ce qui ne change pas : il te faut une entreprise",
+        heading: "Comment marche une alternance à distance ?",
         paragraphs: [
-          "À distance, seuls les cours sont en ligne. Sans employeur, pas d'alternance. Une école peut t'aider à trouver une entreprise, mais elle n'est pas ton employeur (sauf si tu travailles pour elle). Et en apprentissage, la formation est gratuite pour toi : l'article L6211-1 du Code du travail interdit de te faire payer, ni toi ni tes parents.",
+          "Tu signes un vrai contrat avec une entreprise, et tu suis les cours d'une école en ligne au lieu d'aller en classe. La loi le permet : la formation d'un apprenti peut se faire « en tout ou partie » à distance (article L6211-2 du Code du travail).",
         ],
+        table: {
+          headers: ["", "École en ligne", "École sur place"],
+          rows: [
+            ["Cours", "En visio ou en autonomie, chez toi", "En classe"],
+            ["Entreprise", "Obligatoire", "Obligatoire"],
+            ["Salaire", "Le même minimum légal", "Le même minimum légal"],
+            ["Diplôme", "Même valeur s'il est inscrit au RNCP", "Même valeur s'il est inscrit au RNCP"],
+            ["Coût en apprentissage", "Gratuit pour toi", "Gratuit pour toi"],
+            ["Le point faible", "Tu dois t'organiser seul", "Trajets, parfois un deuxième logement"],
+          ],
+        },
       },
       {
-        heading: "Pour qui c'est adapté",
+        heading: "Quelles formations en alternance se font en ligne ?",
         list: [
-          "Pour toi si tu es autonome, organisé, et que tu vis loin des villes où se trouvent les écoles de ton secteur.",
-          "Pour toi si ton entreprise préfère t'avoir plus souvent : sans trajet vers l'école, les jours de cours sont plus faciles à caser.",
-          "Moins pour toi si tu as besoin d'un cadre, d'une classe et de profs que tu vois en vrai : seul derrière son écran, on décroche plus facilement.",
-          "Le réseau compte : une école à distance a souvent moins d'entreprises partenaires près de chez toi.",
+          "Les plus faciles à trouver : commerce, gestion, comptabilité, ressources humaines, marketing, communication, informatique. Du BTS au master.",
+          "Plus difficile : les métiers qui s'apprennent avec les mains, comme le soin, la cuisine, la coiffure ou le bâtiment. Une partie des cours se fait alors sur place.",
+          "Certaines écoles mélangent les deux : des cours en ligne et quelques semaines de regroupement. Demande le planning avant de t'inscrire.",
         ],
       },
       {
-        heading: "Les annonces publiées par des écoles",
+        heading: "Comment choisir ton école en ligne : 5 vérifications",
+        list: [
+          "Le diplôme : cherche son intitulé exact sur le site de France compétences. S'il n'est pas au RNCP, passe ton chemin.",
+          "La certification : l'école doit être certifiée Qualiopi pour l'apprentissage, sinon elle ne peut pas être financée par de l'argent public.",
+          "Les résultats : chaque CFA doit publier ses taux de réussite, d'insertion et de rupture de contrat (article L6111-8 du Code du travail). Compare-les sur le site InserJeunes.",
+          "Le suivi : combien d'heures de cours en direct par semaine ? Qui corrige ton travail ? Qui appeler si tu décroches ?",
+          "L'argent : en apprentissage, on ne peut te demander ni frais d'inscription ni frais de scolarité. Si une école le fait, c'est un signal d'alarme.",
+        ],
+      },
+      {
+        heading: "Quel salaire en alternance à distance ?",
         paragraphs: [
-          "Sur les sites d'emploi, Stageio compris, une partie des annonces « alternance » est publiée par des écoles qui cherchent des étudiants pour leurs formations, souvent en ligne. Ce n'est pas une arnaque en soi : certaines t'aident vraiment à trouver une entreprise. Mais l'annonce ne te donne pas un poste. Demande toujours quelle entreprise t'embaucherait, et ne signe rien qui t'engage à payer.",
+          "Le même que pour une alternance classique. En apprentissage, le minimum dépend de ton âge et de ton année de contrat, pas de la façon dont tu suis les cours. Montants bruts par mois :",
+        ],
+        table: {
+          headers: ["Ton âge", "1re année", "2e année"],
+          rows: [
+            ["Moins de 18 ans", smicShare(APPRENTICE_RATES.under18[1]), smicShare(APPRENTICE_RATES.under18[2])],
+            ["18 à 20 ans", smicShare(APPRENTICE_RATES["18to20"][1]), smicShare(APPRENTICE_RATES["18to20"][2])],
+            ["21 à 25 ans", smicShare(APPRENTICE_RATES["21to25"][1]), smicShare(APPRENTICE_RATES["21to25"][2])],
+            ["26 ans et plus", smicShare(APPRENTICE_RATES["26plus"][1]), smicShare(APPRENTICE_RATES["26plus"][2])],
+          ],
+        },
+      },
+      {
+        heading: "Peut-on aussi être en télétravail dans l'entreprise ?",
+        paragraphs: [
+          "C'est une autre question : l'école en ligne ne te donne pas droit au télétravail. Tu peux en faire si ton employeur est d'accord, comme les autres salariés. Mais beaucoup préfèrent t'avoir sur place, surtout au début, pour que ton maître d'apprentissage te forme.",
+          "Si tu cherches une alternance en télétravail, demande dès l'entretien combien de jours sont possibles, et à partir de quand.",
         ],
       },
       {
-        heading: "4 vérifications avant de t'inscrire",
+        heading: "Est-ce que c'est fait pour toi ?",
         list: [
-          "Le diplôme est-il enregistré au RNCP ? Cherche son intitulé exact sur le site de France compétences.",
-          "L'école est-elle certifiée Qualiopi pour les actions de formation par apprentissage ? C'est obligatoire pour être financée par de l'argent public.",
-          "Quels sont ses résultats ? Chaque CFA doit publier chaque année ses taux de réussite aux examens, d'insertion, d'interruption et de rupture de contrat (article L6111-8 du Code du travail). Demande-les, et compare sur le site InserJeunes.",
-          "Te demande-t-on de l'argent ? En apprentissage, c'est non : frais d'inscription ou de scolarité demandés à l'apprenti, c'est un signal d'alarme.",
+          "Oui si tu vis loin des écoles de ton secteur, ou si tu veux éviter un deuxième loyer.",
+          "Oui si tu sais travailler seul et tenir un planning.",
+          "Plutôt non si tu as besoin d'une classe et de profs en face de toi : seul derrière un écran, on décroche plus vite.",
+          "Pense au réseau : une école en ligne a parfois moins d'entreprises partenaires près de chez toi. Commence donc à chercher ton entreprise tôt.",
+        ],
+      },
+      {
+        heading: "Attention aux annonces publiées par des écoles",
+        paragraphs: [
+          "Sur les sites d'emploi, Stageio compris, une partie des annonces « alternance » vient d'écoles qui cherchent des étudiants, souvent pour des cours en ligne. Ce n'est pas forcément une arnaque : certaines t'aident vraiment à trouver une entreprise. Mais l'annonce ne te donne pas un poste. Demande quelle entreprise t'embaucherait, et ne signe rien qui t'engage à payer.",
         ],
       },
     ],
     faq: [
       {
-        q: "Peut-on faire toute son alternance à distance ?",
-        a: "La formation, oui : elle peut être entièrement en ligne. Le travail en entreprise, non : tu es salarié et tu travailles selon l'organisation de ton employeur, au bureau ou en télétravail s'il l'accepte.",
+        q: "Peut-on faire une alternance 100 % à distance ?",
+        a: "Les cours, oui : ils peuvent être entièrement en ligne. Le travail, c'est ton employeur qui décide : tu es sur place, ou en télétravail s'il l'accepte.",
+      },
+      {
+        q: "Quelle école en ligne choisir pour une alternance ?",
+        a: "Une école dont le diplôme est inscrit au RNCP, certifiée Qualiopi pour l'apprentissage, qui publie ses taux de réussite et ne te demande pas d'argent. Compare aussi le nombre d'heures de cours en direct et l'aide pour trouver une entreprise.",
       },
       {
         q: "Une alternance à distance est-elle payante ?",
         a: "En apprentissage, non : la formation est gratuite pour l'apprenti et sa famille (article L6211-1 du Code du travail). Elle est financée principalement par l'opérateur de compétences (OPCO) de l'entreprise.",
       },
       {
-        q: "Comment savoir si une école en ligne est reconnue ?",
-        a: "Vérifie que le diplôme est enregistré au RNCP (site de France compétences) et que l'école est certifiée Qualiopi pour l'apprentissage. Demande aussi ses taux de réussite et d'insertion, qu'elle doit publier chaque année.",
+        q: "Un diplôme en ligne a-t-il la même valeur ?",
+        a: "Oui, si le diplôme ou le titre est inscrit au RNCP. Un BTS préparé en ligne est le même BTS que celui préparé dans un lycée.",
       },
       {
-        q: "L'école m'a trouvé une entreprise, c'est normal ?",
-        a: "Oui, c'est même une bonne école qui le fait. Vérifie simplement que tu signes un vrai contrat d'apprentissage avec cette entreprise, avec un salaire, et que rien ne t'est facturé.",
+        q: "Peut-on commencer sans avoir trouvé d'entreprise ?",
+        a: "Oui, si le CFA l'accepte : tu peux suivre la formation pendant 3 mois au maximum sans employeur (article L6222-12-1 du Code du travail). Tu n'es pas payé tant que tu n'as pas signé de contrat.",
       },
     ],
     sources: [
       { label: "Code du travail, article L6211-2 (formation à distance)", url: "https://code.travail.gouv.fr/code-du-travail/l6211-2" },
       { label: "Code du travail, article L6211-1 (gratuité pour l'apprenti)", url: "https://code.travail.gouv.fr/code-du-travail/l6211-1" },
       { label: "Code du travail, article L6111-8 (résultats publiés par les CFA)", url: "https://code.travail.gouv.fr/code-du-travail/l6111-8" },
-      { label: "Ministère du Travail : certification Qualiopi", url: "https://travail-emploi.gouv.fr/sites/travail-emploi/files/files-spip/pdf/cp_-_certification_qualiopi.pdf" },
+      { label: "Code du travail, article L6222-12-1 (commencer sans employeur)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12-1" },
+      { label: "Code du travail, article L1222-9 (télétravail)", url: "https://code.travail.gouv.fr/code-du-travail/l1222-9" },
+      { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
       { label: "France compétences (RNCP)", url: "https://www.francecompetences.fr/" },
     ],
   },
