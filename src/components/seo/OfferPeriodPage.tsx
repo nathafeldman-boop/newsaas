@@ -50,7 +50,7 @@ const COPY: Record<PeriodKey, Copy> = {
     facts: [
       <>Durée : 6 mois au maximum par année d&apos;enseignement dans la même entreprise (924 heures de présence).</>,
       <>
-        Gratification obligatoire au-delà de {STAGE_MANDATORY_AFTER} : {hourly} de l&apos;heure au minimum en 2026, soit
+        Gratification obligatoire au-delà de {STAGE_MANDATORY_AFTER} : {hourly} de l&apos;heure au minimum en 2027, soit
         environ {monthly35} par mois pour 35 heures par semaine (<Link href="/guides/gratification-de-stage">détail du calcul</Link>).
       </>,
       <>
@@ -69,7 +69,7 @@ const COPY: Record<PeriodKey, Copy> = {
       },
       {
         q: "Combien est payé un stage de fin d'études ?",
-        a: `Au minimum ${hourly} de l'heure en 2026 dès que le stage dépasse ${STAGE_MANDATORY_AFTER}, soit environ ${monthly35} par mois pour 35 heures par semaine. Beaucoup d'entreprises versent plus, surtout en école d'ingénieurs et de commerce.`,
+        a: `Au minimum ${hourly} de l'heure en 2027 dès que le stage dépasse ${STAGE_MANDATORY_AFTER}, soit environ ${monthly35} par mois pour 35 heures par semaine. Beaucoup d'entreprises versent plus, surtout en école d'ingénieurs et de commerce.`,
       },
       {
         q: "Un stage de fin d'études peut-il durer plus de 6 mois ?",
@@ -92,7 +92,7 @@ const COPY: Record<PeriodKey, Copy> = {
         ton école dès que tu as une réponse positive.
       </>,
       <>
-        Gratification obligatoire au-delà de {STAGE_MANDATORY_AFTER} : {hourly} de l&apos;heure au minimum en 2026, montant
+        Gratification obligatoire au-delà de {STAGE_MANDATORY_AFTER} : {hourly} de l&apos;heure au minimum en 2027, montant
         réévalué au 1er janvier (<Link href="/guides/gratification-de-stage">détail</Link>).
       </>,
       <>
@@ -106,7 +106,7 @@ const COPY: Record<PeriodKey, Copy> = {
       },
       {
         q: "Combien est payé un stage qui commence en janvier 2027 ?",
-        a: `Au minimum ${hourly} de l'heure en 2026 pour un stage de plus de ${STAGE_MANDATORY_AFTER}. Le minimum est réévalué au 1er janvier : vérifie le montant 2027 au moment de signer la convention.`,
+        a: `Au minimum ${hourly} de l'heure en 2027 pour un stage de plus de ${STAGE_MANDATORY_AFTER}. Le minimum est réévalué au 1er janvier : vérifie le montant 2027 au moment de signer la convention.`,
       },
       {
         q: "Faut-il une convention pour un stage en janvier ?",
@@ -128,8 +128,8 @@ const COPY: Record<PeriodKey, Copy> = {
         moins de places qu&apos;en septembre : <Link href="/guides/rentree-decalee-alternance">comment t&apos;inscrire</Link>.
       </>,
       <>
-        Le contrat d&apos;apprentissage peut commencer jusqu&apos;à 3 mois après le début de ta formation : pour une rentrée en
-        janvier, tu as jusqu&apos;en avril au plus tard pour démarrer.
+        Pour une rentrée en janvier, vise une signature avant avril : c&apos;est la fin des 3 mois possibles sans contrat. Après,
+        il faut un contrat d&apos;au moins 6 mois et l&apos;accord de ton école.
       </>,
       <>
         Ton CFA peut t&apos;accepter sans employeur pendant 3 mois au maximum, le temps de trouver :{" "}
@@ -150,7 +150,7 @@ const COPY: Record<PeriodKey, Copy> = {
       },
       {
         q: "Quand signer le contrat pour une rentrée en janvier ?",
-        a: "Le plus tôt possible, mais le contrat d'apprentissage peut démarrer jusqu'à 3 mois après le début de ta formation. Ton école peut avoir sa propre date limite : demande-la à l'inscription.",
+        a: "Le plus tôt possible, au mieux dans les 3 mois après le début de ta formation. Après, c'est encore possible si le contrat dure au moins 6 mois et si ton école est d'accord. Ton école peut avoir sa propre date limite : demande-la à l'inscription.",
       },
       {
         q: "Le salaire est-il le même en rentrée décalée ?",

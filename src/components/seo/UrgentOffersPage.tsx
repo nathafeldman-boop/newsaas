@@ -41,17 +41,18 @@ const COPY: Record<ContractType, Copy> = {
     h1: "Alternance urgente : les offres publiées cette semaine",
     title: (n, month) => `Alternance urgente : ${plural(n, "offre publiée", "offres publiées")} cette semaine (${month})`,
     description: (n) =>
-      `${plural(n, "offre", "offres")} d'alternance publiées ces 7 derniers jours, par ville et par métier. Pas encore d'entreprise ? Tu peux encore signer jusqu'à 3 mois après le début de ta formation : le plan d'action.`,
+      `${plural(n, "offre", "offres")} d'alternance publiées ces 7 derniers jours, par ville et par métier. Pas encore d'entreprise ? Tu peux encore signer en cours d'année : les règles et le plan d'action.`,
     intro: (n) => (
       <>
         La rentrée est passée et tu n&apos;as pas encore signé ? Ce n&apos;est pas fichu :{" "}
-        <strong>{plural(n, "offre d'alternance a été publiée", "offres d'alternance ont été publiées")} ces 7 derniers jours</strong>, et un contrat
-        d&apos;apprentissage peut commencer jusqu&apos;à 3 mois après le début de ta formation. Les offres récentes sont
+        <strong>{plural(n, "offre d'alternance a été publiée", "offres d'alternance ont été publiées")} ces 7 derniers jours</strong>, et tu peux
+        signer un contrat d&apos;apprentissage en cours d&apos;année. Après les 3 premiers mois de formation, il doit durer au moins
+        6 mois et ton école doit être d&apos;accord. Les offres récentes sont
         celles où tu as le plus de chances : postule dans les 48 heures.
       </>
     ),
     latestTitle: "Les dernières offres d'alternance",
-    planTitle: "Le plan pour signer avant la fin de l'automne",
+    planTitle: "Le plan pour signer ton contrat cet hiver",
     plan: [
       <>
         Demande à ton CFA s&apos;il t&apos;accepte sans contrat le temps de trouver (3 mois au maximum) et la liste des
@@ -78,8 +79,8 @@ const COPY: Record<ContractType, Copy> = {
     ],
     faq: [
       {
-        q: "Est-il trop tard pour trouver une alternance en octobre ?",
-        a: "Non. Un contrat d'apprentissage peut commencer jusqu'à 3 mois après le début de ta formation, et de nouvelles offres sont publiées chaque jour. Beaucoup d'entreprises recrutent encore après la rentrée, notamment pour remplacer un alternant qui n'a pas confirmé.",
+        q: "Est-il trop tard pour trouver une alternance en janvier ?",
+        a: "Non. Si ta formation a commencé il y a plus de 3 mois, tu peux encore signer un contrat d'apprentissage d'au moins 6 mois, si ton école est d'accord. Certaines formations commencent aussi en janvier, février ou mars. De nouvelles offres sont publiées chaque jour.",
       },
       {
         q: "Puis-je commencer ma formation sans entreprise ?",
@@ -87,7 +88,7 @@ const COPY: Record<ContractType, Copy> = {
       },
       {
         q: "Et si je n'ai rien trouvé au bout de 3 mois ?",
-        a: "Tu ne peux pas rester en apprentissage sans contrat. Vois avec ton école les solutions : continuer sous un autre statut quand c'est possible, viser un contrat de professionnalisation, ou une rentrée décalée en janvier ou février.",
+        a: "Tu ne peux pas rester en apprentissage sans contrat, mais tu peux encore en signer un plus tard, s'il dure au moins 6 mois et si ton école est d'accord. Vois avec ton école les solutions : continuer sous un autre statut quand c'est possible, viser un contrat de professionnalisation, ou une rentrée décalée en janvier ou février.",
       },
     ],
     sources: [

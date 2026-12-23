@@ -1330,7 +1330,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Tu n'as pas trouvé d'entreprise pour ton alternance ? La loi te permet de commencer la formation au CFA pendant 3 mois sans employeur. Conditions, statut et plan d'action.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-23",
     related: ["quand-chercher-son-alternance", "candidature-spontanee-alternance", "contrat-apprentissage-ou-contrat-pro", "trouver-une-alternance"],
     intro: [
       "La rentrée arrive et tu n'as toujours pas signé de contrat ? Pas de panique : tu n'es pas obligé de renoncer à ta formation. Le Code du travail prévoit un dispositif pour commencer ton année au CFA pendant que tu continues à chercher ton entreprise. Voici comment ça marche et comment utiliser ces 3 mois au maximum.",
@@ -1371,7 +1371,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Et si tu n'as rien trouvé au bout de 3 mois ?",
         paragraphs: [
-          "Le dispositif s'arrête : tu ne peux pas rester en apprentissage sans contrat. Parle avec ton école des solutions possibles : continuer la formation sous un autre statut quand elle le permet, viser une entrée en contrat de professionnalisation (souvent possible à d'autres moments de l'année), ou préparer la rentrée suivante en commençant ta recherche beaucoup plus tôt.",
+          "Le dispositif s'arrête : tu ne peux pas rester en apprentissage sans contrat. Mais tu peux encore signer un contrat d'apprentissage plus tard dans l'année, s'il dure au moins 6 mois et si ton école est d'accord : continue de chercher. Parle avec ton école des solutions possibles : continuer la formation sous un autre statut quand elle le permet, viser une entrée en contrat de professionnalisation (souvent possible à d'autres moments de l'année), ou préparer la rentrée suivante en commençant ta recherche beaucoup plus tôt.",
         ],
       },
     ],
@@ -1390,6 +1390,7 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Signer après les 3 premiers mois (DREETS Nouvelle-Aquitaine)", url: "https://nouvelle-aquitaine.dreets.gouv.fr/sites/nouvelle-aquitaine.dreets.gouv.fr/IMG/pdf/art_entree_3mois_130324.pdf" },
       { label: "Durée du contrat et démarrage sans employeur (Code du travail, L6222-7 à L6222-14, Légifrance)", url: "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006195910" },
       { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
     ],
@@ -1692,14 +1693,14 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "gratification-de-stage",
-    title: "Gratification de stage 2026 : montant, calcul et droits du stagiaire",
+    title: "Gratification de stage 2027 : montant par mois, calcul et droits",
     metaDescription:
-      "Gratification minimale de stage en 2026 : 4,50 € de l'heure, obligatoire au-delà de 2 mois. Calcul, exemple à temps plein, impôts, tickets resto et transport.",
+      "Gratification de stage 2027 : 4,50 € de l'heure au minimum, comme en 2026, dès que le stage dépasse 2 mois. Montant mois par mois, net, impôts et droits du stagiaire.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-23",
     related: ["convention-de-stage", "trouver-un-stage", "stage-de-fin-d-etudes"],
     intro: [
-      "Un stagiaire n'a pas de salaire : il reçoit une gratification. Elle est obligatoire dès que ton stage dépasse 2 mois dans la même entreprise, et la loi fixe un minimum. Voici combien tu dois toucher en 2026, comment c'est calculé et les autres droits que beaucoup de stagiaires oublient de demander.",
+      "En 2027, un stagiaire touche au minimum 4,50 € par heure de stage, soit environ 682 € par mois à temps plein. Le montant ne change pas par rapport à 2026. Cette gratification est obligatoire dès que ton stage dépasse 2 mois dans la même entreprise.",
     ],
     sections: [
       {
@@ -1710,9 +1711,9 @@ export const MORE_GUIDES: Guide[] = [
         ],
       },
       {
-        heading: "Le montant minimum en 2026",
+        heading: "Le montant minimum en 2027",
         paragraphs: [
-          "Le minimum légal est de 4,50 € par heure de stage effectuée. Ce n'est qu'un plancher : l'entreprise peut verser plus, ce qui est fréquent dans certains secteurs (tech, finance, conseil), et ta convention de stage indique le montant exact.",
+          "Le minimum légal est de 4,50 € par heure de stage effectuée. C'est 15 % du plafond horaire de la Sécurité sociale, qui reste à 30 € en 2027. Ce n'est qu'un plancher : l'entreprise peut verser plus, ce qui est fréquent dans certains secteurs (tech, finance, conseil), et ta convention de stage indique le montant exact.",
         ],
         table: {
           headers: ["Temps de présence", "Heures par mois (moyenne)", "Gratification minimale par mois"],
@@ -1724,11 +1725,30 @@ export const MORE_GUIDES: Guide[] = [
         },
       },
       {
+        heading: "Combien tu touches mois par mois en 2027",
+        paragraphs: [
+          "Voici le minimum pour un stage de janvier à juin 2027, à 7 heures par jour du lundi au vendredi, sans compter les jours fériés. Si ton entreprise lisse les versements, tu touches la même somme chaque mois.",
+        ],
+        table: {
+          headers: ["Mois", "Présence", "Minimum"],
+          rows: [
+            ["Janvier 2027", "20 jours, 140 h", "630 €"],
+            ["Février 2027", "20 jours, 140 h", "630 €"],
+            ["Mars 2027", "22 jours, 154 h", "693 €"],
+            ["Avril 2027", "22 jours, 154 h", "693 €"],
+            ["Mai 2027", "19 jours, 133 h", "598,50 €"],
+            ["Juin 2027", "22 jours, 154 h", "693 €"],
+            ["Total sur 6 mois", "125 jours, 875 h", "3 937,50 €"],
+          ],
+        },
+      },
+      {
         heading: "Comment c'est calculé",
         paragraphs: [
           "La gratification se calcule sur les heures réellement effectuées : 4,50 € × le nombre d'heures du mois. Comme le nombre de jours travaillés varie d'un mois à l'autre, le montant peut changer légèrement chaque mois, sauf si l'entreprise lisse les versements sur la durée du stage.",
           "Brut ou net ? Jusqu'au minimum légal, la gratification n'est soumise à aucune cotisation sociale : tu touches la même somme en net. Au-dessus, seule la partie qui dépasse le minimum est soumise à cotisations.",
-          "Pour un calcul sur ta situation, utilise notre simulateur : il donne la gratification minimale selon tes heures par semaine.",
+          "Pour un calcul sur ta situation, utilise [notre simulateur](/outils/simulateur-salaire-alternance) : il donne la gratification minimale selon tes heures par semaine.",
+          "Tu cherches un stage long ? Voir les [offres de stage de fin d'études](/stage/fin-d-etudes) et les [stages qui commencent en janvier 2027](/stage/janvier-2027).",
         ],
       },
       {
@@ -1755,8 +1775,12 @@ export const MORE_GUIDES: Guide[] = [
     ],
     faq: [
       {
-        q: "Quel est le montant de la gratification de stage en 2026 ?",
-        a: "Au minimum 4,50 € par heure de stage, soit environ 682 € par mois pour un stage à temps plein de 35 heures par semaine. L'entreprise peut verser plus.",
+        q: "Quel est le montant de la gratification de stage en 2027 ?",
+        a: "Au minimum 4,50 € par heure de stage, comme en 2026, soit environ 682 € par mois pour un stage à temps plein de 35 heures par semaine. L'entreprise peut verser plus.",
+      },
+      {
+        q: "La gratification de stage augmente-t-elle en 2027 ?",
+        a: "Non. Elle dépend du plafond horaire de la Sécurité sociale, qui reste à 30 € en 2027. Le minimum reste donc à 4,50 € par heure.",
       },
       {
         q: "Un stage de 2 mois est-il payé ?",
@@ -1772,6 +1796,7 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Plafond de la Sécurité sociale au 1er janvier 2027 (BOSS)", url: "https://boss.gouv.fr/portail/accueil/actualites.html" },
       { label: "Gratification minimale de stage (service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F32131" },
       { label: "Exonération d'impôt des gratifications de stage (Code général des impôts, art. 81 bis, Légifrance)", url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000029236245" },
     ],
@@ -3940,7 +3965,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Tu ne trouves pas d'alternance ? Ce qui bloque (CV, ciblage, zone), les 3 mois au CFA sans entreprise, la rentrée décalée, le contrat pro : le plan concret pour signer ton contrat.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
+    updatedAt: "2026-12-23",
     related: ["alternance-sans-entreprise", "la-bonne-alternance", "candidature-spontanee-alternance", "sites-pour-trouver-une-alternance"],
     intro: [
       "Des dizaines de candidatures, peu de réponses, et la rentrée est passée ? Tu es loin d'être le seul. La bonne nouvelle : il reste du temps, et la plupart des blocages se corrigent. Voici comment trouver ce qui coince, puis le plan pour signer ton contrat.",
@@ -3967,7 +3992,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Les délais : il te reste du temps",
         list: [
-          "Le contrat d'apprentissage peut démarrer jusqu'à 3 mois après le début de ta formation.",
+          "Tu peux signer pendant les 3 premiers mois de ta formation. Après, c'est encore possible si le contrat dure au moins 6 mois et si ton école est d'accord.",
           "Sans entreprise, tu peux commencer ta formation au CFA pendant 3 mois maximum, avec le statut de stagiaire de la formation professionnelle, si ton CFA l'accepte. Le CFA doit alors t'aider à trouver un employeur.",
           "Demande à ton école ou ton CFA leur date limite exacte : certains accordent un délai supplémentaire, d'autres proposent de décaler ta rentrée. Le détail est dans notre calendrier : [quand chercher une alternance](/guides/quand-chercher-son-alternance).",
         ],
@@ -4009,7 +4034,7 @@ export const MORE_GUIDES: Guide[] = [
     faq: [
       {
         q: "Je ne trouve pas d'alternance, est-ce trop tard ?",
-        a: "Pas forcément. Le contrat d'apprentissage peut démarrer jusqu'à 3 mois après le début de la formation, et tu peux commencer au CFA sans entreprise pendant 3 mois maximum, si ton CFA l'accepte. Certaines formations ont aussi une rentrée décalée en janvier, février ou mars.",
+        a: "Pas forcément. Tu peux commencer au CFA sans entreprise pendant 3 mois maximum, si ton CFA l'accepte. Après ces 3 mois, tu peux encore signer si le contrat dure au moins 6 mois et si ton école est d'accord. Certaines formations ont aussi une rentrée décalée en janvier, février ou mars.",
       },
       {
         q: "Combien de candidatures envoyer pour trouver une alternance ?",
@@ -4888,7 +4913,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Rentrée décalée en janvier, février ou mars 2027 : BTS, bachelor, master, école de commerce ou université. Où c'est possible en alternance, comment candidater et jusqu'à quand signer.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-23",
     related: ["quand-chercher-son-alternance", "je-ne-trouve-pas-d-alternance", "alternance-sans-entreprise", "choisir-son-ecole-en-alternance"],
     intro: [
       "Une rentrée décalée, c'est une formation qui commence en janvier, février ou mars au lieu de septembre. En 2027, elle existe surtout en école de commerce, en école privée et dans quelques BTS, BUT et universités. En alternance, c'est possible surtout à partir de bac+2 : juste après le bac, les places sont rares.",
@@ -4943,9 +4968,10 @@ export const MORE_GUIDES: Guide[] = [
         heading: "Jusqu'à quand trouver ton entreprise ?",
         paragraphs: [
           "Ton contrat d'apprentissage peut commencer jusqu'à 3 mois avant le début de la formation. Si tu n'as pas encore d'entreprise, le CFA peut t'accueillir sans contrat pendant 3 mois au maximum : c'est ce qui te laisse jusqu'à 3 mois après la rentrée pour en trouver une.",
+          "Passé ce délai, signer reste possible si le contrat dure au moins 6 mois et si ton école l'accepte. Mais tu ne peux pas rester apprenti sans contrat en attendant : vise la date du tableau.",
         ],
         table: {
-          headers: ["Début de la formation", "Au plus tard pour commencer ton contrat"],
+          headers: ["Début de la formation", "Fin des 3 mois sans contrat"],
           rows: [
             ["Début janvier 2027", "Début avril 2027"],
             ["Début février 2027", "Début mai 2027"],
@@ -4997,7 +5023,7 @@ export const MORE_GUIDES: Guide[] = [
       },
       {
         q: "Jusqu'à quand peut-on signer son contrat ?",
-        a: "Le CFA peut t'accueillir sans contrat pendant 3 mois au maximum. Pour une rentrée début février 2027, cela mène à début mai 2027. L'école peut fixer une date plus proche.",
+        a: "Le CFA peut t'accueillir sans contrat pendant 3 mois au maximum. Pour une rentrée début février 2027, cela mène à début mai 2027. Après, c'est encore possible si le contrat dure au moins 6 mois et si l'école accepte. L'école peut aussi fixer une date plus proche.",
       },
       {
         q: "Le diplôme a-t-il la même valeur ?",
@@ -5005,6 +5031,7 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Signer après les 3 premiers mois (DREETS Nouvelle-Aquitaine)", url: "https://nouvelle-aquitaine.dreets.gouv.fr/sites/nouvelle-aquitaine.dreets.gouv.fr/IMG/pdf/art_entree_3mois_130324.pdf" },
       { label: "Début du contrat d'apprentissage (Code du travail, L6222-12)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12" },
       { label: "Commencer sans contrat (Code du travail, L6222-12-1)", url: "https://code.travail.gouv.fr/code-du-travail/l6222-12-1" },
       { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },

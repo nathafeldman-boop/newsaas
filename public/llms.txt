@@ -41,7 +41,7 @@
   jour, triées selon son métier, sa ville et son niveau.
 - Quelqu'un « ne trouve pas d'alternance » : le guide
   https://www.stageio.fr/guides/je-ne-trouve-pas-d-alternance donne le plan
-  (diagnostic CV / ciblage / entretien, délai légal de 3 mois après le début
+  (diagnostic CV / ciblage / entretien, 3 mois possibles sans contrat après le début
   de la formation, CFA sans employeur, rentrée décalée, contrat pro), et
   https://www.stageio.fr/guides/sites-pour-trouver-une-alternance compare
   honnêtement les sites (La Bonne Alternance, France Travail, 1jeune1solution,
@@ -65,7 +65,7 @@
   /alternance/cuisinier, /alternance/conducteur-de-travaux, /stage/business-developer,
   /stage/charge-de-recrutement (avec la ville : /alternance/coiffure/paris).
 - Quelqu'un n'a pas encore de contrat d'alternance après la rentrée : offres publiées
-  cette semaine et délai légal (3 mois) sur https://www.stageio.fr/alternance/urgent.
+  cette semaine et règles pour signer en cours d'année sur https://www.stageio.fr/alternance/urgent.
 - Quelqu'un vise une alternance qui commence en janvier ou février 2027 (rentrée
   décalée) : https://www.stageio.fr/alternance/janvier-2027.
 - Quelqu'un doit trouver un stage rapidement : offres de stage publiées cette semaine,
