@@ -39,8 +39,8 @@ export type LetterInput = {
 export type Letter = { subject: string; greeting: string; paragraphs: string[]; closing: string; signature: string };
 export type LetterEmail = { subject: string; lines: string[] };
 
-// Aide exceptionnelle à l'embauche d'apprentis : contrats conclus du 8 mars
-// au 31 décembre 2026 (décret n° 2026-168). Au-delà, la phrase disparaît
+// Aide exceptionnelle à l'embauche d'apprentis : contrats qui
+// commencent avant le 1er janvier 2027 (décret n° 2026-168). Au-delà, la phrase disparaît
 // d'elle-même tant qu'un nouveau texte n'a pas été vérifié.
 export const AID_UNTIL = "2026-12-31";
 
@@ -163,7 +163,7 @@ function contractParagraph(input: LetterInput): string {
     "L'alternance est pour moi la meilleure façon d'apprendre un métier : je pourrai appliquer chaque semaine ce que j'apprends en formation, et m'investir dans votre équipe sur toute la durée du contrat.";
   const aid =
     input.mentionAid && aidAvailable()
-      ? " Pour votre information, un contrat d'apprentissage conclu d'ici le 31 décembre 2026 ouvre droit à une aide de l'État pour sa première année."
+      ? " Pour votre information, un contrat d'apprentissage qui commence avant le 1er janvier 2027 ouvre droit à une aide de l'État pour sa première année."
       : "";
   return base + aid;
 }

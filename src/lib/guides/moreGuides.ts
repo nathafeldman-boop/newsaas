@@ -1,9 +1,13 @@
 import type { Guide } from "@/lib/guides/guidesData";
-import { APPRENTICE_RATES, PRO_RATES, SMIC_MONTHLY_GROSS, formatEuros, formatPercent, round2 } from "@/lib/salary/legalRates";
+import { APPRENTICE_RATES, PRO_RATES, SMIC_HOURLY_GROSS, SMIC_MONTHLY_GROSS, formatEuros, formatPercent, round2 } from "@/lib/salary/legalRates";
 
 // Montants tirés des barèmes du code (jamais recopiés à la main) : ils
 // suivent automatiquement une revalorisation du SMIC.
 const smicShare = (rate: number) => formatEuros(round2(SMIC_MONTHLY_GROSS * rate), 0);
+// Prime d'activité des apprentis et étudiants : 55 % du SMIC horaire × 169 h
+// (article R842-2 du Code de la sécurité sociale ; service-public F33375).
+const ACTIVITY_BONUS_MIN = formatEuros(round2(0.55 * SMIC_HOURLY_GROSS * 169));
+const MOBILI_JEUNE_MAX = formatEuros(round2(SMIC_MONTHLY_GROSS * 1.2));
 // Heure brute au minimum légal (35 h = 151,67 h par mois) : normale, +25 %, +50 %.
 const overtimeRow = (rate: number) => [1, 1.25, 1.5].map((m) => formatEuros(round2(((SMIC_MONTHLY_GROSS * rate) / 151.67) * m)));
 
@@ -576,7 +580,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Pendant les 45 premiers jours, après, par accord, par démission avec le médiateur ou par licenciement : toutes les façons de rompre un contrat d'apprentissage, les délais à respecter et deux modèles de lettre.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
+    updatedAt: "2026-12-23",
     intro: [
       "Ton alternance ne se passe pas comme prévu ? Un contrat d'apprentissage peut être rompu, mais les règles changent complètement selon que tu es dans les 45 premiers jours ou après. Voici les cas possibles.",
     ],
@@ -588,10 +592,11 @@ export const MORE_GUIDES: Guide[] = [
         ],
       },
       {
-        heading: "Après 45 jours : 3 façons de rompre",
+        heading: "Après 45 jours : 4 façons de rompre",
         list: [
           "D'un commun accord : toi et l'employeur signez une rupture écrite, sans préavis. C'est la solution la plus simple si vous êtes d'accord.",
           "Par ta démission : tu dois d'abord saisir le médiateur de l'apprentissage (chambre consulaire : CCI, chambre de métiers ou chambre d'agriculture), puis informer ton employeur au moins 5 jours calendaires après cette saisine ; la rupture intervient au plus tôt 7 jours calendaires après que l'employeur a été informé.",
+          "Parce que tu as obtenu ton diplôme avant la fin du contrat : tu préviens ton employeur par écrit au moins 1 mois à l'avance.",
           "Par licenciement : seulement pour faute grave, force majeure, inaptitude constatée par la médecine du travail, ou exclusion définitive de ton CFA.",
         ],
       },
@@ -644,6 +649,7 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
       { label: "Rompre un contrat d'apprentissage (Éditions Tissot)", url: "https://www.editions-tissot.fr/guide/rupture-contrat-apprentissage" },
       { label: "Rupture d'un contrat d'apprentissage (CIDJ)", url: "https://www.cidj.com/etudes-formations-alternance/alternance/rupture-d-un-contrat-d-apprentissage" },
       { label: "Contrat d'apprentissage (justice.fr)", url: "https://www.justice.fr/fiche/contrat-apprentissage" },
@@ -655,7 +661,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Mobili-Jeune, prime d'activité, APL, carte d'étudiant des métiers, aides régionales… Les aides auxquelles un alternant a droit en 2026, et la fin de l'aide de 500 € au permis.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-23",
     intro: [
       "Être alternant, c'est être payé, mais pas toujours assez pour un loyer, des transports et parfois deux villes. Plusieurs aides existent encore en 2026, et une aide très connue a disparu. Le point complet.",
     ],
@@ -669,13 +675,13 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Mobili-Jeune : jusqu'à 100 € par mois pour ton loyer",
         paragraphs: [
-          "Proposée par Action Logement aux alternants de moins de 30 ans, elle prend en charge une partie de ton loyer, jusqu'à 100 € par mois, en complément de l'APL. Condition principale : un salaire brut qui ne dépasse pas 120 % du SMIC. La demande se fait en ligne sur le site d'Action Logement.",
+          `Proposée par Action Logement aux alternants de moins de 30 ans, elle prend en charge une partie de ton loyer, jusqu'à 100 € par mois, en complément de l'APL. Condition principale : un salaire brut qui ne dépasse pas 120 % du SMIC (${MOBILI_JEUNE_MAX} par mois), dans une entreprise privée non agricole, et un logement à plus de 70 km ou 40 minutes de ton ancienne adresse (ou deux loyers en même temps). La demande se fait en ligne sur le site d'Action Logement, entre 3 mois avant et 5 mois après le début du contrat.`,
         ],
       },
       {
         heading: "La prime d'activité, dès 18 ans",
         paragraphs: [
-          "Les alternants de 18 ans et plus y ont droit si leur salaire net dépasse 78 % du SMIC net pendant trois mois consécutifs (c'est souvent le cas à partir de la 2e ou 3e année, ou en contrat pro). La demande se fait sur le site de la CAF, avec une déclaration de ressources tous les trois mois.",
+          `Un apprenti de plus de 18 ans y a droit si son salaire (montant net social, en bas de la fiche de paie) dépasse ${ACTIVITY_BONUS_MIN} par mois, et ce pendant chacun des trois derniers mois. Au salaire minimum légal, c'est le cas en 3e année ou à partir de 26 ans ; avant, seulement si ton entreprise paie plus que le minimum. En contrat pro, fais la simulation sur caf.fr. La demande se fait sur le site de la CAF, avec une déclaration de ressources tous les trois mois.`,
         ],
       },
       {
@@ -701,7 +707,7 @@ export const MORE_GUIDES: Guide[] = [
       },
       {
         q: "Un alternant peut-il toucher la prime d'activité ?",
-        a: "Oui, à partir de 18 ans, si son salaire net dépasse 78 % du SMIC net pendant trois mois consécutifs.",
+        a: `Oui, un apprenti de plus de 18 ans y a droit si son salaire net social dépasse ${ACTIVITY_BONUS_MIN} par mois pendant chacun des trois derniers mois.`,
       },
       {
         q: "Qui peut demander Mobili-Jeune ?",
@@ -710,8 +716,8 @@ export const MORE_GUIDES: Guide[] = [
     ],
     sources: [
       { label: "Fin de l'aide au permis pour les apprentis (En Voiture Simone)", url: "https://www.envoituresimone.com/fin-de-laide-apprentis" },
-      { label: "Mobili-Jeune (aides-sociales.com)", url: "https://aides-sociales.com/aides/mobili-jeune" },
-      { label: "Prime d'activité des étudiants et alternants (L'Étudiant)", url: "https://www.letudiant.fr/lifestyle/aides-financieres/les-etudiants-sont-ils-eligibles-a-la-prime-dactivite.html" },
+      { label: "Aide Mobili-Jeune (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F33173" },
+      { label: "Prime d'activité : étudiant, stagiaire, apprenti (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F33375" },
     ],
   },
   {
@@ -2521,7 +2527,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Fin de contrat d'apprentissage ou de professionnalisation : as-tu droit au chômage (ARE) ? Conditions, démarches, montant et ce qui change si le contrat est rompu avant la fin.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
+    updatedAt: "2026-12-23",
     related: ["rupture-contrat-apprentissage", "aides-alternants", "contrat-apprentissage-ou-contrat-pro"],
     intro: [
       "Bonne nouvelle : en alternance, tu es salarié. À la fin de ton contrat d'apprentissage ou de professionnalisation, tu peux donc toucher l'allocation chômage (l'ARE, allocation d'aide au retour à l'emploi), à condition de remplir les mêmes conditions que les autres salariés. Voici lesquelles et comment t'y prendre.",
@@ -2530,7 +2536,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Les conditions pour toucher le chômage",
         list: [
-          "Avoir travaillé au moins 6 mois (130 jours ou 910 heures) au cours des 24 derniers mois. Tes périodes d'alternance comptent, y compris les jours de cours : tu es sous contrat de travail.",
+          "Avoir travaillé au moins 5 mois (108 jours ou 758 heures) au cours des 24 derniers mois si tu n'as jamais touché le chômage : c'est la règle pour un premier droit, pour les contrats terminés depuis le 1er avril 2026. Si tu l'as déjà touché dans les 20 dernières années, il faut 6 mois (130 jours ou 910 heures). Tes périodes d'alternance comptent, y compris les jours de cours : tu es sous contrat de travail.",
           "Avoir perdu ton emploi de façon involontaire : la fin normale d'un contrat à durée déterminée (c'est le cas de la plupart des contrats d'alternance) en fait partie.",
           "T'inscrire comme demandeur d'emploi à France Travail dans les 12 mois qui suivent la fin du contrat.",
           "Être à la recherche active d'un emploi.",
@@ -2539,7 +2545,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Et si le contrat a été rompu avant la fin ?",
         paragraphs: [
-          "Tout dépend de qui est à l'origine de la rupture. Un licenciement ouvre en principe des droits ; une démission non, sauf cas de démission considérée comme légitime par l'assurance chômage. Pour une rupture d'un commun accord, renseigne-toi directement auprès de France Travail avant de signer : c'est le seul à pouvoir te dire si tu seras indemnisé.",
+          "Tout dépend de qui est à l'origine de la rupture. Une rupture par l'employeur ou d'un commun accord ouvre droit au chômage si tu remplis les autres conditions ; une démission non, sauf cas de démission considérée comme légitime par l'assurance chômage. En cas de doute, demande à France Travail avant de signer.",
           "Rappel : pendant les 45 premiers jours de formation en entreprise, le contrat d'apprentissage peut être rompu librement par toi ou par l'employeur. Après, les règles de rupture sont encadrées (voir notre guide sur la rupture du contrat d'apprentissage).",
         ],
       },
@@ -2581,7 +2587,7 @@ export const MORE_GUIDES: Guide[] = [
       },
       {
         q: "Un apprenti a-t-il droit au chômage à la fin de son contrat ?",
-        a: "Oui. L'apprenti est un salarié : s'il a travaillé au moins 6 mois au cours des 24 derniers mois et que son contrat est arrivé à son terme, il peut toucher l'allocation chômage après s'être inscrit à France Travail.",
+        a: "Oui. L'apprenti est un salarié : s'il a travaillé au moins 5 mois au cours des 24 derniers mois (6 mois s'il a déjà touché le chômage dans les 20 dernières années) et que son contrat est arrivé à son terme, il peut toucher l'allocation chômage après s'être inscrit à France Travail.",
       },
       {
         q: "Les jours de cours au CFA comptent-ils pour le chômage ?",
@@ -2593,6 +2599,8 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Quels droits au chômage après un contrat d'alternance ? (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/actualites/A17653" },
+      { label: "Premier droit au chômage : 5 mois de travail depuis le 1er avril 2026 (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/actualites/A18888" },
       { label: "Conditions pour avoir droit aux allocations chômage (Unédic)", url: "https://www.unedic.org/l-assurance-chomage-et-vous/demandeur-d-emploi-ou-salarie/mon-indemnisation/quelles-sont-les-conditions-pour-avoir-droit-aux-allocations-chomage" },
       { label: "Ai-je droit à l'allocation chômage (ARE) ? (France Travail)", url: "https://www.francetravail.fr/candidat/mes-droits-aux-aides-et-allocati/lessentiel-a-savoir-sur-lallocat/ai-je-droit-a-lallocation-chomag.html" },
     ],
@@ -3593,7 +3601,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Malade pendant ton alternance ? Les démarches sous 48 heures, qui prévenir (employeur et CFA), les indemnités journalières, le maintien de salaire et ce qui se passe pour tes cours.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-23",
     related: ["conges-alternant", "rupture-contrat-apprentissage", "temps-de-travail-apprenti"],
     intro: [
       "En alternance, tu es salarié : en cas de maladie, tu as les mêmes droits que les autres salariés. Mais tu as deux « employeurs » à prévenir, l'entreprise et le CFA. Voici quoi faire, et ce que tu toucheras.",
@@ -3606,6 +3614,8 @@ export const MORE_GUIDES: Guide[] = [
           "Envoie les volets 1 et 2 à ta CPAM si le médecin ne l'a pas fait en ligne.",
           "Envoie le volet 3 à ton employeur, et une copie à ton CFA ou à ton école.",
           "Préviens aussi ton tuteur et ton CFA dès le premier jour, par message ou par mail.",
+          "Arrêt sur papier : seul le formulaire sécurisé original est accepté par l'Assurance maladie, pas une photocopie ni un scan.",
+          "Depuis le 1er septembre 2026, un premier arrêt est limité à 31 jours et chaque prolongation à 62 jours, sauf si le médecin justifie une durée plus longue. En téléconsultation, c'est en principe 3 jours maximum.",
         ],
       },
       {
@@ -3646,17 +3656,18 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Arrêt maladie : démarches du salarié (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F303" },
       { label: "Contrat d'apprentissage (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2918" },
       { label: "Arrêt maladie : indemnités journalières (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F3053" },
     ],
   },
   {
     slug: "aides-embauche-apprenti",
-    title: "Aides à l'embauche d'un apprenti en 2026 : l'argument pour convaincre une entreprise",
+    title: "Aides à l'embauche d'un apprenti (2026-2027) : l'argument pour convaincre une entreprise",
     metaDescription:
       "Jusqu'à 4 500 € pour un BTS, 2 000 € pour une licence ou un master : les aides 2026 versées à l'employeur qui embauche un apprenti. Montants, conditions, et comment t'en servir pour décrocher ton contrat.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-23",
     related: ["candidature-spontanee-alternance", "alternance-sans-entreprise", "contrat-apprentissage-ou-contrat-pro"],
     intro: [
       "Beaucoup de petites entreprises hésitent à prendre un apprenti parce qu'elles pensent que ça coûte cher. Or l'État verse une aide à l'employeur la première année du contrat : de quoi couvrir une bonne partie de ton salaire. Si tu connais ces montants, tu as un argument concret à glisser dans ta candidature ou en entretien.",
@@ -3665,7 +3676,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "L'aide exceptionnelle 2026",
         paragraphs: [
-          "Pour les contrats d'apprentissage conclus entre le 8 mars et le 31 décembre 2026, l'État verse à l'employeur une aide exceptionnelle au titre de la première année du contrat (décret n° 2026-168 du 6 mars 2026). Son montant dépend de la taille de l'entreprise et du niveau du diplôme que tu prépares.",
+          "Pour les contrats d'apprentissage conclus depuis le 8 mars 2026 et qui commencent avant le 1er janvier 2027, l'État verse à l'employeur une aide exceptionnelle au titre de la première année du contrat (décret n° 2026-168 du 6 mars 2026). Son montant dépend de la taille de l'entreprise et du niveau du diplôme que tu prépares.",
         ],
         table: {
           headers: ["Diplôme préparé", "Entreprise de moins de 250 salariés", "Entreprise de 250 salariés et plus"],
@@ -3678,18 +3689,26 @@ export const MORE_GUIDES: Guide[] = [
         },
       },
       {
+        heading: "Et pour un contrat qui commence en 2027 ?",
+        list: [
+          "Jusqu'au bac (CAP, BP, bac pro), dans une entreprise de moins de 250 salariés : rien ne change. L'aide unique, jusqu'à 5 000 € la première année, est inscrite dans le Code du travail sans date de fin.",
+          "Au-dessus du bac (BTS, licence, master), ou dans une entreprise de 250 salariés et plus : le gouvernement prévoit de reconduire l'aide en 2027 avec les mêmes montants, mais le décret n'est pas encore publié (vérifié le 23 décembre 2026). Tant qu'il ne l'est pas, ne la présente pas comme acquise.",
+          "C'est la date de début du contrat qui compte, pas la date de signature.",
+        ],
+      },
+      {
         heading: "Les conditions à connaître",
         list: [
           "Seuls les contrats d'apprentissage sont concernés par cette aide, pas les contrats de professionnalisation.",
           "Les entreprises de 250 salariés et plus doivent en plus respecter des conditions sur la part d'alternants dans leur effectif.",
           "L'aide est versée chaque mois par l'État, après la transmission du contrat : l'employeur n'a pas de dossier séparé à monter.",
-          "Les montants changent souvent d'une année sur l'autre : vérifie toujours les règles en vigueur à la date de signature du contrat.",
+          "Les montants changent souvent d'une année sur l'autre : vérifie toujours les règles en vigueur à la date de début du contrat.",
         ],
       },
       {
         heading: "Comment t'en servir pour décrocher ton contrat",
         list: [
-          "Dans une candidature spontanée à une PME, ajoute une phrase : « Pour un contrat d'apprentissage en BTS, votre entreprise peut bénéficier d'une aide de l'État allant jusqu'à 4 500 € la première année. »",
+          "Dans une candidature spontanée à une PME, ajoute une phrase : « Pour un contrat d'apprentissage en bac pro, votre entreprise peut bénéficier d'une aide de l'État allant jusqu'à 5 000 € la première année. » Au-dessus du bac, vérifie d'abord que l'aide 2027 est publiée.",
           "En entretien, si le recruteur hésite sur le coût, rappelle que l'aide couvre une bonne partie de ton salaire la première année (calcule-le avec notre simulateur de salaire en alternance).",
           "Propose de faire simple : ton CFA s'occupe des démarches avec l'entreprise (contrat, financement de la formation par l'OPCO).",
           "Vise les petites entreprises : ce sont elles qui touchent les aides les plus élevées, et souvent elles n'y pensent pas.",
@@ -3698,8 +3717,12 @@ export const MORE_GUIDES: Guide[] = [
     ],
     faq: [
       {
+        q: "L'aide à l'embauche d'un apprenti continue-t-elle en 2027 ?",
+        a: "Jusqu'au bac et dans une entreprise de moins de 250 salariés, oui : l'aide unique (jusqu'à 5 000 €) n'a pas de date de fin. Pour les autres contrats qui commencent en 2027, la reconduction est annoncée aux mêmes montants, mais le décret n'était pas publié au 23 décembre 2026.",
+      },
+      {
         q: "Quel est le montant de l'aide à l'embauche d'un apprenti en 2026 ?",
-        a: "Pour les contrats conclus du 8 mars au 31 décembre 2026, jusqu'à 5 000 € jusqu'au bac, 4 500 € pour un bac+2 et 2 000 € au-delà dans une entreprise de moins de 250 salariés ; moins dans les grandes entreprises ; jusqu'à 6 000 € pour un apprenti reconnu travailleur handicapé.",
+        a: "Pour les contrats conclus depuis le 8 mars 2026 et commencés avant le 1er janvier 2027, jusqu'à 5 000 € jusqu'au bac, 4 500 € pour un bac+2 et 2 000 € au-delà dans une entreprise de moins de 250 salariés ; moins dans les grandes entreprises ; jusqu'à 6 000 € pour un apprenti reconnu travailleur handicapé.",
       },
       {
         q: "L'aide concerne-t-elle le contrat de professionnalisation ?",
@@ -3712,6 +3735,7 @@ export const MORE_GUIDES: Guide[] = [
     ],
     sources: [
       { label: "Décret n° 2026-168 du 6 mars 2026 relatif à l'aide exceptionnelle aux employeurs d'apprentis (Légifrance)", url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053634597" },
+      { label: "Aide unique aux employeurs d'apprentis, articles D6243-1 à D6243-4 du Code du travail (Légifrance)", url: "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006072050/LEGISCTA000018497856" },
       { label: "Aide exceptionnelle à l'embauche d'apprentis : publication du décret (Centre Inffo)", url: "https://www.centre-inffo.fr/site-droit-formation/actualites-droit/aide-exceptionnelle-a-lembauche-dapprentis-publication-du-decret" },
     ],
   },
@@ -4041,7 +4065,7 @@ export const MORE_GUIDES: Guide[] = [
           "La zone : ton entreprise et ton école peuvent être dans deux villes différentes, à condition que le rythme soit tenable.",
           "La taille d'entreprise : les PME et les associations reçoivent moins de candidatures que les grands groupes.",
           "Les métiers proches : en commerce, vise aussi la relation client ou l'assistanat commercial ; en communication, le marketing digital ou l'événementiel.",
-          "L'argument à l'employeur : pour un contrat d'apprentissage conclu entre le 8 mars et le 31 décembre 2026, l'État lui verse une aide pour la première année (voir notre guide sur les aides à l'embauche d'un apprenti). Beaucoup de petits patrons ne le savent pas, dis-le-leur.",
+          "L'argument à l'employeur : pour un apprenti qui prépare un diplôme jusqu'au bac, l'État verse aux entreprises de moins de 250 salariés une aide allant jusqu'à 5 000 € la première année. Au-dessus du bac, l'aide 2027 est annoncée mais pas encore publiée (voir notre guide sur les aides à l'embauche d'un apprenti). Beaucoup de petits patrons ne le savent pas, dis-le-leur.",
         ],
       },
       {
@@ -4257,7 +4281,7 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "La Bonne Alternance, France Travail, Indeed, HelloWork, LinkedIn, Welcome to the Jungle, JobTeaser, Stageio : ce que chaque site et chaque appli fait de mieux pour trouver ton alternance.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
+    updatedAt: "2026-12-23",
     related: ["je-ne-trouve-pas-d-alternance", "la-bonne-alternance", "stageio-ou-hellowork", "application-pour-trouver-un-stage"],
     intro: [
       "Il n'existe pas un seul bon site pour trouver une alternance : les offres sont éparpillées, et les meilleures opportunités ne sont pas toujours publiées. On est Stageio, donc on a un avis intéressé sur la question. Voici quand même, honnêtement, à quoi sert chaque site, et comment les combiner.",
@@ -4275,7 +4299,7 @@ export const MORE_GUIDES: Guide[] = [
             ["LinkedIn", "Les offres, mais surtout le réseau : contacter directement les recruteurs et les anciens de ton école.", "Oui (options payantes)"],
             ["Welcome to the Jungle", "Des pages entreprises très détaillées, surtout pour les startups et les entreprises du digital.", "Oui"],
             ["JobTeaser", "Les offres ciblées sur ton école, si elle y est abonnée.", "Oui, via ton école"],
-            ["Stageio", "Des offres de plusieurs sources (France Travail et Adzuna) réunies et mises à jour chaque jour, à swiper et triées selon ton profil, avec des pages par métier, ville et entreprise.", "Consultation gratuite ; Premium dès 9,99 €/mois, 20 € les 3 mois ou 40 € à vie pour candidater"],
+            ["Stageio", "Des offres de plusieurs sources (France Travail et Adzuna) réunies et mises à jour chaque jour, à swiper et triées selon ton profil, avec des pages par métier, ville et entreprise.", "Consultation gratuite ; Premium pour candidater : 20,79 €/mois, 35,20 € les 3 mois ou 80 € à vie (moins cher au prix de bienvenue, dès 9,99 €)"],
           ],
         },
       },
@@ -4319,7 +4343,7 @@ export const MORE_GUIDES: Guide[] = [
       },
       {
         q: "Stageio est-il gratuit ?",
-        a: "La consultation de toutes les offres est gratuite. Le Premium (à partir de 9,99 € par mois sans engagement, 20 € les 3 mois ou 40 € une fois pour un accès à vie) sert à liker les offres, candidater et avoir une lettre de motivation prête pour chaque offre, à partir de modèles écrits à la main, sans IA.",
+        a: "La consultation de toutes les offres est gratuite. Le Premium (20,79 € par mois sans engagement, 35,20 € les 3 mois ou 80 € une fois pour un accès à vie ; moins cher au prix de bienvenue, dès 9,99 €, pendant 10 minutes à la première visite de la page des prix) sert à liker les offres, candidater et avoir une lettre de motivation prête pour chaque offre, à partir de modèles écrits à la main, sans IA.",
       },
       {
         q: "Faut-il payer pour trouver une alternance ?",
@@ -4423,10 +4447,10 @@ export const MORE_GUIDES: Guide[] = [
     metaDescription:
       "Sur Parcoursup, les formations en apprentissage ont leurs propres vœux (10 en plus des 10 classiques), mais l'admission n'est définitive qu'avec un contrat signé. Comment ça marche et quand chercher ton entreprise.",
     publishedAt: "2026-10-08",
-    updatedAt: "2026-10-08",
+    updatedAt: "2026-12-23",
     related: ["quand-chercher-son-alternance", "bts-bachelor-master-alternance", "alternance-sans-entreprise", "choisir-son-ecole-en-alternance"],
     intro: [
-      "Beaucoup de BTS, de BUT et d'autres formations se font en apprentissage, et on y candidate sur Parcoursup comme pour le reste. Avec une différence de taille : être accepté par la formation ne suffit pas, il faut aussi une entreprise qui signe ton contrat. Voici comment marchent les vœux en apprentissage, d'après les règles de la session 2026, et pourquoi il faut chercher ton entreprise dès maintenant.",
+      "Beaucoup de BTS, de BUT et d'autres formations se font en apprentissage, et on y candidate sur Parcoursup comme pour le reste. Avec une différence de taille : être accepté par la formation ne suffit pas, il faut aussi une entreprise qui signe ton contrat. Voici comment marchent les vœux en apprentissage, avec les dates officielles de la session 2027, et pourquoi il faut chercher ton entreprise dès maintenant.",
     ],
     sections: [
       {
@@ -4442,16 +4466,17 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Le calendrier",
         paragraphs: [
-          "Le calendrier officiel de la session 2027 n'est pas encore publié : il sort sur parcoursup.gouv.fr en fin d'année. Pour te repérer, voici les dates de la session 2026, qui varient peu d'une année sur l'autre.",
+          "Voici les dates officielles de la session 2027 (arrêté du 10 décembre 2026). Bon à savoir : pour l'apprentissage, tu peux ajouter des vœux après le 11 mars. Chaque formation fixe sa propre date limite, au plus tard le 7 septembre 2027.",
         ],
         table: {
-          headers: ["Étape", "Session 2026", "Session 2027"],
+          headers: ["Étape", "Session 2027"],
           rows: [
-            ["Ouverture des inscriptions et des vœux", "19 janvier 2026", "mi-janvier 2027 (à confirmer)"],
-            ["Dernier jour pour formuler ses vœux", "12 mars 2026", "mi-mars 2027 (à confirmer)"],
-            ["Dossier complet et vœux confirmés", "1er avril 2026", "début avril 2027 (à confirmer)"],
-            ["Début des réponses", "2 juin 2026", "début juin 2027 (à confirmer)"],
-            ["Phase complémentaire", "à partir du 11 juin 2026", "juin 2027 (à confirmer)"],
+            ["Ouverture des inscriptions et des vœux", "lundi 18 janvier 2027"],
+            ["Dernier jour pour formuler ses vœux (hors apprentissage)", "jeudi 11 mars 2027"],
+            ["Dossier complet et vœux confirmés", "jeudi 1er avril 2027"],
+            ["Début des réponses", "mardi 1er juin 2027"],
+            ["Phase complémentaire", "du 10 juin au 9 septembre 2027"],
+            ["Fin de la phase principale", "samedi 10 juillet 2027"],
           ],
         },
       },
@@ -4479,8 +4504,12 @@ export const MORE_GUIDES: Guide[] = [
     ],
     faq: [
       {
+        q: "Peut-on ajouter un vœu en apprentissage après le 11 mars 2027 ?",
+        a: "Oui. La date limite du 11 mars ne s'applique pas aux formations en apprentissage : chacune fixe la sienne, au plus tard le 7 septembre 2027.",
+      },
+      {
         q: "Combien de vœux en apprentissage peut-on faire sur Parcoursup ?",
-        a: "Pour la session 2026, jusqu'à 10 vœux en apprentissage, en plus des 10 vœux en formation classique. Vérifie les règles 2027 sur parcoursup.gouv.fr quand le calendrier sera publié.",
+        a: "Jusqu'à 10 vœux en apprentissage pour la session 2027, en plus des 10 vœux en formation classique.",
       },
       {
         q: "Peut-on être accepté en apprentissage sans entreprise ?",
@@ -4496,10 +4525,10 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
-      { label: "Parcoursup (site officiel)", url: "https://www.parcoursup.gouv.fr/" },
+      { label: "Calendrier 2027 (Parcoursup, site officiel)", url: "https://www.parcoursup.gouv.fr/calendrier" },
+      { label: "Arrêté du 10 décembre 2026 relatif au calendrier 2027 (Légifrance)", url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055253305" },
       { label: "L'Étudiant : Parcoursup, comment s'inscrire dans une formation en apprentissage", url: "https://www.letudiant.fr/etudes/parcoursup/parcoursup-comment-s-inscrire-dans-une-formation-en-apprentissage.html" },
       { label: "Diplomeo : apprentissage sur Parcoursup 2026", url: "https://diplomeo.com/actualite-parcoursup_formations_apprentissage_tuto" },
-      { label: "Au Futur : Parcoursup 2026, le calendrier", url: "https://aufutur.fr/parcoursup/parcoursup-dates/" },
     ],
   },
   {
@@ -5230,16 +5259,37 @@ export const MORE_GUIDES: Guide[] = [
     slug: "stage-infirmier",
     title: "Stage infirmier en IFSI : durée, types de stages, indemnités et conseils",
     metaDescription:
-      "Les stages de la formation d'infirmier (IFSI) : 60 semaines sur 3 ans, 4 familles de stages, indemnités et frais de transport, portfolio, évaluation. Ce qu'il faut savoir pour réussir chaque stage.",
+      "Les stages de la formation d'infirmier (IFSI) : 66 semaines sur 3 ans depuis la réforme 2026, 4 types de stages, indemnités et frais de transport, portfolio, évaluation. Ce qu'il faut savoir pour réussir chaque stage.",
     publishedAt: "2026-12-06",
-    updatedAt: "2026-12-06",
+    updatedAt: "2026-12-23",
     related: ["aide-soignant-alternance", "premier-jour-en-entreprise", "rapport-de-stage"],
     intro: [
-      "La formation en soins infirmiers dure 3 ans et la moitié environ se passe en stage : environ 60 semaines au total, réparties sur les 6 semestres. Les terrains de stage sont choisis par ton IFSI pour que tu voies des situations de soins variées avant ton diplôme d'État.",
+      "La formation en soins infirmiers dure 3 ans et la moitié se passe en stage. Le programme a changé à la rentrée de septembre 2026 : si tu as commencé à partir de cette date, tu fais 66 semaines de stage ; si tu as commencé avant, tu restes sur l'ancien programme, avec 60 semaines. Les terrains de stage sont choisis par ton IFSI pour que tu voies des situations de soins variées avant ton diplôme d'État.",
     ],
     sections: [
       {
-        heading: "Les 4 familles de stages",
+        heading: "Entrée depuis septembre 2026 : 66 semaines et 4 types de stages",
+        list: [
+          "Soins en phase aiguë : une maladie physique ou psychique qui vient de se déclarer ou de s'aggraver.",
+          "Soins en situation stabilisée : l'état de la personne est stable, mais elle a besoin d'un suivi.",
+          "Soins primaires : maintenir ou améliorer la santé des gens, au plus près de chez eux, avec une équipe de premier recours.",
+          "Accompagnement de personnes vulnérables : handicap, dépendance, exclusion sociale.",
+        ],
+        paragraphs: [
+          "Tu passes au moins 5 semaines dans chaque type de stage. Deux terrains sont devenus obligatoires : au moins 5 semaines en psychiatrie et au moins 5 semaines en santé de l'enfant.",
+        ],
+        table: {
+          headers: ["Année", "Semaines de stage"],
+          rows: [
+            ["1re année", "12 semaines"],
+            ["2e année", "26 semaines"],
+            ["3e année", "28 semaines"],
+            ["Total", "66 semaines (2 310 heures)"],
+          ],
+        },
+      },
+      {
+        heading: "Entrée avant septembre 2026 : 60 semaines et 4 familles de stages",
         list: [
           "Soins de courte durée : services de médecine, chirurgie, urgences, à l'hôpital ou en clinique.",
           "Soins en santé mentale et en psychiatrie.",
@@ -5277,11 +5327,11 @@ export const MORE_GUIDES: Guide[] = [
     faq: [
       {
         q: "Combien de temps durent les stages en IFSI ?",
-        a: "Environ 60 semaines sur les 3 ans de formation, soit à peu près la moitié du temps. La durée de chaque stage varie selon le semestre, de quelques semaines à 10 semaines pour les plus longs.",
+        a: "66 semaines sur 3 ans si tu as commencé à partir de septembre 2026 (12 en 1re année, 26 en 2e, 28 en 3e). 60 semaines si tu as commencé avant. C'est la moitié de la formation.",
       },
       {
         q: "Peut-on choisir ses stages infirmiers ?",
-        a: "C'est l'IFSI qui attribue les terrains de stage, pour que chaque étudiant passe par les 4 familles. Beaucoup d'instituts laissent exprimer des vœux, surtout pour le stage de fin de formation.",
+        a: "C'est l'IFSI qui attribue les terrains de stage, pour que chaque étudiant passe par tous les types de stages demandés. Beaucoup d'instituts laissent exprimer des vœux, surtout pour le stage de fin de formation.",
       },
       {
         q: "Peut-on faire un stage infirmier à l'étranger ?",
@@ -5289,7 +5339,9 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
-      { label: "Arrêté du 31 juillet 2009 relatif au diplôme d'État d'infirmier (Légifrance)", url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000020961044" },
+      { label: "Arrêté du 20 février 2026 relatif au diplôme d'État d'infirmier, annexe III (Légifrance)", url: "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000053570499" },
+      { label: "La formation en soins infirmiers (ministère de la Santé)", url: "https://sante.gouv.fr/la-formation-en-soins-infirmiers" },
+      { label: "Arrêté du 31 juillet 2009, ancien programme (Légifrance)", url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000020961044" },
     ],
   },
 ];

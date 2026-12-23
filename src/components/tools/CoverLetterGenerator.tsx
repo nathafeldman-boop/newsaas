@@ -159,7 +159,7 @@ export function CoverLetterGenerator({ defaultContract }: { defaultContract: Let
         {input.contract === "alternance" && aidAvailable() && (
           <label className="mt-4 flex items-start gap-2" style={{ fontSize: 13 }}>
             <input type="checkbox" checked={input.mentionAid} onChange={(e) => set("mentionAid", e.target.checked)} />
-            <span>Rappeler à l&apos;employeur l&apos;aide de l&apos;État pour la 1re année (contrats conclus jusqu&apos;au 31/12/2026)</span>
+            <span>Rappeler à l&apos;employeur l&apos;aide de l&apos;État pour la 1re année (contrats qui commencent avant le 1er janvier 2027)</span>
           </label>
         )}
         <div className="mt-4 grid grid-cols-2 gap-3">

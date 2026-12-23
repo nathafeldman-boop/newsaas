@@ -114,7 +114,7 @@ export const COVER_LETTER_PAGES: Record<LetterContract, PageContent> = {
       },
       {
         q: "Faut-il parler de l'aide à l'embauche dans sa lettre ?",
-        a: "Une phrase peut convaincre une petite entreprise qui hésite : pour un contrat d'apprentissage conclu jusqu'au 31 décembre 2026, l'État verse une aide à l'employeur pour la première année.",
+        a: "Une phrase peut convaincre une petite entreprise qui hésite : pour un diplôme jusqu'au bac, l'État verse aux entreprises de moins de 250 salariés une aide allant jusqu'à 5 000 € la première année. Au-dessus du bac, vérifie d'abord que l'aide de l'année en cours est publiée.",
       },
     ],
     guides: [

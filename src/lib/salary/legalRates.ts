@@ -10,6 +10,7 @@
 //   cotisations exonérées jusqu'à 79 % du SMIC, CSG/CRDS totalement).
 // À mettre à jour à chaque revalorisation du SMIC (+ la date ci-dessous).
 export const LEGAL_RATES_UPDATED_AT = "2026-12-23";
+export const SMIC_HOURLY_GROSS = 12.51;
 export const SMIC_MONTHLY_GROSS = 1897.35;
 export const SMIC_EFFECTIVE_DATE = "1er décembre 2026";
 export const STAGE_HOURLY_MIN = 4.5;
