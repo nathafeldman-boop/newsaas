@@ -417,7 +417,7 @@ const cachedShard = unstable_cache(
     if (!shard) throw new Error(`Morceau d'index inconnu : ${name}`);
     return compactShard(await sharedIndex(type), shard);
   },
-  ["programmatic-index-v17"],
+  ["programmatic-index-v18"],
   // 5/12 (facture Vercel : ISR Writes 17,75 $) : 6 h au lieu de 1 h. Chaque
   // reconstruction réécrit des morceaux de 200 à 500 Ko et relit tout le
   // catalogue dans Supabase ; l'import SEO tourne toutes les 2 h.
