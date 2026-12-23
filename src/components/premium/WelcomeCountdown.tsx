@@ -210,7 +210,11 @@ export function UrgencyCard({
       </p>
     );
   }
-  const label = flash ? "Ton offre de l'email" : christmas ? "Ton prix de Noël" : "Ton prix de bienvenue";
+  const label = flash ? "Ton offre de l'email" : "Ton prix de bienvenue";
+  // Noël (23/12, Nathan) : le prix des 10 minutes est un cadeau, ensuite c'est le prix d'après Noël (le prix normal).
+  const gift = christmas && !flash;
+  const welcomePrice = prices.monthly.welcome.replace(" ", "\u00a0");
+  const regularPrice = prices.monthly.regular.replace(" ", "\u00a0");
   return (
     <div
       role="timer"
@@ -219,9 +223,9 @@ export function UrgencyCard({
       style={{ marginTop: 12, padding: "11px 14px", borderRadius: 16, background: "#b3261e", color: "#fff", boxShadow: "0 10px 22px rgba(179,38,30,0.22)" }}
     >
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.25 }}>{label} s&apos;arrête bientôt</div>
+        <div style={{ fontSize: 15, fontWeight: 800, lineHeight: 1.25 }}>{gift ? `🎁 Notre cadeau de Noël : ${welcomePrice}` : `${label} s'arrête bientôt`}</div>
         <div style={{ marginTop: 2, fontSize: 12.5, fontWeight: 600, lineHeight: 1.35 }}>
-          À zéro, le mois passe de {prices.monthly.welcome.replace(" ", "\u00a0")} à {prices.monthly.regular.replace(" ", "\u00a0")}.
+          {gift ? "À zéro, tu passes au prix d'après Noël :" : `À zéro, le mois passe de ${welcomePrice} à`} {regularPrice}{gift ? "/mois" : ""}.
         </div>
       </div>
       <div style={{ flexShrink: 0, fontFamily: "var(--font-heading)", fontSize: 30, fontWeight: 800, lineHeight: 1 }}>{clock}</div>

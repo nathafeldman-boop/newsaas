@@ -25,6 +25,7 @@ import { trustVariant } from "@/lib/ab/trust";
 import { PaywallSimple } from "@/components/premium/PaywallSimple";
 import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
 import { isChristmasTime } from "@/components/premium/ChristmasBanner";
+import { GiftUnwrap } from "@/components/premium/GiftUnwrap";
 import { requestNow } from "@/lib/applications/status";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { getPublicTestimonials } from "@/lib/reviews/publicStats";
@@ -229,6 +230,11 @@ export default async function PremiumPage({
     return funnel === "stageia" ? <StageiaPaywall offers={onlineOffers ?? null} trust={await getTrustCount().catch(() => 0)} /> : <JowblyPaywall offersOnline={onlineOffers ?? null} />;
   }
 
+  // Papier cadeau à l'ouverture (23/12) : seulement quand il y a un vrai cadeau derrière (prix de Noël en cours),
+  // pas aux moins de 15 ans, ni au retour du paiement ou après une erreur.
+  const christmas = isChristmasTime(requestNow());
+  const unwrap = onPaywall && christmas && (welcome?.active ?? false) && !under15 && !error && !retour;
+
   const pricing = (
             <PricingSelector
               userId={user.id}
@@ -381,6 +387,7 @@ export default async function PremiumPage({
         </div>
       ) : (
         <>
+          {unwrap && <GiftUnwrap />}
           <PaywallSimple
             fallbackHeadline={headline}
             preview={preview}
@@ -389,7 +396,7 @@ export default async function PremiumPage({
             welcomeActive={welcome?.active ?? false}
             flash={lifetimeOffer?.kind === "flash"}
             reviews={testimonials}
-            christmas={isChristmasTime(requestNow())}
+            christmas={christmas}
             calm={under15}
             prices={prices}
             members={members}

@@ -332,6 +332,36 @@ a:hover > .card, button:hover > .card,
   }
 }
 
+/* — papier cadeau qui s'ouvre sur la page des prix (23/12), 0,55 s — */
+.gift-wrap { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; perspective: 1100px; animation: gift-end 0.01s linear 0.56s forwards; }
+.gift-half {
+  position: absolute; top: -2%; bottom: -2%; width: 50.2%;
+  background-color: #8c0f1d;
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,0.2), rgba(255,255,255,0.1) 30%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.16)),
+    linear-gradient(180deg, transparent calc(50% - 31px), rgba(60,0,8,0.4) calc(50% - 27px), #8d5a1c calc(50% - 26px), #f0c878 calc(50% - 14px), #c98f3a 50%, #f3d08a calc(50% + 14px), #8d5a1c calc(50% + 26px), rgba(60,0,8,0.4) calc(50% + 27px), transparent calc(50% + 33px)),
+    radial-gradient(circle at 50% 50%, rgba(240,200,120,0.5) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 50% 50%, rgba(240,200,120,0.28) 0 1.4px, transparent 2px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  background-position: 0 0, 0 0, 0 0, 22px 22px;
+  will-change: transform;
+}
+.gift-left { left: 0; transform-origin: 0 50%; animation: gift-left 0.42s cubic-bezier(.6,.02,.3,1) 0.13s forwards; box-shadow: 8px 0 26px rgba(40,0,6,0.4); }
+.gift-right { right: 0; transform-origin: 100% 50%; animation: gift-right 0.42s cubic-bezier(.6,.02,.3,1) 0.13s forwards; box-shadow: -8px 0 26px rgba(40,0,6,0.4); }
+.gift-ribbon-v {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 52px; margin-left: -26px;
+  background: linear-gradient(90deg, #8d5a1c, #f0c878 25%, #c98f3a 50%, #f3d08a 76%, #8d5a1c);
+  box-shadow: 0 0 9px rgba(60,0,8,0.55);
+  animation: gift-ribbon 0.24s cubic-bezier(.6,0,.8,.4) 0.09s forwards;
+}
+.gift-bow { position: absolute; left: 50%; top: 50%; width: 260px; height: 202px; margin: -101px 0 0 -130px; filter: drop-shadow(0 12px 16px rgba(50,0,6,0.5)); animation: gift-bow 0.3s cubic-bezier(.4,0,.7,.4) 0.07s forwards; }
+@keyframes gift-left { to { transform: translateX(-104%) rotateY(38deg); } }
+@keyframes gift-right { to { transform: translateX(104%) rotateY(-38deg); } }
+@keyframes gift-ribbon { to { transform: translateY(-104%); } }
+@keyframes gift-bow { 28% { transform: scale(1.1); opacity: 1; } to { transform: translateY(-46vh) scale(1.25) rotate(10deg); opacity: 0; } }
+@keyframes gift-end { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .gift-wrap { display: none; } }
+
 /* — navigation — */
 .nav {
   display: flex; align-items: center; gap: var(--space-4);
