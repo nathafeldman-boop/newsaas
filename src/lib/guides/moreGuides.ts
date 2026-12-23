@@ -3164,40 +3164,75 @@ export const MORE_GUIDES: Guide[] = [
     slug: "stage-de-seconde",
     title: "Dates du stage de seconde 2027 : du 14 au 25 juin (obligatoire)",
     metaDescription:
-      "Stage de seconde 2026-2027 : obligatoire, 2 semaines d'observation du 14 au 25 juin 2027 pour tous les élèves de seconde générale et technologique. Où chercher, comment demander, quoi écrire, et les règles.",
+      "Stage de seconde 2027 : du 14 au 25 juin, 2 semaines obligatoires. Dates, dispenses, horaires, où chercher, et ce qui se passe si tu ne trouves pas.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
-    related: ["stage-de-3e", "candidature-spontanee-alternance", "mail-candidature-stage-alternance", "premier-jour-en-entreprise"],
+    updatedAt: "2026-12-23",
+    related: ["stage-de-3e", "demande-de-stage", "premier-jour-en-entreprise"],
     intro: [
-      "Depuis 2024, tous les élèves de seconde générale et technologique font un stage d'observation de 2 semaines en juin : du 14 au 25 juin 2027 pour les élèves de seconde de cette année. Le plus dur, c'est de trouver la structure qui t'accueille : les places partent vite. Voici comment t'y prendre, dès maintenant.",
+      "Le stage de seconde 2027 a lieu du lundi 14 au vendredi 25 juin 2027. Il dure 2 semaines et il est obligatoire pour tous les élèves de seconde générale et technologique. Voici les règles officielles, les seuls cas de dispense, où chercher, et ce qui se passe si tu ne trouves pas.",
     ],
     sections: [
       {
-        heading: "Les règles en bref",
+        heading: "Dates et règles du stage de seconde 2027",
         list: [
-          "Obligatoire pour tous les élèves de seconde générale et technologique.",
-          "2 semaines d'observation, en juin, à la fin de l'année de seconde. Les dates exactes sont fixées chaque année par le ministère : ton lycée te les donne.",
-          "Dans une entreprise, une association, une administration, un établissement public ou une collectivité.",
-          "Une convention de stage est signée entre ton lycée, la structure d'accueil et tes parents.",
-          "C'est un stage d'observation : tu découvres un métier et un milieu professionnel, tu n'es pas payé.",
-          "Tu peux le couper en deux : une semaine dans une structure, une semaine dans une autre.",
-          "Il peut aussi se faire à l'étranger : demande les conditions à ton lycée.",
+          "Dates : du 14 au 25 juin 2027 inclus, les mêmes dans toute la France, pendant les épreuves du bac.",
+          "Durée : 2 semaines à la suite. Tu peux faire une semaine dans un endroit et la deuxième dans un autre, si ton lycée est d'accord.",
+          "Qui : les élèves de seconde générale et technologique, dans le public et dans le privé sous contrat.",
+          "Où : une entreprise, une association, une administration, un établissement public ou une collectivité.",
+          "Papier obligatoire : une convention signée par ton lycée et la structure d'accueil, et par tes parents si tu es mineur.",
+          "Salaire : aucun. La structure n'a pas le droit de te payer pour ce stage.",
+          "Tu es en seconde professionnelle ? Ce stage ne te concerne pas : tes stages s'appellent des PFMP, voir [stage de bac pro](/stage-bac-pro).",
         ],
       },
       {
-        heading: "Où chercher",
+        heading: "Le stage de seconde est-il obligatoire ? Les 2 cas de dispense",
+        paragraphs: [
+          "Oui, il est obligatoire, même pour les sportifs de haut niveau, qui peuvent en revanche le faire à un autre moment de l'année de seconde.",
+          "Le ministère ne prévoit que deux cas de dispense :",
+        ],
         list: [
-          "La plateforme officielle 1élève1stage : les entreprises, associations et administrations qui s'engagent à accueillir des élèves de seconde y publient leurs places.",
-          "Ton entourage : parents, oncles et tantes, parents d'amis, voisins. C'est souvent le plus rapide, n'aie pas honte de demander.",
-          "Les commerces, mairies, cabinets, garages et entreprises près de chez toi : une demande en personne, polie et préparée, marche très bien.",
-          "Les grandes entreprises (enseignes, banques, industrie) : certaines publient des offres « stage de seconde » sur leur site carrières. Elles partent tôt.",
-          "Ton lycée : les professeurs principaux et le CDI ont parfois des listes de structures qui ont déjà accueilli des élèves.",
+          "Tu es en mobilité scolaire à l'étranger pendant ces deux semaines, avec un contrat d'études et l'accord de ton lycée.",
+          "Tu es en seconde STHR (hôtellerie-restauration) : tu fais déjà un stage obligatoire de 4 semaines dans l'année.",
+        ],
+      },
+      {
+        heading: "Où chercher ton stage de seconde",
+        list: [
+          "Ton entourage : parents, oncles et tantes, parents d'amis, voisins. N'aie pas honte de demander.",
+          "Les commerces, mairies, cabinets, garages et entreprises près de chez toi : passe en personne, avec ta lettre et tes dates.",
+          "La plateforme officielle 1élève1stage : des entreprises, associations et administrations y publient leurs places, et la convention peut s'y signer en ligne.",
+          "Les grandes entreprises : regarde les offres « stage de seconde » sur leur site carrières.",
+          "Ton lycée : demande à ton professeur principal et au CDI s'ils connaissent des structures qui ont déjà accueilli des élèves.",
         ],
       },
       {
         heading: "Quand chercher",
         paragraphs: [
-          "Le plus tôt possible : dès l'automne pour les grandes entreprises, au plus tard en début d'année civile pour avoir le choix. En mars, beaucoup de places sont déjà prises.",
+          "Dès maintenant. Tous les élèves de seconde cherchent pour les deux mêmes semaines : contacte tes premières structures en hiver, et relance poliment au bout d'une semaine sans réponse. Nos conseils : [comment relancer une candidature](/guides/relancer-candidature).",
+        ],
+      },
+      {
+        heading: "Tu n'as pas trouvé de stage : que se passe-t-il ?",
+        paragraphs: [
+          "Tu n'es pas dispensé pour autant : c'est ton lycée qui t'accueille, pour une semaine ou pour les deux, avec des activités de découverte des métiers. Il peut par exemple t'inscrire aux « stages de 2de connectés » de l'Onisep, en ligne.",
+          "Préviens ton professeur principal dès que tu vois que tu bloques, sans attendre juin.",
+        ],
+      },
+      {
+        heading: "Peut-on remplacer le stage de seconde ?",
+        list: [
+          "Par un stage à l'étranger : oui, si ton lycée donne son accord avant. Il faut une convention en français et les mêmes dates.",
+          "Par le BAFA : en juin 2026, le stage pratique du BAFA fait aux dates officielles comptait (pas la formation théorique). Pour 2027, le ministère ne l'a pas encore précisé : demande à ton lycée avant de t'inscrire.",
+          "Par un job d'été : un emploi n'est pas une séquence d'observation, et il ne figure pas dans les cas de dispense.",
+        ],
+      },
+      {
+        heading: "Les horaires autorisés",
+        list: [
+          "7 heures par jour et 35 heures par semaine au maximum.",
+          "Jamais avant 6 h ni après 20 h.",
+          "30 minutes de pause d'affilée dès 4 h 30 de présence dans la journée.",
+          "2 jours de repos à la suite chaque semaine. Venir un samedi est possible si l'activité le justifie.",
         ],
       },
       {
@@ -3215,33 +3250,42 @@ export const MORE_GUIDES: Guide[] = [
         heading: "Pendant le stage",
         list: [
           "Pose des questions : sur le métier, les études pour y arriver, ce qui plaît et ce qui est difficile. C'est le but du stage.",
-          "Prends des notes chaque jour : ton lycée te demandera souvent un compte rendu.",
-          "Profite-en pour demander un contact : la personne qui t'accueille pourra te reprendre plus tard pour un stage ou une alternance.",
+          "Tu peux participer à des activités prévues dans ta convention, mais jamais à des travaux dangereux.",
+          "Prends des notes chaque jour : ton lycée peut te demander un rapport ou un compte rendu.",
+          "Le dernier jour, remercie ton tuteur et garde son contact. Il pourra t'aider plus tard pour un autre stage.",
         ],
       },
       {
         heading: "Et après le bac ?",
         paragraphs: [
-          "Le stage de seconde est souvent la première expérience en entreprise. Plus tard, en BTS, BUT, licence ou école, tu feras des stages plus longs ou une alternance, payée cette fois. Les guides Stageio sont là pour ces étapes-là aussi.",
+          "En BTS, BUT, licence ou école, tu feras des stages plus longs, ou une alternance, payée cette fois : [quand chercher son alternance](/guides/quand-chercher-son-alternance).",
         ],
       },
     ],
     faq: [
       {
-        q: "Le stage de seconde est-il obligatoire ?",
-        a: "Oui : depuis 2024, tous les élèves de seconde générale et technologique doivent faire un stage d'observation de 2 semaines en juin.",
+        q: "Quelles sont les dates du stage de seconde en 2027 ?",
+        a: "Du 14 au 25 juin 2027 inclus, dans toute la France. En 2026, c'était du 15 au 26 juin.",
       },
       {
-        q: "Quand a lieu le stage de seconde ?",
-        a: "Pendant les deux dernières semaines de juin, aux dates fixées par le ministère : du 14 au 25 juin 2027 (du 15 au 26 juin en 2026). Ton lycée te confirme les dates.",
+        q: "Le stage de seconde est-il obligatoire en 2027 ?",
+        a: "Oui, pour tous les élèves de seconde générale et technologique. Seuls deux cas de dispense existent : une mobilité scolaire à l'étranger aux mêmes dates avec un contrat d'études, et la seconde STHR (hôtellerie-restauration).",
       },
       {
-        q: "Où trouver un stage de seconde ?",
-        a: "Sur la plateforme officielle 1élève1stage, par ton entourage, en démarchant les entreprises et commerces près de chez toi, et sur les sites carrières des grandes entreprises. Commence tôt, dès l'automne.",
+        q: "Que se passe-t-il si je ne trouve pas de stage de seconde ?",
+        a: "Ton lycée t'accueille pendant ces deux semaines, avec des activités de découverte des métiers. Tu n'es pas en vacances plus tôt.",
+      },
+      {
+        q: "Peut-on faire son stage de seconde dans deux entreprises ?",
+        a: "Oui, une semaine dans chacune, avec l'accord de ton lycée. Les deux stages doivent couvrir les deux semaines prévues.",
       },
       {
         q: "Le stage de seconde est-il payé ?",
-        a: "Non, c'est un stage d'observation : tu découvres un métier sans être rémunéré.",
+        a: "Non. La structure d'accueil n'a pas le droit de te verser un salaire ni une gratification.",
+      },
+      {
+        q: "Combien d'heures par jour pendant le stage de seconde ?",
+        a: "7 heures par jour et 35 heures par semaine au maximum, entre 6 h et 20 h, avec 2 jours de repos à la suite.",
       },
     ],
     sources: [

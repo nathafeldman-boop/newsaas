@@ -7,6 +7,7 @@ import type { SchoolStageLevel } from "@/types/database";
 import { SCHOOL_CITY_SLUGS, schoolCity, schoolCityOffers } from "@/lib/schoolStage/cityPage";
 import { getGuide } from "@/lib/guides/guidesData";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
+import { GuideText } from "@/components/guides/GuideText";
 
 // Pages guides publiques des stages scolaires (18/11). Uniquement des faits
 // vérifiés sur education.gouv.fr / eduscol le 18/11 (voir levels.ts) ; pour
@@ -101,13 +102,15 @@ function Section({ heading, paragraphs, list }: { heading: string; paragraphs?: 
       <h2 style={{ fontSize: 21, margin: "28px 0 8px" }}>{heading}</h2>
       {paragraphs?.map((p) => (
         <p key={p} style={{ fontSize: 15, lineHeight: 1.6, margin: "0 0 8px" }}>
-          {p}
+          <GuideText text={p} />
         </p>
       ))}
       {list && (
         <ul style={{ margin: 0, paddingLeft: 20, fontSize: 15, lineHeight: 1.6, listStyle: "disc" }}>
           {list.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>
+              <GuideText text={item} />
+            </li>
           ))}
         </ul>
       )}
