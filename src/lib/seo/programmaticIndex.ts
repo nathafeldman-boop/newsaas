@@ -5,7 +5,7 @@ import { byPublishedDescThenId, fetchAllRowsByIdCursor } from "@/lib/supabase/pu
 import { NOT_A_CITY, normalizeCityKey, preferCityNamedInTitle, slugify, titleCase } from "@/lib/offers/segments";
 import { PUBLIC_OFFERS_PAGE_SIZE } from "@/lib/offers/fetchPublicOffers";
 import { classifyFormations, classifyMetier, classifySpecialites } from "@/lib/seo/metiers";
-import { isRecruiter, isSchoolAd } from "@/lib/seo/schools";
+import { isRecruiter, isTrainingAd } from "@/lib/seo/schools";
 import { departementFromLocation, getDepartement, getRegionBySlug, learnCityDepartements, regionOfDepartement } from "@/lib/seo/departements";
 // Pages SEO programmatiques : alternance et stage seulement (pas CDD/CDI).
 import type { PlacementType as ContractType, OfferSource } from "@/types/database";
@@ -135,7 +135,7 @@ function topPlace(acc: Accumulator): { place: string; share: number } | null {
 
 function add(acc: Accumulator, row: IndexRow, isRecent: boolean, salary: number | null) {
   acc.count += 1;
-  const bucket = (row.is_school_ad ?? isSchoolAd(row)) ? acc.schoolIds : acc.ids;
+  const bucket = isTrainingAd(row) ? acc.schoolIds : acc.ids;
   if (bucket.length < MAX_IDS_PER_SEGMENT) bucket.push(row.id);
   if (!acc.latest || row.published_at > acc.latest) acc.latest = row.published_at;
   const company = row.company.trim();
@@ -422,7 +422,7 @@ const cachedShard = unstable_cache(
     if (!shard) throw new Error(`Morceau d'index inconnu : ${name}`);
     return compactShard(await sharedIndex(type), shard);
   },
-  ["programmatic-index-v19"],
+  ["programmatic-index-v20"],
   // 5/12 (facture Vercel : ISR Writes 17,75 $) : 6 h au lieu de 1 h. Chaque
   // reconstruction réécrit des morceaux de 200 à 500 Ko et relit tout le
   // catalogue dans Supabase ; l'import SEO tourne toutes les 2 h.

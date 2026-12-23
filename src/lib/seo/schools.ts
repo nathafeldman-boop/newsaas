@@ -110,7 +110,12 @@ export function isSchoolAd(offer: SchoolAdInput): boolean {
 
 // Organismes de formation que les deux listes ci-dessus ne reconnaissent pas
 // (elles pilotent aussi le deck et une colonne SQL : on n'y touche pas).
-const TRAINING_ORG_RE = /\b(formaposte|aurlom|format distri)\b/;
+const TRAINING_ORG_RE = /\b(formaposte|aurlom|format distri|euroformation|qualiformation|h3 campus|my digital campus|innova campus|campus mewo|mewo)\b/;
+
+/** Annonce d'école ou de centre de formation, à lister après celles des entreprises. */
+export function isTrainingAd(offer: SchoolAdInput & { is_school_ad?: boolean | null }): boolean {
+  return (offer.is_school_ad ?? isSchoolAd(offer)) || TRAINING_ORG_RE.test(foldForSchool(offer.company));
+}
 
 /** Vrai employeur, affichable dans « les entreprises qui recrutent » des pages publiques. */
 export function isRecruiter(company: string): boolean {

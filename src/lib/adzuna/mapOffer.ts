@@ -34,6 +34,12 @@ export interface MappedOffer {
   published_at: string;
 }
 
+// Certaines annonces Adzuna portent le type de contrat à la place du nom de
+// l'employeur (« Stage » : 289 annonces actives le 23/12).
+export function cleanCompanyName(name: string): string {
+  return /^\s*(stages?|alternances?|france travail)\s*$/i.test(name) ? "Entreprise non communiquée" : name;
+}
+
 export function mapAdzunaJob(job: AdzunaJob): MappedOffer | null {
   const contractType = classifyContractType(job);
   if (!contractType) return null;
@@ -48,7 +54,7 @@ export function mapAdzunaJob(job: AdzunaJob): MappedOffer | null {
 
   return {
     title: job.title,
-    company: job.company.display_name,
+    company: cleanCompanyName(job.company.display_name),
     location: preferCityNamedInTitle(job.location.display_name, job.title),
     contract_type: contractType,
     sector: guessSector(job.category?.label, job.title, job.description),

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { cleanCompanyName } from "../src/lib/adzuna/mapOffer";
 import { buildIndex } from "../src/lib/seo/programmaticIndex";
 import { publishedBy } from "../src/lib/seo/programmaticPage";
 import { isRecruiter, isSchool } from "../src/lib/seo/schools";
@@ -21,4 +22,10 @@ assert.equal(publishedBy(none), "");
 assert.deepEqual(mixed.ids, ["1", "3", "2"]);
 const flagged = buildIndex("alternance", [{ ...row("1", "Entreprise non communiquée"), is_school_ad: true }, row("2", "CARREFOUR"), row("3", "AIRBUS")] as never, now).cities["lyon"];
 assert.deepEqual(flagged.ids, ["2", "3", "1"]);
+assert.deepEqual(
+  buildIndex("alternance", [{ ...row("1", "Formaposte Sud-Est"), is_school_ad: false }, row("2", "ICADE"), row("3", "Euroformation")] as never, now).cities["lyon"].ids,
+  ["2", "1", "3"],
+);
+assert.equal(cleanCompanyName("Stage"), "Entreprise non communiquée");
+assert.equal(cleanCompanyName("Backstage"), "Backstage");
 console.log("seo-entreprises : ok");
