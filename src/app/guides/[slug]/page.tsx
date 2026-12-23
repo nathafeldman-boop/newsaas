@@ -48,7 +48,7 @@ const GUIDE_OFFER_PAGES: Record<string, { href: string; label: string }> = {
 };
 
 function guideSignupType(slug: string): "stage" | "alternance" | null {
-  const stage = /stage|convention|gratification|rapport|soutenance|attestation/.test(slug);
+  const stage = /stage(?!io)|convention|gratification|rapport|soutenance|attestation/.test(slug);
   const alternance = /alternance|alternant|apprenti|contrat|cfa|bts|bachelor/.test(slug);
   return stage && !alternance ? "stage" : alternance && !stage ? "alternance" : null;
 }

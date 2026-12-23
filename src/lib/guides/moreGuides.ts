@@ -4032,13 +4032,180 @@ export const MORE_GUIDES: Guide[] = [
     ],
   },
   {
+    slug: "application-pour-trouver-un-stage",
+    title: "Quelle application pour trouver un stage ? 6 applis comparées",
+    metaDescription:
+      "JobTeaser, HelloWork, LinkedIn, Indeed, 1jeune1solution, Stageio : ce que chaque application fait de mieux pour trouver un stage, ses limites, son prix, et laquelle choisir selon ton cas.",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    related: ["trouver-un-stage", "stage-de-fin-d-etudes", "stageio-ou-hellowork", "mail-candidature-stage-alternance"],
+    intro: [
+      "Pour trouver un stage, installe deux applications, pas dix : une grande appli gratuite pour le nombre d'offres (JobTeaser ou HelloWork), et une deuxième selon ton cas. On édite Stageio, une des six applis de ce comparatif : on te dit donc aussi quand elle n'est pas le bon choix.",
+    ],
+    sections: [
+      {
+        heading: "Les 6 applications pour trouver un stage",
+        table: {
+          headers: ["Appli et prix", "Son point fort", "Sa limite"],
+          rows: [
+            ["JobTeaser (gratuit)", "Pensée pour les étudiants, avec beaucoup de grandes entreprises", "Une partie des offres est à l'étranger"],
+            ["HelloWork (gratuit)", "Des centaines de milliers d'offres, partout en France", "Tous les emplois sont mélangés : filtre sur « stage »"],
+            ["LinkedIn (gratuit, options payantes)", "Écrire directement aux recruteurs et aux anciens de ton école", "Il faut un profil soigné"],
+            ["Indeed (gratuit)", "Beaucoup d'annonces, avec des alertes", "Tous les emplois sont mélangés, là aussi"],
+            ["1jeune1solution (gratuit)", "L'appli de l'État : stages, mais aussi aides et CV", "Généraliste, pas centrée sur le stage"],
+            ["Stageio (voir gratuit, postuler payant)", "Tu swipes les offres, la lettre est prête pour chacune", "Moins de stages que les grands sites"],
+          ],
+        },
+      },
+      {
+        heading: "Laquelle choisir selon ton cas",
+        list: [
+          "Tu vises une grande entreprise ou un stage de fin d'études : JobTeaser et LinkedIn.",
+          "Tu cherches près de chez toi, dans une PME : HelloWork et Indeed, avec une alerte sur ta ville.",
+          "Tu as un budget de zéro euro : JobTeaser, HelloWork et 1jeune1solution suffisent.",
+          "Tu n'en peux plus d'écrire des lettres : Stageio en prépare une pour chaque offre (Premium).",
+          "Tu es au collège ou au lycée : passe par 1élève1stage, la plateforme officielle. Voir [stage de seconde](/stage-de-seconde) et [stage de 3e](/stage-de-3e).",
+        ],
+      },
+      {
+        heading: "Stageio : quand oui, quand non",
+        paragraphs: [
+          "Stageio réunit des offres de France Travail et d'Adzuna, mises à jour chaque jour. Fin décembre 2026, cela fait environ 900 stages et 11 000 alternances. Tu les fais défiler comme des cartes, triées selon ton métier et ta ville.",
+          "Oui, si tu cherches une alternance, ou un stage et une alternance en même temps, et que les lettres te freinent. Non, si tu cherches seulement un stage dans un grand groupe : JobTeaser en a beaucoup plus.",
+          "Tu peux regarder [toutes les offres de stage](/stage) gratuitement, sans compte. Postuler demande le Premium : à partir de 9,99 € par mois au prix de bienvenue (pendant 10 minutes à la première visite de la page des prix), puis 20,79 € par mois, sans engagement.",
+        ],
+      },
+      {
+        heading: "Bien utiliser une appli de stage",
+        list: [
+          "Crée une alerte avec ton métier et ta ville, puis postule le jour où l'offre sort.",
+          "N'envoie pas la même candidature partout : change au moins la phrase qui dit pourquoi cette entreprise.",
+          "Note tes envois et [relance](/guides/relancer-candidature) après une semaine sans réponse.",
+          "Garde du temps pour les candidatures spontanées : beaucoup de PME ne publient pas leurs stages.",
+          "Ne paie jamais une entreprise pour faire un stage. Un service qui t'aide à postuler peut être payant, un stage jamais.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Quelle est la meilleure application pour trouver un stage ?",
+        a: "Il n'y en a pas une seule. JobTeaser est la plus tournée vers les étudiants, HelloWork a un très grand choix en France, LinkedIn sert à contacter les gens. Deux applis bien utilisées valent mieux que six ouvertes une fois.",
+      },
+      {
+        q: "Quelle application gratuite pour trouver un stage ?",
+        a: "JobTeaser, HelloWork, Indeed et 1jeune1solution sont gratuites pour les candidats. LinkedIn aussi, avec des options payantes.",
+      },
+      {
+        q: "Existe-t-il une appli de stage façon Tinder ?",
+        a: "Oui. Sur Stageio, tu fais défiler les offres de stage et d'alternance : à droite pour garder, à gauche pour passer. Voir les offres est gratuit, garder une offre et postuler demandent le Premium.",
+      },
+      {
+        q: "Faut-il télécharger Stageio ?",
+        a: "Non. Stageio s'ouvre dans le navigateur de ton téléphone, et tu peux l'ajouter à ton écran d'accueil comme une appli.",
+      },
+    ],
+    sources: [
+      { label: "JobTeaser, offres (consulté en décembre 2026)", url: "https://www.jobteaser.com/fr/job-offers" },
+      { label: "HelloWork, accueil (consulté en décembre 2026)", url: "https://www.hellowork.com/fr-fr/" },
+      { label: "Application HelloWork (Google Play)", url: "https://play.google.com/store/apps/details?id=com.regionsjob.android&hl=fr" },
+      { label: "1jeune1solution, stages", url: "https://www.1jeune1solution.gouv.fr/stages" },
+    ],
+  },
+  {
+    slug: "stageio-ou-hellowork",
+    title: "Stageio ou HelloWork : lequel choisir pour ton alternance ?",
+    metaDescription:
+      "Stageio ou HelloWork pour trouver une alternance ou un stage ? Nombre d'offres, prix, lettre de motivation, alertes : la comparaison honnête, et dans quel cas choisir l'un, l'autre ou les deux.",
+    publishedAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+    related: ["sites-pour-trouver-une-alternance", "la-bonne-alternance", "application-pour-trouver-un-stage", "trouver-une-alternance"],
+    intro: [
+      "HelloWork a beaucoup plus d'offres et il est gratuit. Stageio trie les offres selon ton profil et prépare ta lettre pour chaque offre, mais postuler est payant. Le plus simple est de commencer par les versions gratuites des deux. On édite Stageio : voici la comparaison, avec les points où HelloWork est meilleur.",
+    ],
+    sections: [
+      {
+        heading: "Stageio et HelloWork en un coup d'œil",
+        table: {
+          headers: ["", "Stageio", "HelloWork"],
+          rows: [
+            ["Pour qui", "Surtout alternance et stage", "Tous les candidats"],
+            ["Offres (fin décembre 2026)", "Environ 11 000 alternances et 900 stages", "Plus de 740 000 offres, tous contrats"],
+            ["D'où viennent les offres", "France Travail et Adzuna", "Les recruteurs qui publient sur HelloWork"],
+            ["Comment tu cherches", "Tu swipes des cartes triées selon ton profil", "Moteur de recherche avec filtres"],
+            ["Lettre de motivation", "Prête pour chaque offre (Premium)", "Générateur gratuit : tu remplis un formulaire pour chaque lettre"],
+            ["Pour postuler", "Stageio t'envoie vers l'annonce d'origine", "Souvent directement sur HelloWork, avec ton CV"],
+            ["Visible par les recruteurs", "Non", "Oui, si tu déposes ton CV"],
+            ["Appli", "Dans le navigateur, rien à télécharger", "Android et iPhone"],
+            ["Prix", "Voir : gratuit. Postuler : Premium", "Gratuit"],
+          ],
+        },
+      },
+      {
+        heading: "Choisis HelloWork si…",
+        list: [
+          "Tu ne veux rien payer.",
+          "Tu veux le plus grand choix possible, y compris en CDI, CDD ou intérim.",
+          "Tu veux que les recruteurs puissent te trouver grâce à ton CV en ligne.",
+          "Remplir un petit formulaire pour chaque lettre ne te dérange pas.",
+        ],
+      },
+      {
+        heading: "Choisis Stageio si…",
+        list: [
+          "Tu cherches une alternance et tu veux voir d'abord les offres proches de ton métier et de ta ville.",
+          "Tu abandonnes souvent au moment d'écrire la lettre : elle est prête, à partir de modèles écrits à la main, sans IA.",
+          "Tu cherches surtout sur ton téléphone, par petits moments.",
+        ],
+      },
+      {
+        heading: "Combien coûte Stageio ?",
+        paragraphs: [
+          "Regarder [les offres d'alternance](/alternance) et de stage est gratuit, sans compte. Garder une offre, postuler et recevoir une lettre prête demande le Premium.",
+          "Le prix de bienvenue commence à 9,99 € par mois. Il est affiché 10 minutes, à la première visite de la page des prix. Ensuite, c'est 20,79 € par mois, 35,20 € pour 3 mois ou 80 € à vie. Le mensuel et le trimestriel se résilient à tout moment.",
+        ],
+      },
+      {
+        heading: "Le mieux : utiliser les deux",
+        list: [
+          "Sur HelloWork, crée une alerte avec ton métier, ta ville et le filtre « alternance ».",
+          "Sur Stageio, regarde les nouvelles offres quelques minutes par jour.",
+          "Ajoute [La Bonne Alternance](/guides/la-bonne-alternance), le service public gratuit, pour les entreprises qui recrutent sans publier d'offre.",
+          "Note tes candidatures au même endroit, pour ne pas postuler deux fois à la même offre.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "HelloWork est-il gratuit ?",
+        a: "Oui, l'application et le site sont gratuits pour les candidats. Ce sont les entreprises qui paient pour recruter.",
+      },
+      {
+        q: "Stageio est-il gratuit ?",
+        a: "Voir les offres est gratuit. Postuler et avoir une lettre prête pour chaque offre demande le Premium.",
+      },
+      {
+        q: "Stageio a-t-il les offres de HelloWork ?",
+        a: "Non, pas directement : les offres de Stageio viennent de France Travail et d'Adzuna. Une même annonce peut se trouver sur les deux sites si l'entreprise l'a publiée à plusieurs endroits.",
+      },
+      {
+        q: "Stageio ou HelloWork pour un stage ?",
+        a: "HelloWork ou JobTeaser d'abord : Stageio a surtout des alternances, et environ 900 stages fin décembre 2026.",
+      },
+    ],
+    sources: [
+      { label: "HelloWork, accueil (consulté en décembre 2026)", url: "https://www.hellowork.com/fr-fr/" },
+      { label: "Application HelloWork (gratuite, iOS et Android)", url: "https://www.hellowork.com/fr-fr/page/application.html" },
+      { label: "HelloWork, créer une lettre de motivation", url: "https://www.hellowork.com/fr-fr/outil/lettre-motivation.html" },
+    ],
+  },
+  {
     slug: "sites-pour-trouver-une-alternance",
     title: "Quel site ou quelle appli pour trouver une alternance ? Comparatif 2026",
     metaDescription:
       "La Bonne Alternance, France Travail, Indeed, HelloWork, LinkedIn, Welcome to the Jungle, JobTeaser, Stageio : ce que chaque site et chaque appli fait de mieux pour trouver ton alternance.",
     publishedAt: "2026-10-07",
     updatedAt: "2026-10-08",
-    related: ["je-ne-trouve-pas-d-alternance", "la-bonne-alternance", "trouver-une-alternance", "candidature-spontanee-alternance"],
+    related: ["je-ne-trouve-pas-d-alternance", "la-bonne-alternance", "stageio-ou-hellowork", "application-pour-trouver-un-stage"],
     intro: [
       "Il n'existe pas un seul bon site pour trouver une alternance : les offres sont éparpillées, et les meilleures opportunités ne sont pas toujours publiées. On est Stageio, donc on a un avis intéressé sur la question. Voici quand même, honnêtement, à quoi sert chaque site, et comment les combiner.",
     ],
@@ -4055,7 +4222,7 @@ export const MORE_GUIDES: Guide[] = [
             ["LinkedIn", "Les offres, mais surtout le réseau : contacter directement les recruteurs et les anciens de ton école.", "Oui (options payantes)"],
             ["Welcome to the Jungle", "Des pages entreprises très détaillées, surtout pour les startups et les entreprises du digital.", "Oui"],
             ["JobTeaser", "Les offres ciblées sur ton école, si elle y est abonnée.", "Oui, via ton école"],
-            ["Stageio", "Des offres de plusieurs sources (France Travail, Adzuna, sites carrières) réunies et mises à jour chaque jour, à swiper et triées selon ton profil, avec des pages par métier, ville et entreprise.", "Consultation gratuite ; Premium dès 9,99 €/mois, 20 € les 3 mois ou 40 € à vie pour candidater"],
+            ["Stageio", "Des offres de plusieurs sources (France Travail et Adzuna) réunies et mises à jour chaque jour, à swiper et triées selon ton profil, avec des pages par métier, ville et entreprise.", "Consultation gratuite ; Premium dès 9,99 €/mois, 20 € les 3 mois ou 40 € à vie pour candidater"],
           ],
         },
       },
