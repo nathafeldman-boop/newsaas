@@ -3162,20 +3162,20 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "attestation-de-stage",
-    title: "Attestation de stage : modèle, contenu et à quoi elle sert",
+    title: "Attestation de stage : modèle à copier et mentions obligatoires",
     metaDescription:
-      "L'attestation de stage est obligatoire à la fin de chaque stage. Un modèle à remplir, ce qu'elle doit indiquer, comment l'obtenir, et comment elle te permet de valider jusqu'à 2 trimestres de retraite.",
+      "Modèle d'attestation de fin de stage à copier, mentions obligatoires (durée, gratification), que faire si l'entreprise ne la donne pas, et comment valider jusqu'à 2 trimestres de retraite.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
+    updatedAt: "2026-12-23",
     related: ["convention-de-stage", "gratification-de-stage", "rapport-de-stage"],
     intro: [
-      "À la fin de ton stage, l'entreprise doit te remettre une attestation de stage. Ce n'est pas un détail : ton école peut te la demander pour valider ton stage, elle prouve ton expérience sur ton CV, et elle te permet de faire compter ton stage pour ta retraite. Voici ce qu'elle contient et quoi en faire.",
+      "L'attestation de stage (ou attestation de fin de stage) est le document que l'entreprise doit te remettre à la fin de ton stage. Elle indique la durée effective du stage et le montant total de la gratification. Ton école peut te la demander, elle prouve ton expérience, et elle sert à faire compter ton stage pour ta retraite.",
     ],
     sections: [
       {
         heading: "Une obligation pour l'entreprise",
         paragraphs: [
-          "L'organisme qui t'accueille doit te remettre une attestation de stage à la fin du stage (article D124-9 du Code de l'éducation). Son modèle est fixé par un arrêté : c'est un document standard, que l'entreprise remplit.",
+          "L'organisme qui t'accueille doit te remettre une attestation de stage à la fin du stage (article D124-9 du Code de l'éducation), que le stage soit gratifié ou non. Le modèle est fixé par un arrêté : c'est un document standard, que l'entreprise remplit.",
         ],
       },
       {
@@ -3190,7 +3190,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Modèle d'attestation de stage",
         paragraphs: [
-          "Ton école fournit souvent son propre formulaire, à utiliser en priorité. Sinon, l'entreprise peut reprendre ce modèle, qui contient les mentions obligatoires :",
+          "Ton école fournit souvent son propre formulaire, à utiliser en priorité. Sinon, l'entreprise peut remplir et télécharger celui de Service-Public (lien en bas de page), ou reprendre ce modèle :",
           "« ATTESTATION DE STAGE",
           "L'organisme d'accueil [nom de l'entreprise], [adresse], représenté par [nom et fonction], atteste que [prénom et nom du stagiaire], étudiant(e) en [intitulé de la formation] à [nom de l'établissement], a effectué un stage dans le cadre de ses études du [date de début] au [date de fin], soit une durée effective totale de [nombre] heures (ou [nombre] semaines).",
           "Montant total de la gratification versée : [montant] € (ou : aucune gratification versée).",
@@ -3208,10 +3208,26 @@ export const MORE_GUIDES: Guide[] = [
         ],
       },
       {
+        heading: "Comment compter la durée effective du stage",
+        paragraphs: [
+          "La durée se compte en temps de présence réel, pas en semaines sur le calendrier : 7 heures de présence, à la suite ou non, font 1 jour de stage, et 22 jours de présence font 1 mois.",
+          "Exemple : 308 heures de présence font 44 jours, donc 2 mois de stage.",
+        ],
+      },
+      {
+        heading: "L'entreprise ne te donne pas ton attestation : que faire ?",
+        list: [
+          "Relance ton tuteur et le service RH par email, en rappelant les dates de ton stage et l'article D124-9 du Code de l'éducation.",
+          "Joins le modèle déjà rempli : l'entreprise n'a plus qu'à vérifier et signer.",
+          "Sans réponse, préviens ton école : elle a signé la convention de stage et peut relancer l'entreprise.",
+        ],
+      },
+      {
         heading: "Faire compter ton stage pour ta retraite",
         paragraphs: [
-          "Un stage gratifié peut être validé pour ta retraite, dans la limite de 2 trimestres, en payant une cotisation. La demande se fait dans les 2 ans qui suivent la fin du stage, avec l'attestation de stage, qui indique la durée et le montant de la gratification.",
-          "C'est une démarche à faire tôt : passé le délai de 2 ans, ce n'est plus possible. Renseigne-toi auprès de ta caisse de retraite (pour la plupart des stages en entreprise, l'Assurance retraite) pour connaître le montant à payer.",
+          "Un stage gratifié d'au moins 2 mois dans la même entreprise, pendant tes études supérieures, peut te donner 1 trimestre de retraite, dans la limite de 2 trimestres au total. Ce n'est pas automatique : il faut payer une cotisation, de 481 € par trimestre pour une demande faite en 2026.",
+          "Tu as jusqu'au 31 décembre de l'année de tes 30 ans pour faire la demande. L'ancien délai de 2 ans après la fin du stage a été supprimé par la réforme de 2023, même si certains sites l'indiquent encore.",
+          "La demande se fait auprès de l'Assurance retraite, avec la copie de ta convention et de ton attestation de stage. C'est pour ça qu'il faut garder les deux.",
         ],
       },
       {
@@ -3237,7 +3253,15 @@ export const MORE_GUIDES: Guide[] = [
       },
       {
         q: "Un stage compte-t-il pour la retraite ?",
-        a: "Un stage gratifié peut être validé dans la limite de 2 trimestres, en payant une cotisation, si tu en fais la demande dans les 2 ans qui suivent la fin du stage.",
+        a: "Oui, si tu le demandes : un stage gratifié d'au moins 2 mois peut donner 1 trimestre, dans la limite de 2, contre une cotisation de 481 € par trimestre en 2026. La demande se fait au plus tard le 31 décembre de l'année de tes 30 ans.",
+      },
+      {
+        q: "Faut-il une attestation pour un stage non rémunéré ?",
+        a: "Oui. L'entreprise doit remettre une attestation à tout élève ou étudiant en stage. S'il n'y a pas eu de gratification, elle indique seulement la durée du stage.",
+      },
+      {
+        q: "Existe-t-il une attestation de gratification de stage à part ?",
+        a: "Non, la loi ne prévoit pas de document séparé : le montant total de la gratification figure sur l'attestation de stage.",
       },
       {
         q: "Quelle différence entre attestation et convention de stage ?",
@@ -3245,6 +3269,10 @@ export const MORE_GUIDES: Guide[] = [
       },
     ],
     sources: [
+      { label: "Attestation de stage officielle à remplir et télécharger (Service-Public)", url: "https://www.service-public.gouv.fr/simulateur/calcul/Attestation_De_Stage" },
+      { label: "Attestation de stage : article D124-9 du Code de l'éducation (Légifrance)", url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000029814167" },
+      { label: "Racheter des trimestres pour un stage : jusqu'à l'année de tes 30 ans (Assurance retraite)", url: "https://www.lassuranceretraite.fr/portail-info/home/actif/ma-carriere/rachat-trimestres-retraite.html" },
+      { label: "Rachat pour stage : 481 € par trimestre en 2026 (Info Retraite)", url: "https://www.info-retraite.fr/portail-info/fiches/stages-en-entreprise" },
       { label: "Encadrement des stages, décret du 27 novembre 2014 (Bulletin officiel de l'Éducation nationale)", url: "https://www.education.gouv.fr/bo/14/Hebdo46/MENS1422390D.htm" },
       { label: "Accueil d'un stagiaire : les obligations de l'entreprise (economie.gouv.fr)", url: "https://www.economie.gouv.fr/entreprises/gerer-ses-ressources-humaines-et-ses-salaries/accueil-dun-stagiaire-quelles-sont-vos-obligations" },
       { label: "Attestation de stage : le modèle fixé par arrêté (Legisocial)", url: "https://www.legisocial.fr/actualites-sociales/1351-attestation-de-stage-le-modele-est-fixe-par-un-arrete.html" },
