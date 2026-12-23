@@ -1,7 +1,7 @@
 // Barèmes légaux 2026 -- source unique pour le simulateur de salaire
-// (/outils/simulateur-salaire-alternance). Vérifiés le 06/10/2026 :
-// - SMIC mensuel brut 1 867,02 € (35 h) depuis la revalorisation du
-//   01/06/2026 (info.gouv.fr) ;
+// (/outils/simulateur-salaire-alternance). Vérifiés le 06/10/2026 ; SMIC le 23/12/2026 :
+// - SMIC mensuel brut 1 897,35 € (35 h) depuis la revalorisation du
+//   01/12/2026 (décret n° 2026-1082 ; pas de hausse au 01/01/2027) ;
 // - grilles apprentissage et contrat de professionnalisation (Code du
 //   travail D6222-26 et D6325-15, inchangées depuis 2019) ;
 // - gratification de stage 4,50 €/h = 15 % du plafond horaire SS 2026 (30 €) ;
@@ -9,9 +9,9 @@
 //   cotisations salariales et de CSG/CRDS limitée à 50 % du SMIC (avant :
 //   cotisations exonérées jusqu'à 79 % du SMIC, CSG/CRDS totalement).
 // À mettre à jour à chaque revalorisation du SMIC (+ la date ci-dessous).
-export const LEGAL_RATES_UPDATED_AT = "2026-10-06";
-export const SMIC_MONTHLY_GROSS = 1867.02;
-export const SMIC_EFFECTIVE_DATE = "1er juin 2026";
+export const LEGAL_RATES_UPDATED_AT = "2026-12-23";
+export const SMIC_MONTHLY_GROSS = 1897.35;
+export const SMIC_EFFECTIVE_DATE = "1er décembre 2026";
 export const STAGE_HOURLY_MIN = 4.5;
 export const STAGE_MANDATORY_AFTER = "2 mois (44 jours ou 308 heures)";
 

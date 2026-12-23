@@ -1,4 +1,7 @@
 import { MORE_GUIDES } from "@/lib/guides/moreGuides";
+import { SMIC_EFFECTIVE_DATE, SMIC_MONTHLY_GROSS, formatEuros, formatPercent } from "@/lib/salary/legalRates";
+
+const smicRate = (rate: number) => `${formatPercent(rate)} (≈${formatEuros(SMIC_MONTHLY_GROSS * rate, 0)})`;
 
 export type GuideFaqItem = { q: string; a: string };
 export type GuideTable = { headers: string[]; rows: string[][] };
@@ -56,14 +59,14 @@ export const GUIDES: Guide[] = [
         heading: "La rémunération",
         paragraphs: [
           "Un stage n'est obligatoirement rémunéré qu'à partir de 2 mois de présence (consécutifs ou non) dans la même entreprise sur une même année scolaire ou universitaire, soit 44 jours ou 308 heures. En dessous de ce seuil, l'entreprise n'a aucune obligation légale de gratification. Le minimum légal est de 4,50 €/heure en 2026 (15 % du plafond horaire de la sécurité sociale) -- soit environ 682 €/mois pour un stage à temps plein (35h/semaine), à titre indicatif.",
-          "Un apprenti est payé en pourcentage du SMIC, selon son âge et son année de contrat (SMIC 2026 : 1 867,02 €/mois) :",
+          `Un apprenti est payé en pourcentage du SMIC, selon son âge et son année de contrat (SMIC du ${SMIC_EFFECTIVE_DATE} : ${formatEuros(SMIC_MONTHLY_GROSS)}/mois) :`,
         ],
         table: {
           headers: ["Âge", "1re année", "2e année", "3e année"],
           rows: [
-            ["Moins de 18 ans", "27 % (≈504 €)", "39 % (≈728 €)", "55 % (≈1 027 €)"],
-            ["18-20 ans", "43 % (≈803 €)", "51 % (≈952 €)", "67 % (≈1 251 €)"],
-            ["21-25 ans", "53 % (≈990 €)", "61 % (≈1 139 €)", "78 % (≈1 456 €)"],
+            ["Moins de 18 ans", smicRate(0.27), smicRate(0.39), smicRate(0.55)],
+            ["18-20 ans", smicRate(0.43), smicRate(0.51), smicRate(0.67)],
+            ["21-25 ans", smicRate(0.53), smicRate(0.61), smicRate(0.78)],
             ["26 ans et plus", "100 % du SMIC (toutes années)", "—", "—"],
           ],
         },
@@ -98,7 +101,7 @@ export const GUIDES: Guide[] = [
       },
       {
         q: "Combien gagne un apprenti de 20 ans en 2e année ?",
-        a: "Environ 952 €/mois brut (51 % du SMIC 2026), sauf si un accord de branche ou l'entreprise prévoit mieux.",
+        a: `Environ ${formatEuros(SMIC_MONTHLY_GROSS * 0.51, 0)}/mois brut (51 % du SMIC), sauf si un accord de branche ou l'entreprise prévoit mieux.`,
       },
       {
         q: "Le stage donne-t-il droit au chômage à la fin ?",
@@ -110,7 +113,7 @@ export const GUIDES: Guide[] = [
       },
     ],
     sources: [
-      { label: "SMIC 2026 (info.gouv.fr)", url: "https://www.info.gouv.fr/public/index.php/actualite/le-smic-revalorise-le-1er-juin-2026" },
+      { label: "SMIC au 1er décembre 2026 (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/actualites/A17008" },
       { label: "Durée maximale d'un stage (justice.fr)", url: "https://www.justice.fr/fiche/stage-etudiant-milieu-professionnel" },
       { label: "Rémunération de l'apprenti (DREETS)", url: "https://nouvelle-aquitaine.dreets.gouv.fr/sites/nouvelle-aquitaine.dreets.gouv.fr/IMG/pdf/depliant_remuneration_apprenti.pdf" },
     ],

@@ -1,3 +1,5 @@
+import { SMIC_MONTHLY_GROSS, formatEuros } from "@/lib/salary/legalRates";
+
 // Taxonomie "métier" des pages programmatiques (/alternance/[metier],
 // /stage/[metier]/[ville]...). Les "secteurs" de classifyContract.ts
 // décrivent l'entreprise ; un étudiant, lui, cherche un MÉTIER
@@ -9,6 +11,8 @@
 // qu'aucune règle ne reconnaît n'a pas de page métier, mais reste listée
 // sur sa page ville.
 
+const smicShare = (rate: number) => formatEuros(SMIC_MONTHLY_GROSS * rate, 0);
+
 export type Metier = {
   slug: string;
   // Forme utilisée dans les titres : "Alternance {label} à Lyon".
@@ -19,6 +23,11 @@ export type Metier = {
   pattern: RegExp;
   // Paragraphe propre au diplôme (pages formation), faits stables uniquement.
   about?: string;
+  // Questions propres au métier (page alternance France entière) : règles de
+  // branche et de diplôme, avec la source dans la réponse.
+  faq?: { q: string; a: string }[];
+  // Titre de la page France entière quand on cherche surtout un autre nom.
+  nationalLabel?: string;
   // Règle testée sur l'intitulé sans accents mais avec ses majuscules :
   // "CAP" (le diplôme) et pas "Cap sur l'avenir".
   caseSensitive?: boolean;
@@ -374,6 +383,24 @@ export const SPECIALITES: Metier[] = [
     domain: "en cabinet dentaire",
     pattern: /assistan[^,;]{0,8}dentaire|aide dentaire|secretaire[^,;]{0,6}dentaire/,
     about: "L'assistant dentaire accueille les patients, assiste le chirurgien-dentiste au fauteuil, pr\u00e9pare et st\u00e9rilise les instruments et g\u00e8re les rendez-vous. Le titre d'assistant dentaire (niveau 4, niveau bac) est obligatoire pour exercer : il se pr\u00e9pare en alternance, en contrat d'apprentissage ou de professionnalisation, en g\u00e9n\u00e9ral sur 18 mois.",
+    faq: [
+      {
+        q: "Assistante dentaire en alternance : contrat d'apprentissage ou contrat de professionnalisation ?",
+        a: "Les deux sont possibles, et mènent au même titre d'assistant dentaire. La formation dure 18 mois et compte 1 878 heures : 343 heures de cours et 1 535 heures de pratique, surtout au cabinet (arrêté du 8 juin 2018, convention collective des cabinets dentaires).",
+      },
+      {
+        q: "Quelles conditions pour devenir assistant dentaire en alternance ?",
+        a: "Avoir 18 ans révolus à l'entrée en formation et un diplôme ou un titre de niveau 3, par exemple un CAP. Le bac n'est pas exigé. Il faut aussi un cabinet dentaire qui signe le contrat et une place dans un centre de formation.",
+      },
+      {
+        q: "Quel salaire pour une assistante dentaire en contrat de professionnalisation ?",
+        a: `La convention collective des cabinets dentaires prévoit au moins 90 % du SMIC avant 26 ans (${smicShare(0.9)} brut par mois à temps plein) et 100 % à partir de 26 ans (${smicShare(1)}). En contrat d'apprentissage, le minimum légal en 1re année est plus bas : ${smicShare(0.43)} à 18-20 ans et ${smicShare(0.53)} à 21-25 ans.`,
+      },
+      {
+        q: "Existe-t-il un BTS assistant dentaire en alternance ?",
+        a: "Non. On devient assistant dentaire avec le titre d'assistant dentaire, de niveau 4 (niveau bac), et non avec un BTS.",
+      },
+    ],
   },
   {
     slug: "secretaire-medical",
@@ -424,6 +451,21 @@ export const SPECIALITES: Metier[] = [
     // \u00e9quip\u00e9es (Schmidt, Mobalpa\u2026), qui rel\u00e8vent de la vente.
     pattern: /cuisinier|commis (de )?cuisine|chef de partie|second de cuisine|aide.?cuisin|employe(e)? (polyvalent(e)? )?de cuisine|apprenti(e)? (en )?cuisine|\bcap cuisine|arts de la cuisine/,
     about: "En cuisine, l'apprenti commence commis : mise en place, pr\u00e9parations, cuissons et dressage, sous la direction du chef, en restaurant, en brasserie, \u00e0 l'h\u00f4tel ou en restauration collective. Dipl\u00f4mes souvent pr\u00e9par\u00e9s : CAP Cuisine, bac pro Cuisine, puis BP Arts de la cuisine.",
+    nationalLabel: "cuisinier et commis de cuisine",
+    faq: [
+      {
+        q: "Quel diplôme préparer pour être commis de cuisine en alternance ?",
+        a: "Le plus courant est le CAP Cuisine : 2 ans après la 3e, ou 1 an si tu as déjà un premier diplôme (autre CAP, bac pro). Il existe aussi le titre professionnel de commis de cuisine, de niveau 3 comme le CAP, qui a remplacé le titre de cuisinier en 2024.",
+      },
+      {
+        q: "Quel est le salaire d'un apprenti en cuisine ?",
+        a: `Dans les hôtels, cafés et restaurants, la convention collective paie mieux que le minimum légal. En 1re année, au moins ${smicShare(0.35)} brut par mois à 16-17 ans (35 % du SMIC), ${smicShare(0.45)} à 18-20 ans (45 %) et ${smicShare(0.55)} à 21-25 ans (55 %). En 2e année : 45 %, 55 % et 70 %. À partir de 26 ans, 100 % du SMIC. Montants pour 35 heures par semaine ; la restauration rapide et la restauration collective ont leurs propres conventions.`,
+      },
+      {
+        q: "Un apprenti mineur peut-il travailler le soir en cuisine ?",
+        a: "À 16 et 17 ans, le travail de nuit est interdit à partir de 22 h, mais une dérogation peut l'autoriser jusqu'à 23 h 30 en hôtellerie-restauration. Avant 16 ans, c'est interdit à partir de 20 h.",
+      },
+    ],
   },
   {
     slug: "coiffure",

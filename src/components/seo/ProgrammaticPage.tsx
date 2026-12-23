@@ -1,6 +1,6 @@
 import { guidePath } from "@/lib/guides/guidesData";
 import Link from "next/link";
-import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { PublicOffersGrid } from "@/components/offers/PublicOffersGrid";
 import { ShareButtons } from "@/components/share/ShareButtons";
@@ -135,8 +135,8 @@ export async function ProgrammaticPageView({ model, pageParam }: { model: Progra
   const page = parsePageParam(pageParam);
   const totalPages = listedPages(model.stats);
   // Page au-delà de la fin (offres expirées depuis) : la liste elle-même, pas
-  // une 404. Google montre encore d'anciennes « ?page=2 » (BTS GPME, 22/12).
-  if (page > totalPages) redirect(model.breadcrumb[model.breadcrumb.length - 1].path);
+  // une 404. Redirection définitive pour que Google lâche l'ancienne adresse : il montre encore d'anciennes « ?page=2 » (BTS GPME, 22/12).
+  if (page > totalPages) permanentRedirect(model.breadcrumb[model.breadcrumb.length - 1].path);
   const offers = await fetchOffersByIds(pageIds(model.stats, page));
 
   const breadcrumbJsonLd = {

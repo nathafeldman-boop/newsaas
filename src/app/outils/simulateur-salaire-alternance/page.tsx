@@ -365,8 +365,8 @@ export default async function SalarySimulatorPage() {
       <h2 style={{ ...sectionTitle, fontSize: 15 }}>Sources</h2>
       <ul style={{ fontSize: 13, margin: 0, paddingLeft: 20, listStyle: "disc" }}>
         <li>
-          <a href="https://www.info.gouv.fr/public/index.php/actualite/le-smic-revalorise-le-1er-juin-2026" rel="noopener">
-            Revalorisation du SMIC au 1er juin 2026 (info.gouv.fr)
+          <a href="https://www.service-public.gouv.fr/particuliers/actualites/A17008" rel="noopener">
+            Revalorisation du SMIC au 1er décembre 2026 (service-public.gouv.fr)
           </a>
         </li>
         <li>

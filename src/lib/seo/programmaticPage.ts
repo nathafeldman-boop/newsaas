@@ -222,7 +222,7 @@ export function buildProgrammaticModel(
   const typeLabel = TYPE_LABEL[type];
   const where = city ? ` ${cityPhrase(city.label)}` : "";
   const domain = metier ? ` ${metier.domain}` : "";
-  const h1 = `${typeLabel}${metier ? ` ${metier.label}` : ""}${where}`;
+  const h1 = `${typeLabel}${metier ? ` ${(!city && metier.nationalLabel) || metier.label}` : ""}${where}`;
   const offersPhrase = `${OFFERS_OF[type]}${domain}${where}`;
   const today = new Date(index.generatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
 
@@ -314,6 +314,7 @@ export function buildProgrammaticModel(
           a: metier.about,
         }]
       : []),
+    ...(type === "alternance" && metier && !city ? metier.faq ?? [] : []),
     ...(nearby && nearby.links.length > 0
       ? [{ q: `Où trouver d'autres ${OFFERS_OF[type]}${domain} près de ${city!.label} ?`, a: `${nearby.links.slice(0, 5).map((l) => `${l.label} (${plural(l.count, "offre")})`).join(", ")}.` }]
       : []),

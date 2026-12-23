@@ -121,9 +121,9 @@ Ce que je fais déjà en automatique :
 **Post 4 — salaire**
 > Combien gagne un apprenti en 2026 ?
 >
-> Entre 504 € et 1 867 € brut par mois. Ça dépend de ton âge et de ton année de contrat.
+> Entre 512 € et 1 897 € brut par mois. Ça dépend de ton âge et de ton année de contrat.
 >
-> Exemple : 18-20 ans, 1re année → au moins 803 € brut.
+> Exemple : 18-20 ans, 1re année → au moins 816 € brut.
 >
 > Et ce salaire n'est pas imposable jusqu'au SMIC annuel (21 622 € sur les revenus 2025).
 >
@@ -172,7 +172,7 @@ Ce que je fais déjà en automatique :
 **Hashtags** : #alternance #stage #etudiant #bts #apprentissage #orientation #cv (3 à 5 par vidéo, pas plus).
 
 1. **« Le métier qui recrute le plus en alternance, c'est pas celui que tu crois »** → social et éducation (489 offres), puis vente (429), puis hôtellerie (241). CTA : « Les offres de ta ville sont sur Stageio, lien en bio. »
-2. **« Combien tu vas gagner en alternance ? »** → montre le simulateur à l'écran : choisis l'âge et l'année, et le salaire s'affiche. 504 € à 1 867 € brut.
+2. **« Combien tu vas gagner en alternance ? »** → montre le simulateur à l'écran : choisis l'âge et l'année, et le salaire s'affiche. 512 € à 1 897 € brut.
 3. **« Stop, ne demande pas la bourse si tu es en alternance »** → tu es salarié, donc pas de bourse ; mais APL, prime d'activité, aide au logement (Mobili-Jeune), et salaire non imposable.
 4. **« Ton patron te doit 50 % de ton Navigo »** → alternants et stagiaires y ont droit ; seulement l'abonnement, pas les tickets ; demande-le aux RH.
 5. **« Octobre et toujours pas d'alternance ? »** → la règle des 3 mois au CFA sans entreprise, et 3 actions à faire cette semaine.
@@ -213,7 +213,7 @@ L'email est prêt : `docs/email-barometre.md`.
 - Le métier qui recrute le plus d'alternants (le social et l'éducation devançait la vente le 08/10, à revérifier).
 - L'entreprise qui publie le plus d'offres d'alternance (classement « entreprises » du baromètre).
 - Les villes qui concentrent les offres (à reprendre après le 09/10).
-- « Un apprenti de 18 ans gagne au moins 803 € brut en 1re année » (minimum légal, fiable).
+- « Un apprenti de 18 ans gagne au moins 816 € brut en 1re année » (minimum légal, fiable).
 - Le salaire médian réellement indiqué dans les offres, par diplôme (CAP, titre pro, BTS) : page salaire.
 
 **Cibles** : L'Étudiant, Studyrama, Diplomeo, Jobteaser (blog), le Parisien Étudiant, la presse régionale (rubrique emploi), les journaux étudiants, les services relations entreprises des CFA et des IUT, les BDE.
