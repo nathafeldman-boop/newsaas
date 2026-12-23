@@ -3,7 +3,7 @@
 // écrit seo_only = false.
 // Lancer : npx tsx --tsconfig tsconfig.json tests/seo-emplois.test.ts
 import assert from "node:assert/strict";
-import { emploisQueries, seoDayIndex, seoSliceIndex, SEO_DAYS, SEO_PERIOD_MS, SEO_SLICES } from "../src/lib/franceTravail/emploisSync";
+import { emploisQueries, seoDayIndex, seoSliceIndex, SEO_MAX_NEW_PER_RUN, SEO_PERIOD_MS, SEO_READ_DAYS, SEO_SLICES } from "../src/lib/franceTravail/emploisSync";
 import { toOfferRows } from "../src/lib/franceTravail/sync";
 import { DEPARTEMENTS } from "../src/lib/seo/departements";
 import { SEO_SITEMAP_BUCKETS } from "../src/lib/offers/sitemapOffers";
@@ -12,7 +12,7 @@ import type { FranceTravailJob } from "../src/lib/franceTravail/client";
 
 const now = Date.parse("2026-11-28T10:37:00Z");
 const day = seoDayIndex(now);
-assert.ok(day >= 0 && day < SEO_DAYS);
+assert.ok(day >= 0 && day < SEO_READ_DAYS);
 const queries = emploisQueries("seo", now);
 assert.equal(queries.length, DEPARTEMENTS.filter((_, i) => i % SEO_SLICES === seoSliceIndex(now)).length * 2);
 for (const q of queries) {
@@ -20,10 +20,15 @@ for (const q of queries) {
   assert.ok(q.departement);
   assert.equal(Date.parse(q.maxCreationDate!) - Date.parse(q.minCreationDate!), 86_400_000);
 }
-// Les passages (toutes les 4 h) parcourent tous les jours et toutes les tranches.
-const ticks = Array.from({ length: SEO_DAYS * SEO_SLICES }, (_, k) => now + k * SEO_PERIOD_MS);
-assert.equal(new Set(ticks.map((t) => seoDayIndex(t))).size, SEO_DAYS);
-assert.equal(new Set(ticks.map((t) => `${seoDayIndex(t)}-${seoSliceIndex(t)}`)).size, SEO_DAYS * SEO_SLICES);
+// Les passages (toutes les 6 h) parcourent tous les jours et toutes les tranches.
+const ticks = Array.from({ length: SEO_READ_DAYS * SEO_SLICES }, (_, k) => now + k * SEO_PERIOD_MS);
+assert.equal(new Set(ticks.map((t) => seoDayIndex(t))).size, SEO_READ_DAYS);
+assert.equal(new Set(ticks.map((t) => `${seoDayIndex(t)}-${seoSliceIndex(t)}`)).size, SEO_READ_DAYS * SEO_SLICES);
+// Petite dose : au plus 1 200 nouvelles fiches par jour (hors dernière page), et
+// tous les départements passent à leur tour en premier de leur tranche.
+assert.ok((SEO_MAX_NEW_PER_RUN * 86_400_000) / SEO_PERIOD_MS <= 1_200);
+const firsts = Array.from({ length: SEO_READ_DAYS * SEO_SLICES * 25 }, (_, k) => emploisQueries("seo", now + k * SEO_PERIOD_MS)[0].departement);
+assert.equal(new Set(firsts).size, DEPARTEMENTS.length);
 // Le flux débutants garde son filtre.
 assert.ok(emploisQueries("full", now).every((q) => q.experience === "1"));
 

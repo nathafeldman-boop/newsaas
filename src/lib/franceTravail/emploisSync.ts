@@ -23,7 +23,7 @@ import { DEPARTEMENTS } from "@/lib/seo/departements";
 //   (le plafond de ~1 150 résultats par recherche n'est pas atteint à cette
 //   échelle). Importés avec seo_only = true : fiche publique et sitemaps
 //   /sitemap-emplois-*.xml pour Google, jamais montrés aux inscrits. Chaque
-//   passage relit un des SEO_DAYS derniers jours ; une offre SEO publiée
+//   passage relit un des SEO_READ_DAYS derniers jours ; une offre SEO publiée
 //   depuis plus de SEO_DAYS + 1 jours est retirée.
 
 export type EmploisMode = "full" | "fresh" | "seo";
@@ -57,9 +57,16 @@ export const SEO_DAYS = 30;
 // 6/12 : toutes les 6 h (131 000 offres actives, base saturée par les relectures complètes).
 export const SEO_PERIOD_MS = 6 * 3_600_000;
 export const SEO_SLICES = 5;
-// 6/12 (Nathan) : 5 000 nouvelles fiches SEO par jour au plus, soit 1 250
-// par passage (4 passages/jour, SEO_PERIOD_MS).
-export const SEO_MAX_NEW_PER_RUN = 1_250;
+// 23/12 (Nathan : « relance l'import à petite dose », en pause depuis le 12/12) :
+// environ 1 200 nouvelles fiches par jour (4 passages), le rythme auquel Google
+// les indexe (~1 400 par jour). Une fiche vit SEO_DAYS + 1 jours : le stock
+// plafonne donc vers 37 000 fiches, le niveau du 23/12.
+export const SEO_MAX_NEW_PER_RUN = 300;
+// Seulement les offres créées ces 3 derniers jours : les plus récentes sont les
+// plus utiles, et leur fiche reste en ligne plus longtemps.
+export const SEO_READ_DAYS = 3;
+// Base lente avant de commencer : le passage est sauté.
+const SEO_MAX_PROBE_MS = 2_000;
 
 function seoTick(now: number): number {
   return Math.floor(now / SEO_PERIOD_MS);
@@ -67,12 +74,12 @@ function seoTick(now: number): number {
 
 // Jour relu par un passage « seo ».
 export function seoDayIndex(now: number = Date.now()): number {
-  return seoTick(now) % SEO_DAYS;
+  return seoTick(now) % SEO_READ_DAYS;
 }
 
-// Tranche de départements relue : change quand les SEO_DAYS jours ont été vus.
+// Tranche de départements relue : change quand les SEO_READ_DAYS jours ont été vus.
 export function seoSliceIndex(now: number = Date.now()): number {
-  return Math.floor(seoTick(now) / SEO_DAYS) % SEO_SLICES;
+  return Math.floor(seoTick(now) / SEO_READ_DAYS) % SEO_SLICES;
 }
 
 export function emploisQueries(mode: EmploisMode, now: number = Date.now()): FranceTravailQuery[] {
@@ -83,7 +90,11 @@ export function emploisQueries(mode: EmploisMode, now: number = Date.now()): Fra
       maxCreationDate: ftDate(now - day * 86_400_000),
     };
     const slice = seoSliceIndex(now);
-    return DEPARTEMENTS.filter((_, i) => i % SEO_SLICES === slice).flatMap((d) =>
+    const departements = DEPARTEMENTS.filter((_, i) => i % SEO_SLICES === slice);
+    // Le plafond est atteint après quelques départements : on ne commence pas
+    // toujours par les mêmes (pas de 11 : premier avec 20 et 21, les tailles de tranche).
+    const start = (Math.floor(seoTick(now) / (SEO_READ_DAYS * SEO_SLICES)) * 11) % departements.length;
+    return [...departements.slice(start), ...departements.slice(0, start)].flatMap((d) =>
       TYPES.map((typeContrat) => ({ typeContrat, departement: d.code, ...window })),
     );
   }
@@ -143,8 +154,23 @@ async function runSplitting(
   // La première page de cette recherche est déjà en base : on garde son
   // compte, sans l'erreur, et on relit les deux moitiés.
   const kept = { ...result, errors: result.errors.filter((e) => !PAGINATION_IGNORED.test(e)) };
-  const [a, b] = await Promise.all(halves.map((h) => runSplitting(run, h, depth + 1)));
+  // L'une après l'autre : en parallèle, le plafond de nouvelles fiches serait dépassé.
+  const a = await runSplitting(run, halves[0], depth + 1);
+  const b = await runSplitting(run, halves[1], depth + 1);
   return [kept, ...a, ...b];
+}
+
+// Durée d'une petite lecture, ou null si la base ne répond pas.
+async function probeDatabaseMs(admin: ReturnType<typeof createAdminClient>): Promise<number | null> {
+  const start = Date.now();
+  const { error } = await admin
+    .from("offers")
+    .select("id")
+    .eq("is_active", true)
+    .eq("seo_only", true)
+    .limit(1)
+    .abortSignal(AbortSignal.timeout(SEO_MAX_PROBE_MS));
+  return error ? null : Date.now() - start;
 }
 
 async function deactivateOldSeoOffers(admin: ReturnType<typeof createAdminClient>, now: number) {
@@ -187,11 +213,19 @@ export async function handleEmploisSync(request: NextRequest, mode: EmploisMode)
   const deadline = startedAt + TIME_BUDGET_MS;
   const admin = createAdminClient();
 
+  if (mode === "seo") {
+    const probeMs = await probeDatabaseMs(admin);
+    if (probeMs === null || probeMs > SEO_MAX_PROBE_MS) {
+      console.warn(`sync-france-travail-emplois: import SEO sauté, base lente (${probeMs ?? "pas de réponse"} ms)`);
+      return NextResponse.json({ mode, skipped: "base lente", probeMs });
+    }
+  }
+
   const newBudget = mode === "seo" ? { remaining: SEO_MAX_NEW_PER_RUN } : undefined;
   const run = (query: FranceTravailQuery) =>
     runFranceTravailStream(admin, syncStartedAt, query, { deadline, emploi: true, seoOnly: mode === "seo", newBudget });
   const results: StreamResult[] = (
-    await runPool(emploisQueries(mode), CONCURRENCY, (query) => (mode === "seo" ? runSplitting(run, query, 0) : run(query).then((r) => [r])))
+    await runPool(emploisQueries(mode), mode === "seo" ? 1 : CONCURRENCY, (query) => (mode === "seo" ? runSplitting(run, query, 0) : run(query).then((r) => [r])))
   ).flat();
   const errors = results.flatMap((r) => r.errors);
   const truncated = results.filter((r) => r.truncated).length;
