@@ -69,7 +69,22 @@ export function detectKind(html: string, url: string): "carousel" | "video" {
 
 export type FetchedViews = { views: number; finalUrl: string; kind: "carousel" | "video" } | { error: string };
 
+/** Page /video/ d'un carrousel : la page /photo/ arrive souvent sans les statistiques. null si l'URL n'est pas un /photo/. */
+export function videoPageUrl(url: string): string | null {
+  return /\/photo\/\d/.test(url) ? url.replace("/photo/", "/video/") : null;
+}
+
 export async function fetchTikTokViews(url: string, timeoutMs = 12_000): Promise<FetchedViews> {
+  const first = await readTikTokPage(url, timeoutMs);
+  if ("views" in first) return first;
+  const fallback = videoPageUrl(first.finalUrl) ?? videoPageUrl(url);
+  if (!fallback) return { error: first.error };
+  const second = await readTikTokPage(fallback, timeoutMs);
+  // Le lien enregistré reste celui du carrousel.
+  return "views" in second ? { views: second.views, finalUrl: first.finalUrl, kind: "carousel" } : { error: second.error };
+}
+
+async function readTikTokPage(url: string, timeoutMs: number): Promise<Exclude<FetchedViews, { error: string }> | { error: string; finalUrl: string }> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": USER_AGENT, "Accept-Language": "fr-FR,fr;q=0.9", Accept: "text/html" },
@@ -77,13 +92,13 @@ export async function fetchTikTokViews(url: string, timeoutMs = 12_000): Promise
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) return { error: `HTTP ${res.status}` };
+    if (!res.ok) return { error: `HTTP ${res.status}`, finalUrl: res.url || url };
     const html = await res.text();
     const views = extractPlayCount(html);
-    if (views === null) return { error: "vues introuvables dans la page (vidéo supprimée, privée ou page bloquée)" };
+    if (views === null) return { error: "vues introuvables dans la page (vidéo supprimée, privée ou page bloquée)", finalUrl: res.url || url };
     return { views, finalUrl: res.url || url, kind: detectKind(html, res.url || url) };
   } catch (err) {
-    return { error: err instanceof Error ? err.message : String(err) };
+    return { error: err instanceof Error ? err.message : String(err), finalUrl: url };
   }
 }
 

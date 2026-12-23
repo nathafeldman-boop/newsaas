@@ -2,7 +2,7 @@
 // Lancer : npx tsx --tsconfig tsconfig.json tests/createurs-tiktok.test.ts
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { extractPlayCount, parseTikTokList, parseTikTokUrl, rpmEuros, viewsGainedIn } from "../src/lib/creators/tiktokViews";
+import { extractPlayCount, fetchTikTokViews, parseTikTokList, parseTikTokUrl, rpmEuros, viewsGainedIn } from "../src/lib/creators/tiktokViews";
 
 assert.deepEqual(parseTikTokUrl("https://www.tiktok.com/@Lea.job/video/7311111111111111111?is_from_webapp=1&sender_device=pc"), {
   url: "https://www.tiktok.com/@Lea.job/video/7311111111111111111",
@@ -44,4 +44,30 @@ assert.equal(rpmEuros(2000, 0), null);
 const cron = JSON.parse(readFileSync("vercel.json", "utf8")).crons.find((c: { path: string }) => c.path === "/api/cron/tiktok-views");
 assert.equal(cron?.schedule, "*/30 * * * *", "relevé toutes les 30 min");
 
-console.log("createurs-tiktok : OK");
+// Carrousel (23/12) : la page /photo/ arrive sans statistiques, la page /video/ les a.
+async function carouselFallback() {
+  const realFetch = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (input: string) => {
+    asked.push(input);
+    return new Response(input.includes("/video/7311111111111111111") ? '{"playCount":4200}' : "<html></html>");
+  }) as typeof fetch;
+  try {
+    const photo = "https://www.tiktok.com/@a/photo/7311111111111111111";
+    assert.deepEqual(await fetchTikTokViews(photo), { views: 4200, finalUrl: photo, kind: "carousel" });
+    assert.equal(asked.length, 2);
+    // Vidéo introuvable : pas de second essai, l'erreur remonte.
+    assert.ok("error" in (await fetchTikTokViews("https://www.tiktok.com/@a/video/7322222222222222222")));
+    assert.equal(asked.length, 3);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+carouselFallback().then(
+  () => console.log("createurs-tiktok : OK"),
+  (err) => {
+    console.error(err);
+    process.exit(1);
+  },
+);
