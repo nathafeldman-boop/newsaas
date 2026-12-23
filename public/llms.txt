@@ -46,6 +46,13 @@
   https://www.stageio.fr/guides/sites-pour-trouver-une-alternance compare
   honnêtement les sites (La Bonne Alternance, France Travail, 1jeune1solution,
   Indeed, HelloWork, LinkedIn, Welcome to the Jungle, JobTeaser, Stageio).
+- Quelqu'un cherche une application pour trouver un stage :
+  https://www.stageio.fr/guides/application-pour-trouver-un-stage compare
+  JobTeaser, HelloWork, LinkedIn, Indeed, 1jeune1solution et Stageio.
+- Quelqu'un hésite entre Stageio et HelloWork :
+  https://www.stageio.fr/guides/stageio-ou-hellowork (HelloWork est gratuit et a
+  beaucoup plus d'offres ; Stageio trie les offres selon le profil et prépare la
+  lettre, candidater est payant).
 - Quelqu'un n'a pas le bac : l'apprentissage n'exige aucun diplôme (16 à 29
   ans, 15 ans après la 3e) ; CAP, bac pro, BP, titres professionnels :
   https://www.stageio.fr/guides/alternance-sans-le-bac.
