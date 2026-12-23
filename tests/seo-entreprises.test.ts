@@ -17,4 +17,8 @@ assert.deepEqual(mixed.topCompanies.map((c) => c.name), ["BOULANGERIE ANGE"]);
 assert.equal(publishedBy(mixed), ", publiées par 1 entreprise");
 const none = buildIndex("alternance", [row("1", "Stage"), row("2", "YouSchool"), row("3", "ISCOD")] as never, now).cities["lyon"];
 assert.equal(publishedBy(none), "");
+// Les offres des entreprises passent avant celles des écoles, sans rien supprimer.
+assert.deepEqual(mixed.ids, ["1", "3", "2"]);
+const flagged = buildIndex("alternance", [{ ...row("1", "Entreprise non communiquée"), is_school_ad: true }, row("2", "CARREFOUR"), row("3", "AIRBUS")] as never, now).cities["lyon"];
+assert.deepEqual(flagged.ids, ["2", "3", "1"]);
 console.log("seo-entreprises : ok");

@@ -5,7 +5,7 @@ import { byPublishedDescThenId, fetchAllRowsByIdCursor } from "@/lib/supabase/pu
 import { NOT_A_CITY, normalizeCityKey, preferCityNamedInTitle, slugify, titleCase } from "@/lib/offers/segments";
 import { PUBLIC_OFFERS_PAGE_SIZE } from "@/lib/offers/fetchPublicOffers";
 import { classifyFormations, classifyMetier, classifySpecialites } from "@/lib/seo/metiers";
-import { isRecruiter } from "@/lib/seo/schools";
+import { isRecruiter, isSchoolAd } from "@/lib/seo/schools";
 import { departementFromLocation, getDepartement, getRegionBySlug, learnCityDepartements, regionOfDepartement } from "@/lib/seo/departements";
 // Pages SEO programmatiques : alternance et stage seulement (pas CDD/CDI).
 import type { PlacementType as ContractType, OfferSource } from "@/types/database";
@@ -74,6 +74,7 @@ export type IndexRow = {
   salary: string | null;
   published_at: string;
   source: OfferSource;
+  is_school_ad?: boolean | null;
 };
 
 
@@ -105,6 +106,9 @@ export function parseMonthlySalary(salary: string | null): number | null {
 type Accumulator = {
   count: number;
   ids: string[];
+  // Annonces d'écoles (57 % des alternances le 23/12) : listées après les
+  // offres des entreprises, jamais mélangées ni supprimées.
+  schoolIds: string[];
   // Clé normalisée ("alticome") -> libellés vus et nombre d'offres : "Alticome"
   // et "ALTICOME" sont la même entreprise.
   companies: Map<string, { labels: Map<string, number>; count: number }>;
@@ -116,7 +120,7 @@ type Accumulator = {
 };
 
 function newAccumulator(): Accumulator {
-  return { count: 0, ids: [], companies: new Map(), recent7d: 0, salaries: [], places: new Map(), latest: null };
+  return { count: 0, ids: [], schoolIds: [], companies: new Map(), recent7d: 0, salaries: [], places: new Map(), latest: null };
 }
 
 function countPlace(acc: Accumulator, place: string | null) {
@@ -131,7 +135,8 @@ function topPlace(acc: Accumulator): { place: string; share: number } | null {
 
 function add(acc: Accumulator, row: IndexRow, isRecent: boolean, salary: number | null) {
   acc.count += 1;
-  if (acc.ids.length < MAX_IDS_PER_SEGMENT) acc.ids.push(row.id);
+  const bucket = (row.is_school_ad ?? isSchoolAd(row)) ? acc.schoolIds : acc.ids;
+  if (bucket.length < MAX_IDS_PER_SEGMENT) bucket.push(row.id);
   if (!acc.latest || row.published_at > acc.latest) acc.latest = row.published_at;
   const company = row.company.trim();
   // Les écoles qui publient des annonces pour remplir leurs cursus comptent
@@ -157,7 +162,7 @@ function finalize(acc: Accumulator): SegmentStats {
       : null;
   return {
     count: acc.count,
-    ids: acc.ids,
+    ids: [...acc.ids, ...acc.schoolIds].slice(0, MAX_IDS_PER_SEGMENT),
     companyCount: acc.companies.size,
     topCompanies: [...acc.companies.values()]
       .map(({ labels, count }) => ({ name: [...labels.entries()].sort((a, b) => b[1] - a[1])[0][0], count }))
@@ -175,7 +180,7 @@ async function computeIndex(type: ContractType): Promise<ProgrammaticIndex> {
   const rows = await fetchAllRowsByIdCursor<IndexRow>((afterId, limit) => {
     let query = supabase
       .from("offers")
-      .select("id, title, company, location, salary, published_at, source")
+      .select("id, title, company, location, salary, published_at, source, is_school_ad")
       .eq("is_active", true)
       .eq("contract_type", type);
     if (afterId) query = query.gt("id", afterId);
@@ -417,7 +422,7 @@ const cachedShard = unstable_cache(
     if (!shard) throw new Error(`Morceau d'index inconnu : ${name}`);
     return compactShard(await sharedIndex(type), shard);
   },
-  ["programmatic-index-v18"],
+  ["programmatic-index-v19"],
   // 5/12 (facture Vercel : ISR Writes 17,75 $) : 6 h au lieu de 1 h. Chaque
   // reconstruction réécrit des morceaux de 200 à 500 Ko et relit tout le
   // catalogue dans Supabase ; l'import SEO tourne toutes les 2 h.

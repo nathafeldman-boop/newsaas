@@ -213,7 +213,7 @@ export async function ProgrammaticPageView({ model, pageParam }: { model: Progra
       <PublicOffersGrid offers={offers} page={page} totalPages={totalPages} basePath={model.path} />
       {model.stats.count > model.stats.ids.length && (
         <p style={{ fontSize: 14, marginTop: 16 }}>
-          Seules les {model.stats.ids.length} offres les plus récentes sont listées ici.{" "}
+          Seules les {model.stats.ids.length} premières offres sont listées ici, celles des entreprises avant celles des écoles.{" "}
           <Link href={`/offres/${type}`}>Voir toutes les offres {type === "alternance" ? "d'alternance" : "de stage"}</Link>.
         </p>
       )}
