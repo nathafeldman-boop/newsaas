@@ -250,7 +250,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "1. Commencer tôt",
         paragraphs: [
-          "Commence à chercher 3 à 4 mois avant la date de début, et jusqu'à 6 mois pour un stage de fin d'études dans un grand groupe : leurs campagnes de recrutement démarrent tôt.",
+          "Commence à chercher 3 à 4 mois avant la date de début, et jusqu'à 6 mois pour un [stage de fin d'études](/guides/stage-de-fin-d-etudes) dans un grand groupe : leurs campagnes de recrutement démarrent tôt.",
         ],
       },
       {
@@ -2064,76 +2064,141 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "stage-de-fin-d-etudes",
-    title: "Stage de fin d'études 2027 : quand postuler et comment le choisir pour décrocher un CDI",
+    title: "Stage de fin d'études 2027 : quand chercher, durée et paie",
     metaDescription:
-      "Stage de fin d'études en 2027 : les offres pour février et mars sortent dès l'automne. Quand postuler, comment choisir l'entreprise et les missions, et ce que dit la loi si tu es embauché après.",
+      "Stage de fin d'études 2027 : cherche 4 à 6 mois avant. Durée maximale de 6 mois, 4,50 € de l'heure au minimum, modèle de mail, et ce que tu gagnes si l'entreprise t'embauche.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-08",
-    related: ["gratification-de-stage", "trouver-un-stage", "convention-de-stage"],
+    updatedAt: "2026-12-23",
+    related: ["gratification-de-stage", "trouver-un-stage", "entretien-de-stage", "convention-de-stage"],
     intro: [
-      "Le stage de fin d'études n'est pas un stage comme les autres : c'est souvent le dernier avant ton premier emploi, et beaucoup d'entreprises s'en servent comme période de recrutement. Bien le choisir peut te faire gagner des mois de recherche d'emploi.",
+      "Cherche ton stage de fin d'études 4 à 6 mois avant la date de début. Il dure 6 mois au maximum dans la même entreprise, et il est payé au moins 4,50 € de l'heure s'il dépasse 2 mois. C'est souvent ta meilleure porte d'entrée vers un premier CDI : voici comment le trouver et bien le choisir.",
     ],
     sections: [
       {
-        heading: "Les bons critères de choix",
+        heading: "Quand chercher ton stage de fin d'études",
+        paragraphs: [
+          "Les grandes entreprises publient tôt, souvent dès l'automne. Les PME publient plus tard, au fil de leurs besoins. Tu peux déjà regarder [les offres de stage de fin d'études en ligne aujourd'hui](/stage/fin-d-etudes).",
+        ],
+        table: {
+          headers: ["Ton stage commence en", "Commence à chercher"],
+          rows: [
+            ["Janvier ou février 2027", "Maintenant : vise les offres encore ouvertes et les PME"],
+            ["Mars ou avril 2027", "Maintenant"],
+            ["Septembre 2027", "Entre mars et mai 2027"],
+            ["Février ou mars 2028", "Dès septembre 2027"],
+          ],
+        },
+      },
+      {
+        heading: "Combien de temps dure un stage de fin d'études ?",
+        paragraphs: [
+          "C'est ton école qui fixe la durée, souvent entre 4 et 6 mois. La loi fixe seulement un maximum : 6 mois par année d'enseignement dans la même entreprise, soit 924 heures de présence.",
+          "Tu dois être inscrit dans ton école pendant tout le stage, car elle signe la [convention de stage](/guides/convention-de-stage). Demande-lui aussi la date limite de fin avant de t'engager.",
+        ],
+      },
+      {
+        heading: "Combien est payé un stage de fin d'études en 2027 ?",
+        paragraphs: [
+          "Au minimum 4,50 € par heure de présence dès que le stage dépasse 2 mois. Ce montant ne change pas en 2027. Il est dû dès le premier jour et versé chaque mois.",
+          "C'est un plancher : une entreprise privée peut payer plus, et certaines conventions collectives l'imposent. Un organisme public, lui, ne peut pas dépasser ce minimum. Le détail : [gratification de stage](/guides/gratification-de-stage).",
+        ],
+        table: {
+          headers: ["Durée à temps plein", "Heures", "Minimum légal"],
+          rows: [
+            ["1 mois (22 jours)", "154 h", "693 €"],
+            ["4 mois", "616 h", "2 772 €"],
+            ["5 mois", "770 h", "3 465 €"],
+            ["6 mois", "924 h", "4 158 €"],
+          ],
+        },
+      },
+      {
+        heading: "Comment choisir : 5 points à vérifier",
         list: [
           "Les missions : de vraies responsabilités, que tu pourras raconter en entretien d'embauche. Méfie-toi des offres vagues.",
-          "La possibilité d'embauche : demande franchement en entretien si le stage peut déboucher sur un CDI ou un CDD.",
-          "Le tuteur : quelqu'un de disponible, qui a déjà encadré des stagiaires.",
-          "Le secteur et la ville où tu veux travailler ensuite : ton premier réseau se construit là.",
-          "La gratification : obligatoire au-delà de 2 mois, au minimum 4,50 € par heure en 2026.",
+          "L'embauche : demande combien de stagiaires de l'an dernier ont été recrutés. La réponse en dit long.",
+          "Le tuteur : qui te suivra, et combien de temps par semaine ?",
+          "Le métier et la ville où tu veux travailler ensuite : ton premier réseau se construit là.",
+          "L'accord de ton école : fais valider le sujet et les missions avant de dire oui.",
         ],
       },
       {
-        heading: "Quand chercher",
+        heading: "Modèle de mail pour un stage de fin d'études",
         paragraphs: [
-          "Commence 4 à 6 mois avant la date de début. Pour un stage de fin d'études qui commence en février ou mars, les offres sortent souvent dès l'automne précédent, en particulier dans les grandes entreprises. Les PME publient plus tard, au fil de leurs besoins.",
+          "Objet : Stage de fin d'études – [métier] – 6 mois à partir de [mois]",
+          "Bonjour [Madame, Monsieur + nom],",
+          "Je termine mon [diplôme] à [école] et je cherche un stage de fin d'études de [durée] à partir du [date], comme [métier].",
+          "Votre [projet, produit ou équipe] m'intéresse parce que [une raison précise]. Pendant [stage, projet ou alternance], j'ai [un résultat concret], et j'aimerais continuer dans cette voie chez vous.",
+          "Mon CV est joint. Seriez-vous disponible pour un échange de 15 minutes cette semaine ou la suivante ?",
+          "[Prénom Nom] – [téléphone]",
         ],
       },
       {
-        heading: "La durée",
-        paragraphs: [
-          "Un stage dure au maximum 6 mois par année d'enseignement dans le même organisme d'accueil (924 heures de présence). Si tu vises une embauche, un stage long est un avantage : tu as le temps de faire tes preuves et l'entreprise d'anticiper ton recrutement.",
+        heading: "Tu n'as toujours rien trouvé ?",
+        list: [
+          "Écris directement aux PME de ton secteur, même sans annonce. Beaucoup ne publient pas leurs stages.",
+          "Relance chaque candidature après une semaine sans réponse : [comment relancer](/guides/relancer-candidature).",
+          "Contacte les anciens de ton école qui font le métier que tu vises, et demande-leur un conseil plutôt qu'un stage.",
+          "Élargis d'abord la ville ou le secteur, pas les missions : ce sont elles qui comptent sur ton CV.",
+          "Préviens ton école tôt. Elle peut avoir des contacts, et te dire si le début peut être décalé.",
         ],
       },
       {
         heading: "Si l'entreprise t'embauche après ton stage",
         paragraphs: [
-          "Le Code du travail (article L1221-24) prévoit deux avantages si tu es embauché dans les 3 mois qui suivent ton stage de dernière année :",
+          "Si tu es embauché dans les 3 mois après ton stage de dernière année, ta période d'essai est raccourcie (Code du travail, article L1221-24). Exemple avec un stage de 3 mois et une période d'essai de 4 mois :",
         ],
-        list: [
-          "La durée de ton stage est déduite de ta période d'essai, dans la limite de la moitié de celle-ci (sauf accord collectif plus favorable).",
-          "Si le poste correspond aux missions de ton stage, la durée du stage est déduite entièrement de la période d'essai.",
-          "Si ton stage a duré plus de 2 mois, il compte aussi dans ton ancienneté.",
-        ],
+        table: {
+          headers: ["Ton poste", "Ce qui est déduit", "Essai restant"],
+          rows: [
+            ["Les mêmes missions qu'en stage", "Tout le stage", "1 mois"],
+            ["D'autres missions", "La moitié de l'essai au maximum", "2 mois"],
+          ],
+        },
       },
       {
         heading: "Transformer le stage en CDI",
         list: [
           "Dès le premier mois, dis à ton tuteur que tu aimerais rester si l'occasion se présente.",
-          "Fixe des objectifs clairs et fais un point régulier sur tes résultats.",
-          "Intéresse-toi aux autres équipes : une ouverture de poste peut venir d'ailleurs.",
-          "Deux mois avant la fin, pose la question directement : « Est-ce qu'un poste pourrait s'ouvrir à la fin de mon stage ? »",
+          "Fixe des objectifs clairs, et note tes résultats avec des chiffres.",
+          "Intéresse-toi aux autres équipes : un poste peut s'ouvrir ailleurs.",
+          "Deux mois avant la fin, pose la question : « Est-ce qu'un poste pourrait s'ouvrir à la fin de mon stage ? »",
+          "Pas de poste ? Demande une recommandation écrite, et commence à chercher avant la fin du stage.",
         ],
       },
     ],
     faq: [
       {
-        q: "Quelle est la durée maximale d'un stage de fin d'études ?",
-        a: "6 mois par année d'enseignement dans le même organisme d'accueil, soit 924 heures de présence.",
+        q: "Quand chercher un stage de fin d'études ?",
+        a: "4 à 6 mois avant la date de début. Pour un départ en février ou mars, les grandes entreprises publient souvent dès l'automne, les PME plus tard.",
       },
       {
-        q: "Le stage compte-t-il dans la période d'essai si je suis embauché ?",
-        a: "Oui, si tu es embauché dans les 3 mois après un stage de dernière année : la durée du stage est déduite de la période d'essai (dans la limite de la moitié, ou entièrement si le poste correspond à tes missions de stage).",
+        q: "Un stage de fin d'études peut-il durer plus de 6 mois ?",
+        a: "Non, pas dans la même entreprise : 6 mois au maximum par année d'enseignement, soit 924 heures de présence.",
       },
       {
-        q: "Vaut-il mieux un stage dans une grande entreprise ou une PME ?",
-        a: "Les deux ont des avantages : une grande entreprise apporte un nom sur ton CV et des process structurés, une PME donne souvent plus de responsabilités et un accès direct aux décideurs. Choisis selon les missions proposées.",
+        q: "Quel est le salaire minimum d'un stage de fin d'études en 2027 ?",
+        a: "4,50 € par heure de présence si le stage dépasse 2 mois, soit 693 € pour un mois de 22 jours à temps plein.",
+      },
+      {
+        q: "Quelle est la différence entre un PFE et un stage de fin d'études ?",
+        a: "Souvent aucune : PFE veut dire projet de fin d'études, et beaucoup d'écoles d'ingénieurs le font faire pendant le stage. Dans certaines écoles, c'est un projet à part : vérifie ce que demande la tienne.",
+      },
+      {
+        q: "Peut-on faire un stage après son diplôme ?",
+        a: "Pas sans être inscrit dans une formation : la convention doit être signée par un établissement d'enseignement. Une fois diplômé, vise plutôt un CDI ou un CDD.",
+      },
+      {
+        q: "Le stage compte-t-il dans l'ancienneté si je suis embauché ?",
+        a: "Oui, si tu es embauché à la fin d'un stage de plus de 2 mois : sa durée compte pour tes droits liés à l'ancienneté.",
       },
     ],
     sources: [
-      { label: "Stage et période d'essai en cas d'embauche (Code du travail, L1221-24)", url: "https://code.travail.gouv.fr/code-du-travail/l1221-24" },
+      { label: "Stage d'un étudiant en milieu professionnel (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F16734" },
       { label: "Gratification minimale de stage (service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F32131" },
+      { label: "Plafond de la Sécurité sociale 2027 (service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/actualites/A15386" },
+      { label: "Embauche à la fin d'un stage et période d'essai (service-public.gouv.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F13879" },
+      { label: "Code du travail, article L1221-24", url: "https://code.travail.gouv.fr/code-du-travail/l1221-24" },
     ],
   },
   {
