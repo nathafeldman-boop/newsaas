@@ -29,6 +29,8 @@ const NON_EMPLOYER_PATTERN = new RegExp(
     ...SCHOOL_AND_BOARD_PATTERNS,
     // noms vides
     "non communique", "confidentiel", "^(ltd|sas|sarl|sa|eurl)$",
+    // le type de contrat ou le service à la place du nom (« Stage » : 289 annonces Adzuna le 23/12)
+    "^(stages?|service rh|rh|drh|recrutement|recruteur|entreprise|societe|france travail)$",
   ].join("|"),
 );
 
@@ -104,6 +106,15 @@ export function isSchoolAd(offer: SchoolAdInput): boolean {
   const text = foldForSchool(`${offer.description ?? ""} ${offer.requirements ?? ""}`);
   if (SCHOOL_AD_TEXT_RE.test(text)) return true;
   return company.includes("non communiqu") && SCHOOL_AD_ANONYMOUS_TEXT_RE.test(text);
+}
+
+// Organismes de formation que les deux listes ci-dessus ne reconnaissent pas
+// (elles pilotent aussi le deck et une colonne SQL : on n'y touche pas).
+const TRAINING_ORG_RE = /\b(formaposte|aurlom|format distri)\b/;
+
+/** Vrai employeur, affichable dans « les entreprises qui recrutent » des pages publiques. */
+export function isRecruiter(company: string): boolean {
+  return !isSchool(company) && !isSchoolAd({ company }) && !TRAINING_ORG_RE.test(foldForSchool(company));
 }
 
 // Colonne calculée par Postgres (STORED : recalculée à chaque écriture,

@@ -194,10 +194,12 @@ export async function ProgrammaticPageView({ model, pageParam }: { model: Progra
           <p style={statValue}>{model.stats.count.toLocaleString("fr-FR")}</p>
           <p style={statLabel}>offres actives</p>
         </div>
-        <div className="card elev-sm">
-          <p style={statValue}>{model.stats.companyCount.toLocaleString("fr-FR")}</p>
-          <p style={statLabel}>entreprises qui recrutent</p>
-        </div>
+        {model.stats.companyCount > 0 && (
+          <div className="card elev-sm">
+            <p style={statValue}>{model.stats.companyCount.toLocaleString("fr-FR")}</p>
+            <p style={statLabel}>{model.stats.companyCount > 1 ? "entreprises qui recrutent" : "entreprise qui recrute"}</p>
+          </div>
+        )}
         <div className="card elev-sm">
           <p style={statValue}>{model.stats.recent7d.toLocaleString("fr-FR")}</p>
           <p style={statLabel}>publiées cette semaine</p>

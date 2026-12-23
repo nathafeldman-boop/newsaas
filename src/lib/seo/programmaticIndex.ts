@@ -5,7 +5,7 @@ import { byPublishedDescThenId, fetchAllRowsByIdCursor } from "@/lib/supabase/pu
 import { NOT_A_CITY, normalizeCityKey, preferCityNamedInTitle, slugify, titleCase } from "@/lib/offers/segments";
 import { PUBLIC_OFFERS_PAGE_SIZE } from "@/lib/offers/fetchPublicOffers";
 import { classifyFormations, classifyMetier, classifySpecialites } from "@/lib/seo/metiers";
-import { isSchool } from "@/lib/seo/schools";
+import { isRecruiter } from "@/lib/seo/schools";
 import { departementFromLocation, getDepartement, getRegionBySlug, learnCityDepartements, regionOfDepartement } from "@/lib/seo/departements";
 // Pages SEO programmatiques : alternance et stage seulement (pas CDD/CDI).
 import type { PlacementType as ContractType, OfferSource } from "@/types/database";
@@ -136,7 +136,7 @@ function add(acc: Accumulator, row: IndexRow, isRecent: boolean, salary: number 
   const company = row.company.trim();
   // Les écoles qui publient des annonces pour remplir leurs cursus comptent
   // dans le nombre d'offres, jamais dans les "entreprises qui recrutent".
-  if (company && !isSchool(company)) {
+  if (company && isRecruiter(company)) {
     const key = company.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
     const entry = acc.companies.get(key) ?? { labels: new Map<string, number>(), count: 0 };
     entry.count += 1;

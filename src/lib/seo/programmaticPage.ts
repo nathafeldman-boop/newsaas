@@ -88,6 +88,12 @@ export function plural(n: number, singular: string, pluralForm = `${singular}s`)
   return `${n.toLocaleString("fr-FR")} ${n > 1 ? pluralForm : singular}`;
 }
 
+// Aucun employeur identifié (que des écoles ou des noms masqués) : on ne dit
+// pas « publiées par 0 entreprise ».
+export function publishedBy(stats: SegmentStats): string {
+  return stats.companyCount > 0 ? `, publiée${stats.count > 1 ? "s" : ""} par ${plural(stats.companyCount, "entreprise")}` : "";
+}
+
 export function listCompanies(stats: SegmentStats, max = 3): string {
   return stats.topCompanies
     .slice(0, max)
@@ -222,7 +228,7 @@ export function buildProgrammaticModel(
 
   const paragraphs: string[] = [];
   paragraphs.push(
-    `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain}${where} ${stats.count > 1 ? "sont" : "est"} en ligne en ce moment, publiée${stats.count > 1 ? "s" : ""} par ${plural(stats.companyCount, "entreprise")}. ` +
+    `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain}${where} ${stats.count > 1 ? "sont" : "est"} en ligne en ce moment${publishedBy(stats)}. ` +
       (stats.recent7d > 0
         ? `${plural(stats.recent7d, "offre")} ${stats.recent7d > 1 ? "ont" : "a"} été publiée${stats.recent7d > 1 ? "s" : ""} ces 7 derniers jours : le marché bouge, les premiers à postuler sont les plus lus.`
         : "Aucune nouvelle offre cette semaine : postule sans attendre à celles qui sont en ligne."),
@@ -292,7 +298,7 @@ export function buildProgrammaticModel(
   const faq = [
     {
       q: `Combien y a-t-il d'${offersPhrase} ?`,
-      a: `${plural(stats.count, "offre")} active${stats.count > 1 ? "s" : ""} au ${today}, publiée${stats.count > 1 ? "s" : ""} par ${plural(stats.companyCount, "entreprise")}. La liste est mise à jour chaque jour à partir de France Travail et d'Adzuna.`,
+      a: `${plural(stats.count, "offre")} active${stats.count > 1 ? "s" : ""} au ${today}${publishedBy(stats)}. La liste est mise à jour chaque jour à partir de France Travail et d'Adzuna.`,
     },
     ...(stats.topCompanies.length > 0
       ? [{ q: `Quelles entreprises publient des ${offersPhrase} ?`, a: `En ce moment : ${listCompanies(stats, 5)}.` }]
@@ -326,7 +332,7 @@ export function buildProgrammaticModel(
     path: segmentPath(type, metier?.slug ?? null, city?.slug ?? null),
     h1,
     title: `${h1} : ${plural(stats.count, "offre")} en ${monthYear(index.generatedAt)}`,
-    description: `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain}${where} chez ${plural(stats.companyCount, "entreprise")}${companiesHint ? ` (${companiesHint}…)` : ""}${freshAndSalary(stats)} Mis à jour chaque jour.`,
+    description: `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain}${where}${stats.companyCount > 0 ? ` chez ${plural(stats.companyCount, "entreprise")}` : ""}${companiesHint ? ` (${companiesHint}…)` : ""}${freshAndSalary(stats)} Mis à jour chaque jour.`,
     indexable: stats.count >= INDEXABLE_MIN_OFFERS,
     stats,
     breadcrumb,

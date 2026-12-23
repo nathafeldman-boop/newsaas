@@ -35,7 +35,7 @@ export async function programmaticOgCard(type: PlacementType, slug: string, vill
       title: model.h1,
       stats: [
         formatCount(stats.count, "offre"),
-        formatCount(stats.companyCount, "entreprise"),
+        stats.companyCount > 0 ? formatCount(stats.companyCount, "entreprise") : "Gratuit, sans compte",
         stats.salaryMedian
           ? `${euros(stats.salaryMedian)} / mois (médiane)`
           : formatCount(stats.recent7d, "nouvelle cette semaine", "nouvelles cette semaine"),
@@ -57,7 +57,7 @@ export async function regionOgCard(type: PlacementType, region: string, metier?:
       title: model.h1,
       stats: [
         formatCount(stats.count, "offre"),
-        formatCount(stats.companyCount, "entreprise"),
+        stats.companyCount > 0 ? formatCount(stats.companyCount, "entreprise") : "Gratuit, sans compte",
         formatCount(stats.recent7d, "nouvelle cette semaine", "nouvelles cette semaine"),
       ],
     };
@@ -77,7 +77,7 @@ export async function departementOgCard(type: PlacementType, dep: string, metier
       title: model.h1,
       stats: [
         formatCount(stats.count, "offre"),
-        formatCount(stats.companyCount, "entreprise"),
+        stats.companyCount > 0 ? formatCount(stats.companyCount, "entreprise") : "Gratuit, sans compte",
         formatCount(stats.recent7d, "nouvelle cette semaine", "nouvelles cette semaine"),
       ],
     };

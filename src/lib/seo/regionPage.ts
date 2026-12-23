@@ -2,7 +2,7 @@ import { getMetier, METIERS, type Metier } from "@/lib/seo/metiers";
 import { INDEXABLE_MIN_OFFERS, getProgrammaticIndex, type ProgrammaticIndex, type SegmentStats } from "@/lib/seo/programmaticIndex";
 import { REGIONS, getDepartement, getRegionBySlug, regionOfDepartement, type Region } from "@/lib/seo/departements";
 import { findCompanies, getCompanyIndex } from "@/lib/seo/companyIndex";
-import { OFFERS_OF, OTHER_TYPE, TYPE_LABEL, capitalize, departementPath, freshAndSalary, listCompanies, lowerFirst, plural, regionPath, salaryAnswer, segmentPath, type ProgrammaticModel, type SegmentLink, monthYear } from "@/lib/seo/programmaticPage";
+import { OFFERS_OF, OTHER_TYPE, TYPE_LABEL, capitalize, departementPath, freshAndSalary, listCompanies, lowerFirst, plural, publishedBy, regionPath, salaryAnswer, segmentPath, type ProgrammaticModel, type SegmentLink, monthYear } from "@/lib/seo/programmaticPage";
 // Pages SEO programmatiques : alternance et stage seulement (pas CDD/CDI).
 import type { PlacementType as ContractType } from "@/types/database";
 
@@ -89,7 +89,7 @@ export function buildRegionModel(
 
   const paragraphs: string[] = [];
   paragraphs.push(
-    `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain} ${region.phrase} ${stats.count > 1 ? "sont" : "est"} en ligne en ce moment, publiée${stats.count > 1 ? "s" : ""} par ${plural(stats.companyCount, "entreprise")}. ` +
+    `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain} ${region.phrase} ${stats.count > 1 ? "sont" : "est"} en ligne en ce moment${publishedBy(stats)}. ` +
       (stats.recent7d > 0
         ? `${plural(stats.recent7d, "offre")} ${stats.recent7d > 1 ? "ont" : "a"} été publiée${stats.recent7d > 1 ? "s" : ""} ces 7 derniers jours.`
         : "Aucune nouvelle offre cette semaine : postule sans attendre à celles qui sont en ligne."),
@@ -135,7 +135,7 @@ export function buildRegionModel(
   const faq = [
     {
       q: `Combien y a-t-il d'${offersPhrase} ?`,
-      a: `${plural(stats.count, "offre")} active${stats.count > 1 ? "s" : ""} au ${today}, publiée${stats.count > 1 ? "s" : ""} par ${plural(stats.companyCount, "entreprise")}. La liste est mise à jour chaque jour à partir de France Travail et d'Adzuna.`,
+      a: `${plural(stats.count, "offre")} active${stats.count > 1 ? "s" : ""} au ${today}${publishedBy(stats)}. La liste est mise à jour chaque jour à partir de France Travail et d'Adzuna.`,
     },
     ...(departements.length > 0
       ? [{ q: `Dans quels départements chercher ?`, a: `${departements.slice(0, 6).map((d) => `${d.label} (${plural(d.count, "offre")})`).join(", ")}.` }]
@@ -161,7 +161,7 @@ export function buildRegionModel(
     path,
     h1,
     title: `${h1} : ${plural(stats.count, "offre")} en ${monthYear(index.generatedAt)}`,
-    description: `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain} ${region.phrase} chez ${plural(stats.companyCount, "entreprise")}${companiesHint ? ` (${companiesHint}…)` : ""}${freshAndSalary(stats)} Mis à jour chaque jour.`,
+    description: `${plural(stats.count, OFFERS_OF[type].replace("offres", "offre"), OFFERS_OF[type])}${domain} ${region.phrase}${stats.companyCount > 0 ? ` chez ${plural(stats.companyCount, "entreprise")}` : ""}${companiesHint ? ` (${companiesHint}…)` : ""}${freshAndSalary(stats)} Mis à jour chaque jour.`,
     indexable: stats.count >= INDEXABLE_MIN_OFFERS,
     stats,
     breadcrumb,

@@ -1,3 +1,4 @@
+import { isRecruiter } from "@/lib/seo/schools";
 import { guidePath } from "@/lib/guides/guidesData";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -22,7 +23,6 @@ import { SITE_URL } from "@/lib/site";
 // lib/offers/offerPeriods.ts), villes et entreprises, repères légaux vérifiés
 // et guides. Sous INDEXABLE_MIN offres, la page reste visible mais en noindex.
 const INDEXABLE_MIN = 10;
-const UNNAMED = /entreprise non communiqu/i;
 
 const hourly = formatEuros(STAGE_HOURLY_MIN, 2);
 const monthly35 = formatEuros(internshipGratification(35).gross, 2);
@@ -193,7 +193,7 @@ async function loadModel(key: PeriodKey) {
   // libellé le plus fréquent affiché.
   const companyCounts = new Map<string, { count: number; labels: Map<string, number> }>();
   for (const offer of offers) {
-    if (UNNAMED.test(offer.company)) continue;
+    if (!isRecruiter(offer.company)) continue;
     const key = offer.company.trim().toLowerCase();
     const entry = companyCounts.get(key) ?? { count: 0, labels: new Map<string, number>() };
     entry.count += 1;
