@@ -7,7 +7,7 @@ import { pct, startOfParisDay } from "@/lib/admin/cockpit/format";
 import { nowMs } from "@/lib/admin/cockpit/load";
 import { hasPaid, journeys, profilesCreatedBetween } from "@/lib/admin/people";
 import { SIGNUPS_SINCE, dayKey, sourceInfo, sourceKey } from "@/lib/admin/trafficStats";
-import { FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelGroupOf, type FunnelGroup } from "@/lib/ab/funnel";
+import { FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelSeen, type FunnelGroup } from "@/lib/ab/funnel";
 import { requireAdminPage } from "@/lib/admin/accessCode";
 
 // Détail d'un jour d'inscriptions (25/10, Nathan : « je clique sur un jour,
@@ -52,7 +52,7 @@ export default async function SignupDayPage({ params }: { params: Promise<{ jour
   // Test des funnels : les comptes du jour répartis par funnel (seulement ceux créés depuis le début du test).
   const funnelPeople = people.filter((p) => p.created_at >= FUNNEL_AB_START);
   const funnelRows = FUNNEL_GROUPS.map((g: FunnelGroup) => {
-    const list = funnelPeople.filter((p) => funnelGroupOf(p.id) === g);
+    const list = funnelPeople.filter((p) => funnelSeen(p.id, p.created_at) === g);
     return {
       group: g,
       signups: list.length,
@@ -62,7 +62,7 @@ export default async function SignupDayPage({ params }: { params: Promise<{ jour
       paid: list.filter(hasPaid).length,
       cents: list.reduce((n, p) => n + (p.total_paid_cents ?? 0), 0),
     };
-  });
+  }).filter((r) => r.signups > 0 || r.group === "current" || r.group === "oct31");
 
   const hours = Array.from({ length: 24 }, () => 0);
   for (const p of people) hours[Number(hourFmt.format(Date.parse(p.created_at)))]++;

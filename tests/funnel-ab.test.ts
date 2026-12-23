@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { funnelGroup, funnelGroupOf, FUNNEL_AB_START } from "../src/lib/ab/funnel";
+import { funnelGroup, funnelGroupOf, funnelSeen, FUNNEL_AB_START } from "../src/lib/ab/funnel";
 
 const counts: Record<string, number> = { current: 0, oct31: 0, stageia: 0, jowbly: 0 };
 for (let i = 0; i < 8000; i++) counts[funnelGroupOf(randomUUID())]++;
@@ -22,4 +22,11 @@ for (let i = 0; i < 400; i++) {
   if (parseInt(u.slice(0, 2), 16) < 128) seen.add(funnelGroupOf(u));
 }
 assert.equal(seen.size, 4);
+// Stats : le funnel vu tient compte du retrait du 21/12.
+for (let i = 0; i < 200; i++) {
+  const u = randomUUID();
+  assert.equal(funnelSeen(u, "2026-12-18T10:00:00Z"), funnelGroupOf(u));
+  assert.equal(funnelSeen(u, "2026-12-22T10:00:00.123456+00:00"), served(u));
+  assert.equal(funnelSeen(u, "2026-12-10T10:00:00Z"), "current");
+}
 console.log("funnel-ab : OK");

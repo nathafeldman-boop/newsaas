@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { FUNNEL_LABELS, funnelGroup, funnelNameFor, type FunnelGroup } from "@/lib/ab/funnel";
+import { FUNNEL_LABELS, funnelSeen, funnelNameFor, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { grantPremiumAndNotifyAction, syncUserPaymentsAction } from "@/app/admin/users/actions";
@@ -150,12 +150,12 @@ export default async function AdminUserDetailPage({
   const heardMeta = heard?.metadata as { source?: unknown; format?: unknown } | null | undefined;
   const heardText = typeof heardMeta?.source === "string" ? heardFromLabel(heardMeta.source, typeof heardMeta.format === "string" ? heardMeta.format : null) : null;
   const steps = [
-    { label: "Compte créé", done: true, at: profile.created_at, detail: `${profile.utm_source ? `via ${sourceInfo(profile.utm_source).label}` : "source inconnue"} · ${FUNNEL_LABELS[funnelGroup(profile.id, profile.created_at)]}` },
+    { label: "Compte créé", done: true, at: profile.created_at, detail: `${profile.utm_source ? `via ${sourceInfo(profile.utm_source).label}` : "source inconnue"} · ${FUNNEL_LABELS[funnelSeen(profile.id, profile.created_at)]}` },
     { label: "Onboarding fini", done: !!profile.onboarding_completed, at: profile.onboarding_completed_at },
     { label: "1er swipe", done: !!firstSwipe, at: firstSwipe, detail: allSwipes.length > 0 ? `${allSwipes.length} swipe${allSwipes.length > 1 ? "s" : ""}` : undefined },
     { label: "1er like", done: !!firstLike, at: firstLike },
-    { label: "Page Premium vue", done: !!paywallSeen, at: paywallSeen, detail: paywallSeen ? `${countOf("paywall_viewed")} fois · ${FUNNEL_LABELS[funnelGroup(profile.id, profile.created_at)]}` : undefined },
-    { label: "Paiement ouvert", done: !!checkoutOpened, at: checkoutOpened, detail: checkoutOpened ? `${countOf("checkout_opened")} fois · ${FUNNEL_LABELS[funnelGroup(profile.id, profile.created_at)]}` : undefined },
+    { label: "Page Premium vue", done: !!paywallSeen, at: paywallSeen, detail: paywallSeen ? `${countOf("paywall_viewed")} fois · ${FUNNEL_LABELS[funnelSeen(profile.id, profile.created_at)]}` : undefined },
+    { label: "Paiement ouvert", done: !!checkoutOpened, at: checkoutOpened, detail: checkoutOpened ? `${countOf("checkout_opened")} fois · ${FUNNEL_LABELS[funnelSeen(profile.id, profile.created_at)]}` : undefined },
     { label: "A payé", done: isPremium(profile) || (profile.total_paid_cents ?? 0) > 0, at: paid },
     { label: "1re candidature", done: !!firstApplication, at: firstApplication },
   ];

@@ -17,14 +17,17 @@ export const FUNNEL_AB_END = "2026-12-30T15:30:00Z";
 export const FUNNEL_LABELS: Record<FunnelGroup, string> = {
   current: "Funnel actuel",
   oct31: "Funnel du 31 octobre",
-  stageia: "Funnel Stageia",
-  jowbly: "Funnel Jowbly",
+  stageia: "Funnel Stageia (retiré le 21/12)",
+  jowbly: "Funnel Jowbly (retiré le 21/12)",
 };
 
 // 21/12 (Nathan : « garde les 2 funnels les plus concluants ») : Jowbly (0 onboarding fini sur 12)
 // et Stageia (4 sur 8, 0 payant) sont retirés. Les comptes qui y étaient tirés voient désormais
 // un des deux funnels gardés. Le tirage brut (funnelGroupOf) reste inchangé pour les stats.
 const RETIRED: Partial<Record<FunnelGroup, FunnelGroup>> = { jowbly: "oct31", stageia: "current" };
+
+// Mise en ligne du retrait : les comptes créés avant ont bien vu Stageia ou Jowbly.
+export const FUNNEL_RETIRED_AT = "2026-12-21T12:25:00Z";
 
 /** Groupe d'un compte, sans tenir compte des dates. */
 export function funnelGroupOf(userId: string): FunnelGroup {
@@ -42,8 +45,15 @@ export function funnelGroup(userId: string, createdAt: string | null | undefined
   return RETIRED[raw] ?? raw;
 }
 
+/** Funnel réellement vu à l'inscription, pour les stats : tient compte du retrait du 21/12. */
+export function funnelSeen(userId: string, createdAt: string | null | undefined): FunnelGroup {
+  if (!createdAt || Date.parse(createdAt) < Date.parse(FUNNEL_AB_START) || Date.parse(createdAt) >= Date.parse(FUNNEL_AB_END)) return "current";
+  const raw = funnelGroupOf(userId);
+  return Date.parse(createdAt) < Date.parse(FUNNEL_RETIRED_AT) ? raw : (RETIRED[raw] ?? raw);
+}
+
 /** Nom du funnel d'un compte pour l'admin : « Avant le test » pour les comptes créés avant FUNNEL_AB_START. */
 export function funnelNameFor(userId: string, createdAt: string | null | undefined): string {
   if (!createdAt || createdAt < FUNNEL_AB_START) return "Avant le test";
-  return FUNNEL_LABELS[funnelGroup(userId, createdAt)];
+  return FUNNEL_LABELS[funnelSeen(userId, createdAt)];
 }

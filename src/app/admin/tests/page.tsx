@@ -11,7 +11,7 @@ import { PRICE_TESTS, type PriceTest } from "@/lib/pricing/tests";
 import { PAYWALL_TEST, paywallVariant, type PaywallVariant } from "@/lib/premium/paywallTest";
 import { EXIT_OFFER, exitOfferVariant, type ExitOfferVariant } from "@/lib/ab/exitOffer";
 import { TRUST_LABELS, TRUST_TEST, trustVariant, type TrustVariant } from "@/lib/ab/trust";
-import { FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelGroupOf, type FunnelGroup } from "@/lib/ab/funnel";
+import { FUNNEL_AB_END, FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelSeen, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
 
@@ -579,9 +579,9 @@ function ArmTable({ title, before, during }: { title: string; before: ArmStats; 
   );
 }
 
-// Test des funnels d'inscription (16/12) : 25 % des nouveaux comptes par funnel
-// (lib/ab/funnel.ts). Cohorte = comptes créés depuis le début du test ; le
-// groupe se déduit de l'identifiant. Premier paiement seulement.
+// Test des funnels d'inscription (lib/ab/funnel.ts) : 4 funnels du 16 au
+// 21/12, puis 2. Cohorte = comptes créés pendant le test, rangés dans le funnel
+// qu'ils ont réellement vu (funnelSeen). Premier paiement seulement.
 type FunnelRow = { group: FunnelGroup; accounts: number; onboarded: number; viewers: number; checkouts: number; buyers: number; cents: number };
 
 async function funnelAbResult(snap: StripeSnapshot, now: number): Promise<FunnelRow[] | null> {
@@ -589,7 +589,7 @@ async function funnelAbResult(snap: StripeSnapshot, now: number): Promise<Funnel
   if (now < start) return [];
   const db = createAdminClient();
   const { data, error } = await withTimeout(
-    Promise.resolve(db.from("profiles").select("id, onboarding_completed").gte("created_at", FUNNEL_AB_START).limit(20000)).then((r) => r, () => null),
+    Promise.resolve(db.from("profiles").select("id, created_at, onboarding_completed").gte("created_at", FUNNEL_AB_START).lt("created_at", FUNNEL_AB_END).limit(20000)).then((r) => r, () => null),
     20_000,
     null,
   ).then((r) => r.value ?? { data: null, error: true });
@@ -598,18 +598,19 @@ async function funnelAbResult(snap: StripeSnapshot, now: number): Promise<Funnel
   if (!events) return null;
   const rows = {} as Record<FunnelGroup, FunnelRow>;
   for (const g of FUNNEL_GROUPS) rows[g] = { group: g, accounts: 0, onboarded: 0, viewers: 0, checkouts: 0, buyers: 0, cents: 0 };
-  const cohort = new Set<string>();
-  for (const p of data as { id: string; onboarding_completed: boolean | null }[]) {
-    cohort.add(p.id);
-    const row = rows[funnelGroupOf(p.id)];
+  const cohort = new Map<string, FunnelGroup>();
+  for (const p of data as { id: string; created_at: string; onboarding_completed: boolean | null }[]) {
+    const group = funnelSeen(p.id, p.created_at);
+    cohort.set(p.id, group);
+    const row = rows[group];
     row.accounts++;
     if (p.onboarding_completed) row.onboarded++;
   }
-  for (const u of events.viewers) if (cohort.has(u)) rows[funnelGroupOf(u)].viewers++;
-  for (const u of events.checkouts) if (cohort.has(u)) rows[funnelGroupOf(u)].checkouts++;
+  for (const u of new Set(events.viewers)) if (cohort.has(u)) rows[cohort.get(u)!].viewers++;
+  for (const u of new Set(events.checkouts)) if (cohort.has(u)) rows[cohort.get(u)!].checkouts++;
   for (const p of purchasesIn(snap, { start, end: now })) {
     if (!p.first || !p.userId || !cohort.has(p.userId)) continue;
-    const row = rows[funnelGroupOf(p.userId)];
+    const row = rows[cohort.get(p.userId)!];
     row.buyers++;
     row.cents += p.cents;
   }
@@ -618,7 +619,7 @@ async function funnelAbResult(snap: StripeSnapshot, now: number): Promise<Funnel
 
 function FunnelAbBlock({ rows }: { rows: FunnelRow[] | null }) {
   return (
-    <Section title="Test des funnels d'inscription" subtitle={`Depuis le ${dateTime(Date.parse(FUNNEL_AB_START))} · 25 % des nouveaux comptes par funnel · 2 semaines`}>
+    <Section title="Test des funnels d'inscription" subtitle={`Depuis le ${dateTime(Date.parse(FUNNEL_AB_START))} · 4 funnels jusqu'au 21/12, puis 2 (actuel et 31 octobre), une moitié des nouveaux comptes chacun · fin le 30/12`}>
       {!rows ? (
         <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture impossible pour l&apos;instant : recharge dans quelques minutes.</p>
       ) : rows.length === 0 ? (
