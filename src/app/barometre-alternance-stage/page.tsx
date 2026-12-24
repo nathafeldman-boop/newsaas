@@ -5,6 +5,7 @@ import { getProgrammaticIndex, cityPhrase, type ProgrammaticIndex } from "@/lib/
 import { getCompanyIndex } from "@/lib/seo/companyIndex";
 import { getMetier, isFormation, isSpecialite, METIERS } from "@/lib/seo/metiers";
 import { SMIC_EFFECTIVE_DATE, SMIC_MONTHLY_GROSS, STAGE_HOURLY_MIN, formatEuros, internshipGratification, round2 } from "@/lib/salary/legalRates";
+import { isRecruiter } from "@/lib/seo/schools";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
 import { SITE_URL } from "@/lib/site";
 // Pages SEO programmatiques : alternance et stage seulement (pas CDD/CDI).
@@ -110,7 +111,7 @@ export default async function BarometrePage() {
   const stageMetiers = topMetiers(stage);
   const altCities = topCities(alternance);
   const stageCities = topCities(stage);
-  const companyList = Object.values(companies.companies).sort((a, b) => b.count - a.count);
+  const companyList = Object.values(companies.companies).filter((c) => isRecruiter(c.label)).sort((a, b) => b.count - a.count);
   const topCompanies = companyList.slice(0, 10);
   const salaryRows = Object.values(alternance.metiers)
     .filter((m) => m.salaryMedian !== null && !isFormation(m.slug) && !isSpecialite(m.slug))

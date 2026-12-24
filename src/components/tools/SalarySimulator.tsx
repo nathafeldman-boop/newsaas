@@ -173,6 +173,10 @@ export function SalarySimulator({ initialContract = "apprentissage" }: { initial
       >
         {contract === "stage" ? "Voir les offres de stage" : "Voir les offres d'alternance"}
       </Link>
+      <p style={{ fontSize: 13, margin: "10px 0 0", textAlign: "center" }}>
+        <Link href={`/inscription?type=${contract === "stage" ? "stage" : "alternance"}`}>Créer mon profil gratuit</Link> pour
+        recevoir les nouvelles offres.
+      </p>
     </div>
   );
 }

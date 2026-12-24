@@ -489,7 +489,7 @@ export const MORE_GUIDES: Guide[] = [
       {
         heading: "Gagner du temps sans perdre en qualité",
         paragraphs: [
-          "Garde une base solide et adapte à chaque offre le paragraphe « vous » et l'exemple du paragraphe « moi ». Avec Stageio, la lettre est générée pour chaque offre à partir de ton profil : tu n'as plus qu'à la relire et la personnaliser.",
+          "Garde une base solide et adapte à chaque offre le paragraphe « vous » et l'exemple du paragraphe « moi ». Pour partir d'une base déjà rédigée, utilise le [générateur gratuit de lettre de motivation de stage](/outils/lettre-de-motivation-stage), sans compte. Avec Premium, Stageio prépare une lettre pour chaque offre à partir de ton profil : tu n'as plus qu'à la relire et la personnaliser.",
         ],
       },
     ],
@@ -1557,14 +1557,15 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "premier-jour-en-entreprise",
-    title: "Premier jour de stage ou d'alternance : les bons réflexes",
+    title: "Premier jour de stage : que faire, que dire, que porter ?",
     metaDescription:
-      "Ce qu'il faut préparer avant ton premier jour en stage ou en alternance, comment te comporter la première semaine et les erreurs qui laissent une mauvaise impression.",
+      "Ce que tu fais la veille, le jour J et la première semaine de ton stage ou de ton alternance : papiers, tenue, phrase pour te présenter et erreurs à éviter.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-24",
     related: ["convention-de-stage", "conges-alternant", "soutenance-de-stage"],
     intro: [
-      "Tu as décroché ton stage ou ton alternance, bravo. Le premier jour, personne n'attend que tu saches tout faire : on regarde surtout si tu es fiable, curieux et facile à intégrer. Voici comment bien démarrer.",
+      "Le premier jour de stage, arrive 5 à 10 minutes en avance, présente-toi en une phrase, note les prénoms et demande à ton tuteur un point en fin de journée. Apporte ta pièce d'identité, ton RIB, un carnet et un stylo. Côté tenue, vise un cran au-dessus de l'équipe.",
+      "Pour te présenter : « Bonjour, je suis [prénom], en [formation]. Je suis avec vous jusqu'en [mois] pour travailler sur [mission]. » C'est pareil pour une alternance : ajoute juste ton rythme, par exemple une semaine de cours sur trois.",
     ],
     sections: [
       {
@@ -2837,14 +2838,15 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "bourse-et-alternance",
-    title: "Bourse du Crous et alternance : peut-on cumuler ?",
+    title: "Bourse et alternance : peut-on garder la bourse du Crous ?",
     metaDescription:
-      "En alternance, tu perds la bourse sur critères sociaux ; en stage, tu la gardes. Pourquoi, quoi faire si tu signes en cours d'année, et les aides qui restent possibles.",
+      "Non en contrat d'alternance, oui en stage. Quoi faire si tu signes en cours d'année, et les aides possibles : logement, prime d'activité, Mobili-Jeune.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-24",
     related: ["aides-alternants", "alternance-vs-stage", "logement-alternance-stage"],
     intro: [
-      "La réponse courte : non en alternance, oui en stage. Dès que tu signes un contrat d'apprentissage ou de professionnalisation, tu n'as plus droit à la bourse sur critères sociaux du Crous. Pendant un stage, en revanche, tu la gardes. Voici pourquoi, et ce que tu peux toucher à la place.",
+      "Non : en contrat d'apprentissage ou de professionnalisation, tu ne peux pas toucher la bourse du Crous sur critères sociaux. En stage, si : tu restes étudiant, et la bourse se cumule avec ta gratification.",
+      "Tu es boursier et tu viens de signer un contrat d'alternance ? Préviens le Crous tout de suite : les versements reçus après le début du contrat peuvent t'être réclamés.",
     ],
     sections: [
       {
@@ -3018,14 +3020,15 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "transport-alternance-stage",
-    title: "Transport en alternance ou en stage : 50 % de ton abonnement remboursé",
+    title: "Remboursement du transport en stage et en alternance : 50 %",
     metaDescription:
-      "Alternant ou stagiaire, ton employeur doit rembourser la moitié de ton abonnement de transport en commun ou de vélo en libre-service. Quels abonnements, comment le demander.",
+      "Stagiaire ou alternant : l'employeur rembourse au moins la moitié de ton abonnement de transport. Quels abonnements, combien et comment le demander.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-24",
     related: ["aides-alternants", "gratification-de-stage", "premier-jour-en-entreprise"],
     intro: [
-      "Navigo, abonnement TCL, Tisséo ou vélo en libre-service : si tu vas au travail en transports en commun, ton employeur doit te rembourser la moitié de ton abonnement. Ça vaut pour les alternants comme pour les stagiaires. Beaucoup ne le demandent jamais : à Paris, la moitié d'un Navigo mensuel, c'est plus de 40 € par mois.",
+      "Oui, ton employeur doit te rembourser au moins 50 % de ton abonnement de transport en commun, que tu sois alternant ou stagiaire. Exemple : la moitié d'un Navigo mensuel toutes zones, c'est plus de 45 € par mois.",
+      "Pour l'obtenir, montre ton abonnement au service RH dès ton arrivée. Le remboursement doit arriver au plus tard à la fin du mois suivant.",
     ],
     sections: [
       {
@@ -3086,33 +3089,17 @@ export const MORE_GUIDES: Guide[] = [
   },
   {
     slug: "mail-de-remerciement",
-    title: "Mail de remerciement après un entretien ou un stage : modèles",
+    title: "Mail de remerciement : 3 modèles (entretien, fin de stage)",
     metaDescription:
-      "Le mail de remerciement à envoyer après un entretien d'alternance ou de stage, et à la fin de ton stage : quand l'envoyer, quoi dire, et 3 modèles à copier.",
+      "Un mail court à copier après un entretien, un autre pour ton tuteur en fin de stage, un troisième pour l'équipe. Quand l'envoyer et quoi écrire.",
     publishedAt: "2026-10-07",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-24",
     related: ["relancer-candidature", "entretien-alternance", "refuser-une-offre"],
     intro: [
-      "Un mail de remerciement prend 3 minutes et te démarque : peu de candidats l'envoient. Après un entretien, il rappelle ta motivation au recruteur au moment où il compare les profils. À la fin d'un stage, il laisse une bonne dernière impression et garde la porte ouverte pour une alternance, un CDD ou une recommandation.",
+      "Envoie ton mail de remerciement le jour même ou le lendemain de l'entretien, en 5 à 8 lignes : un merci, un détail précis de l'échange, ta motivation en une phrase. À la fin d'un stage, envoie-le à ton tuteur le dernier jour.",
+      "Version courte à copier : « Bonjour [Madame, Monsieur + nom], merci pour notre échange d'aujourd'hui. Ce que vous m'avez dit sur [sujet précis] a confirmé mon envie de vous rejoindre. Je reste disponible si vous avez des questions. Bien cordialement, [prénom nom] »",
     ],
     sections: [
-      {
-        heading: "Quand l'envoyer",
-        list: [
-          "Après un entretien : le jour même ou le lendemain matin, au plus tard. Après, il perd son effet.",
-          "À la fin d'un stage ou d'une alternance : ton dernier jour ou le lendemain, à ton tuteur, et un mot plus court à l'équipe.",
-          "À qui : à la personne qui t'a reçu. Si vous étiez plusieurs, un mail à chacun ou un mail groupé qui les cite tous.",
-        ],
-      },
-      {
-        heading: "Ce qu'il doit contenir",
-        list: [
-          "Un merci précis : cite un sujet abordé en entretien ou un projet du stage. Un merci générique ne sert à rien.",
-          "Un rappel de ta motivation en une phrase, avec ce que tu apportes.",
-          "Pas de pavé : 5 à 8 lignes maximum, sans pièce jointe sauf si on te l'a demandé.",
-          "Relis-toi : une faute d'orthographe dans un mail de 6 lignes se voit.",
-        ],
-      },
       {
         heading: "Modèle 1 : après un entretien d'alternance ou de stage",
         paragraphs: [
@@ -3143,6 +3130,23 @@ export const MORE_GUIDES: Guide[] = [
           "C'est mon dernier jour chez [entreprise] : merci pour votre accueil, votre patience et tout ce que vous m'avez appris pendant ces [X] mois. Je garde un super souvenir de [un moment ou un projet].",
           "Vous pouvez me retrouver sur LinkedIn : [lien]. À bientôt, j'espère !",
           "[Prénom]",
+        ],
+      },
+      {
+        heading: "Quand l'envoyer",
+        list: [
+          "Après un entretien : le jour même ou le lendemain matin, au plus tard. Après, il perd son effet.",
+          "À la fin d'un stage ou d'une alternance : ton dernier jour ou le lendemain, à ton tuteur, et un mot plus court à l'équipe.",
+          "À qui : à la personne qui t'a reçu. Si vous étiez plusieurs, un mail à chacun ou un mail groupé qui les cite tous.",
+        ],
+      },
+      {
+        heading: "Ce qu'il doit contenir",
+        list: [
+          "Un merci précis : cite un sujet abordé en entretien ou un projet du stage. Un merci générique ne sert à rien.",
+          "Un rappel de ta motivation en une phrase, avec ce que tu apportes.",
+          "Pas de pavé : 5 à 8 lignes maximum, sans pièce jointe sauf si on te l'a demandé.",
+          "Relis-toi : une faute d'orthographe dans un mail de 6 lignes se voit.",
         ],
       },
       {

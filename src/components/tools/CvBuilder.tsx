@@ -575,10 +575,14 @@ export function CvBuilder({
           </div>
         ) : (
           <div className="card mt-4 cv-actions" style={{ padding: "var(--space-4)", fontSize: 14 }}>
-            <p style={{ margin: 0 }}>
-              <strong>Ton CV est prêt ?</strong> Sur Stageio, tu postules aux offres d&apos;{cv.contract === "alternance" ? "alternance" : "stage"} de ta ville
-              (Premium). <Link href="/inscription">Créer mon profil gratuitement</Link>
+            <p style={{ margin: "0 0 12px" }}>
+              <strong>Ton CV est prêt ?</strong> Télécharge-le, puis crée ton profil gratuit pour voir les offres{" "}
+              {cv.contract === "alternance" ? "d'alternance" : "de stage"} de ta ville. Postuler depuis Stageio est
+              réservé à Premium.
             </p>
+            <Link href={`/inscription?type=${cv.contract}`} className="btn btn-primary btn-block">
+              Voir les offres pour moi
+            </Link>
           </div>
         )}
       </div>

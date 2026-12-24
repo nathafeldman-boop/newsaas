@@ -4,11 +4,39 @@ import { CoverLetterGenerator } from "@/components/tools/CoverLetterGenerator";
 import { buildCoverLetter, EMPTY_LETTER_INPUT, type LetterContract, type LetterInput } from "@/lib/tools/coverLetter";
 import { SITE_URL } from "@/lib/site";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
+import { schoolStageLetter } from "@/lib/schoolStage/levels";
 
 // Pages /outils/lettre-de-motivation-alternance et -stage : le générateur
 // gratuit, puis la méthode, des exemples complets (rendus côté serveur, donc
 // lisibles par Google : « exemple lettre de motivation alternance ») et une
 // FAQ. Les exemples sont fictifs (entreprises et écoles inventées).
+
+// Lettres courtes pour le collège et le lycée (page stage seulement) : le même
+// texte que dans l'app (schoolStageLetter). Élèves et entreprises fictifs.
+const SCHOOL_LETTERS = [
+  {
+    title: "Lettre de demande de stage de 3e : exemple en pâtisserie",
+    text: schoolStageLetter({
+      level: "3e",
+      fullName: "Lina Morel",
+      school: "collège Jean-Moulin",
+      company: "la Pâtisserie des Halles",
+      activity: "pâtisserie",
+      dates: "1er au 5 février 2027",
+    }),
+  },
+  {
+    title: "Lettre de demande de stage en bac pro (PFMP) : exemple en électricité",
+    text: schoolStageLetter({
+      level: "bac_pro",
+      fullName: "Yanis Petit",
+      school: "lycée professionnel des Tilleuls",
+      company: "Élec Services",
+      activity: "électricité",
+      dates: "7 juin au 2 juillet 2027",
+    }),
+  },
+];
 
 type PageContent = {
   path: string;
@@ -127,12 +155,12 @@ export const COVER_LETTER_PAGES: Record<LetterContract, PageContent> = {
   },
   stage: {
     path: "/outils/lettre-de-motivation-stage",
-    title: "Lettre de motivation stage : générateur gratuit et exemples (2026)",
+    title: "Lettre de motivation stage : exemples (3e, bac pro, BUT) et générateur",
     description:
-      "Génère ta lettre de motivation de stage en 2 minutes, gratuitement et sans compte : lettre + mail d'envoi, exemples complets, structure et erreurs à éviter.",
+      "Lettre de demande de stage à copier pour la 3e et le bac pro, exemples en BUT et master, et un générateur gratuit et sans compte : la lettre et le mail d'envoi.",
     h1: "Lettre de motivation pour un stage : le générateur gratuit",
     intro:
-      "Remplis les champs : ta lettre s'écrit en direct, avec la version mail pour l'envoyer. C'est gratuit, sans compte, et rien n'est enregistré. Ensuite, relis-la et rends-la vraiment personnelle : c'est ce qui fait la différence auprès d'un recruteur.",
+      "Tu réponds à une offre de stage ou tu écris à une entreprise qui n'en a pas publié ? Indique l'entreprise, la durée et les dates : ta lettre de demande de stage s'écrit en direct, avec le mail pour l'envoyer. C'est gratuit et sans compte. Pour un stage de 3e ou de bac pro, prends plutôt un des modèles courts plus bas.",
     structure: [
       "L'objet : le poste, la durée du stage et sa date de début.",
       "1er paragraphe : ta formation, ton école, la durée et les dates du stage.",
@@ -303,6 +331,28 @@ export function CoverLetterPage({ contract }: { contract: LetterContract }) {
             </section>
           );
         })}
+        {contract === "stage" && (
+          <section id="demande-de-stage">
+            <h2 style={sectionTitle}>Collège et lycée : la lettre de demande de stage</h2>
+            <p style={{ fontSize: 15, lineHeight: 1.6, margin: "0 0 12px" }}>
+              Ici, pas besoin de parler d&apos;expérience. Dis qui tu es, ta classe, les dates données par ton
+              établissement, et pourquoi tu écris à cette entreprise. Dix lignes suffisent. Tu peux l&apos;envoyer par
+              mail ou la déposer sur place.
+            </p>
+            {SCHOOL_LETTERS.map(({ title, text }) => (
+              <div key={title}>
+                <h3 style={{ fontSize: 16, margin: "20px 0 8px" }}>{title}</h3>
+                <div className="card" style={{ padding: "var(--space-6)", fontSize: 14, lineHeight: 1.6, whiteSpace: "pre-line" }}>
+                  {text}
+                </div>
+              </div>
+            ))}
+            <p style={{ fontSize: 14, margin: "12px 0 0" }}>
+              Tu cherches encore où écrire ? <Link href="/stage-de-3e">Stage de 3e</Link> ·{" "}
+              <Link href="/stage-de-seconde">stage de seconde</Link> · <Link href="/stage-bac-pro">stage de bac pro</Link>
+            </p>
+          </section>
+        )}
         <p style={{ fontSize: 12, margin: "8px 0 0" }}>Exemples fictifs : personnes, parcours et entreprises inventés.</p>
 
         <h2 style={sectionTitle}>Les erreurs à éviter</h2>

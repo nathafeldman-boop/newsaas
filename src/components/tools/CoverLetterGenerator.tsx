@@ -226,10 +226,17 @@ export function CoverLetterGenerator({ defaultContract }: { defaultContract: Let
           toute la différence.
         </p>
         <div className="card mt-4" style={{ padding: "var(--space-4)", fontSize: 14 }}>
-          <strong>Une lettre adaptée à chaque offre, en un clic ?</strong> Sur Stageio, tu swipes les offres d&apos;
-          {input.contract === "alternance" ? "alternance" : "stage"} de ta ville et ta lettre est préparée à partir de
-          l&apos;annonce et de ton profil, avec des modèles écrits à la main, sans IA (Premium).{" "}
-          <Link href="/inscription">Créer mon profil gratuitement</Link>
+          <p style={{ margin: "0 0 12px" }}>
+            <strong>Ta lettre est prête. À qui l&apos;envoyer ?</strong> Crée ton profil gratuit et regarde les offres{" "}
+            {input.contract === "alternance" ? "d'alternance" : "de stage"} de ta ville. Avec Premium, une lettre est
+            préparée pour chaque offre, à partir de l&apos;annonce et de ton profil.
+          </p>
+          <Link href={`/inscription?type=${input.contract}`} className="btn btn-primary btn-block">
+            Voir les offres pour moi
+          </Link>
+          <p style={{ fontSize: 12.5, margin: "8px 0 0", textAlign: "center" }}>
+            Compte gratuit. Copie ta lettre avant : elle n&apos;est pas enregistrée.
+          </p>
         </div>
         <ShareButtons
           title="Un pote cherche aussi ?"

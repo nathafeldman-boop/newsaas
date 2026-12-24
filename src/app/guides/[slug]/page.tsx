@@ -38,6 +38,8 @@ const GUIDE_CITY_LINKS = [
 
 // Page d'offres la plus proche du sujet du guide, en tête des liens.
 const GUIDE_OFFER_PAGES: Record<string, { href: string; label: string }> = {
+  "alternance-vs-stage": { href: "/alternance", label: "Voir les offres d'alternance" },
+  "rythme-alternance": { href: "/alternance", label: "Voir les offres d'alternance" },
   "rentree-decalee-alternance": { href: "/alternance/janvier-2027", label: "Offres d'alternance pour janvier 2027" },
   "quand-chercher-son-alternance": { href: "/alternance/janvier-2027", label: "Offres d'alternance pour janvier 2027" },
   "je-ne-trouve-pas-d-alternance": { href: "/alternance/urgent", label: "Offres d'alternance de la semaine" },
@@ -191,6 +193,11 @@ export default async function GuidePage({
             {p}
           </p>
         ))}
+        {GUIDE_OFFER_PAGES[guide.slug] && (
+          <Link href={GUIDE_OFFER_PAGES[guide.slug].href} className="btn btn-secondary" style={{ marginBottom: 12 }}>
+            {GUIDE_OFFER_PAGES[guide.slug].label}
+          </Link>
+        )}
 
         {/* « calcul gratification stage » : le calcul tout de suite, au lieu
             d'un renvoi vers la page outil. */}
@@ -342,7 +349,7 @@ export default async function GuidePage({
         <p style={{ fontSize: 14, margin: "0 0 12px" }}>
           Crée ton compte pour matcher avec des offres qui correspondent à ton profil.
         </p>
-        <Link href="/inscription" className="btn btn-primary">
+        <Link href={signupHref({ type: guideSignupType(guide.slug) })} className="btn btn-primary">
           Créer mon compte gratuitement
         </Link>
       </div>

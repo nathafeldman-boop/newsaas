@@ -108,7 +108,7 @@ export const CV_PAGES: Record<CvContract, PageContent> = {
   },
   stage: {
     path: "/outils/cv-stage",
-    title: "CV de stage : générateur gratuit en PDF et exemple (2026)",
+    title: "CV de stage : générateur gratuit en PDF et exemples (3e, BUT)",
     description:
       "Crée ton CV de stage gratuitement et télécharge-le en PDF, sans compte : 6 modèles d'une page lisibles par les logiciels de tri, contenu prêt pour 60 métiers, exemple complet, ce qu'il faut mettre et les erreurs à éviter.",
     h1: "CV de stage : le générateur gratuit",
@@ -189,6 +189,28 @@ export const CV_PAGES: Record<CvContract, PageContent> = {
   },
 };
 
+// CV d'élève de 3e (page stage seulement), personne inventée.
+const SCHOOL_CV: CvInput = {
+  ...EMPTY_CV_INPUT,
+  contract: "stage",
+  firstName: "Lina",
+  lastName: "Morel",
+  headline: "Stage d'observation de 3e en pâtisserie, 1er au 5 février 2027",
+  city: "Lyon",
+  phone: "06 00 00 00 00",
+  email: "lina.morel@mail.fr",
+  summary: "Élève de 3e, je cherche un stage d'observation pour découvrir le métier de pâtissier.",
+  availability: "Du 1er au 5 février 2027",
+  education: [{ dates: "2026-2027", title: "Classe de 3e", place: "Collège Jean-Moulin, Lyon", details: "" }],
+  experience: [
+    { dates: "Depuis 2024", title: "Joueuse de handball", place: "Club de quartier", details: "Deux entraînements par semaine" },
+    { dates: "2026", title: "Vente de gâteaux", place: "Collège Jean-Moulin", details: "Préparation des gâteaux et tenue du stand pour un voyage scolaire" },
+  ],
+  skills: "Pâtisserie à la maison, travail en équipe",
+  languages: "Anglais : A2",
+  interests: "Pâtisserie, handball",
+};
+
 export function cvMetadata(contract: CvContract): Metadata {
   const page = CV_PAGES[contract];
   const url = `${SITE_URL}${page.path}`;
@@ -256,6 +278,23 @@ export function CvPage({ contract }: { contract: CvContract }) {
         <h2 style={sectionTitle}>{page.example.title}</h2>
         <CvSheet cv={page.example.cv} />
         <p style={{ fontSize: 12, margin: "8px 0 0" }}>Exemple fictif : personne et parcours inventés.</p>
+
+        {contract === "stage" && (
+          <section id="sans-experience">
+            <h2 style={sectionTitle}>CV de stage de 3e, de seconde ou de bac pro, sans expérience</h2>
+            <p style={{ fontSize: 15, lineHeight: 1.6, margin: "0 0 12px" }}>
+              Au collège et au lycée, personne n&apos;attend d&apos;expérience. Une demi-page suffit : ta classe et ton
+              établissement, les dates du stage, ce que tu fais en dehors des cours et deux ou trois choses que tu sais
+              faire. Demande à un parent avant de mettre ton numéro, et ne mets pas ton adresse complète : la ville suffit.
+            </p>
+            <CvSheet cv={SCHOOL_CV} />
+            <p style={{ fontSize: 14, margin: "12px 0 0" }}>
+              Il te faut aussi une lettre ?{" "}
+              <Link href="/outils/lettre-de-motivation-stage#demande-de-stage">Lettre de demande de stage à copier</Link>
+            </p>
+            <p style={{ fontSize: 12, margin: "8px 0 0" }}>Exemple fictif : personne et parcours inventés.</p>
+          </section>
+        )}
 
         <h2 style={sectionTitle}>Les erreurs à éviter</h2>
         <ul style={{ fontSize: 15, lineHeight: 1.7, margin: 0, paddingLeft: 20, listStyle: "disc" }}>

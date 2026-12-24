@@ -39,15 +39,29 @@ export type Guide = {
 export const GUIDES: Guide[] = [
   {
     slug: "alternance-vs-stage",
-    title: "Alternance ou stage en 2026 : différences, salaire et durée (tableau)",
+    title: "Alternance ou stage : différences de salaire, statut et durée",
     metaDescription:
-      "Statut, rémunération, durée, droits : les vraies différences entre un contrat d'alternance (apprentissage) et un stage, avec les montants 2026.",
+      "L'alternant est salarié et payé chaque mois ; le stagiaire reste étudiant, payé 4,50 € de l'heure au-delà de 2 mois. Le tableau pour comparer et choisir.",
     publishedAt: "2026-10-02",
-    updatedAt: "2026-10-02",
+    updatedAt: "2026-12-24",
     intro: [
-      "« Alternance » et « stage » sont souvent confondus, mais ce sont deux statuts très différents sur le plan légal : l'un fait de toi un salarié, l'autre non. Voici les différences qui comptent vraiment avant de choisir.",
+      "En alternance, tu es salarié : tu signes un contrat de travail et tu touches un salaire chaque mois. En stage, tu restes étudiant : tu signes une convention, et l'entreprise ne doit te payer que si le stage dépasse 2 mois.",
+      "Choisis l'alternance si tu veux un salaire et un diplôme préparé sur 6 mois à 3 ans. Choisis le stage si tu veux découvrir un métier sur une période courte, 6 mois au maximum par entreprise et par année d'études.",
     ],
     sections: [
+      {
+        heading: "Alternance ou stage : le tableau des différences",
+        table: {
+          headers: ["", "Alternance", "Stage"],
+          rows: [
+            ["Ton statut", "Salarié", "Étudiant"],
+            ["Ce que tu signes", "Un contrat de travail", "Une convention de stage"],
+            ["Ce que tu touches", `En apprentissage, de 27 % à 100 % du Smic. À 18-20 ans, 1re année : ${smicRate(0.43)} brut`, "Au moins 4,50 € de l'heure au-delà de 2 mois"],
+            ["La durée", "De 6 mois à 3 ans en apprentissage", "6 mois au maximum par entreprise et par année d'études"],
+            ["Congés payés", "Oui, 2,5 jours par mois", "Non, mais des autorisations d'absence au-delà de 2 mois"],
+          ],
+        },
+      },
       {
         heading: "Le statut : salarié ou non",
         paragraphs: [
@@ -58,7 +72,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "La rémunération",
         paragraphs: [
-          "Un stage n'est obligatoirement rémunéré qu'à partir de 2 mois de présence (consécutifs ou non) dans la même entreprise sur une même année scolaire ou universitaire, soit 44 jours ou 308 heures. En dessous de ce seuil, l'entreprise n'a aucune obligation légale de gratification. Le minimum légal est de 4,50 €/heure en 2026 (15 % du plafond horaire de la sécurité sociale) -- soit environ 682 €/mois pour un stage à temps plein (35h/semaine), à titre indicatif.",
+          "L'entreprise doit te payer si ton stage dure plus de 2 mois de suite, ou à partir de la 309e heure s'il est découpé en plusieurs périodes. En dessous, elle n'y est pas obligée. Le minimum est de 4,50 € par heure de présence, soit environ 682 € pour un mois à 35 heures par semaine.",
           `Un apprenti est payé en pourcentage du SMIC, selon son âge et son année de contrat (SMIC du ${SMIC_EFFECTIVE_DATE} : ${formatEuros(SMIC_MONTHLY_GROSS)}/mois) :`,
         ],
         table: {
