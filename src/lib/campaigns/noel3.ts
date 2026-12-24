@@ -172,9 +172,8 @@ ${para("3&nbsp;€ le premier mois, puis 9,99&nbsp;€ par mois, et tu arrêtes 
 }
 
 // Version des 26 et 27/12 (Nathan, 24/12 : « bosse sur l'email parce que là
-// c'est chiant »). Mesuré le 24 : 800 emails « 3 € » reçus, 1 seule personne
-// sur la page des prix. Même offre, mais l'email commence par ce que la
-// personne est venue chercher : trois vraies offres près de chez elle.
+// c'est chiant »). Même offre, mais l'email commence par ce que la personne
+// est venue chercher : trois vraies offres près de chez elle.
 export const NOEL3_OFFERS_FROM = Date.parse("2026-12-26T00:00:00Z");
 const UTM_OFFERS = "utm_source=email&utm_medium=relance&utm_campaign=noel3-offres-1226";
 export type EmailOffer = ReturnType<typeof pickOffers>["offers"][number];
