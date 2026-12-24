@@ -200,7 +200,7 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
       : (await promo20DeadlineFor(userId).catch(() => null)) !== null
         ? { code: PROMO20.code, percent: PROMO20.percent, until: null }
         : null;
-  // La formule à vie de Noël est à prix plein (56 €) : pas de remise affichée.
+  // La formule à vie de Noël est à prix plein (32 €) : pas de remise affichée.
   const promoFor = (p: GoCheckoutPlan): Promo | null => (noelPromo && isNoel3Plan(p) ? (NOEL3_OFFERS[p].coupon ? noelPromo : null) : promo);
   const account = maskEmail(email);
   const signed = { u, e, s };

@@ -16,7 +16,7 @@ for (const o of Object.values(NOEL3_OFFERS)) {
 }
 // Carte de /paiement : le groupe B voit le prix de l'email, pas 15 €.
 assert.equal(noel3GoOffer(goPlanOffer("monthly", { active: true, endsAt: Date.now() + 1000, flashEndsAt: null, legacy: false, group: "b" }), "monthly").price, "9,99 €");
-assert.equal(noel3GoOffer(goPlanOffer("lifetime", null), "lifetime").price, "56 €");
+assert.equal(noel3GoOffer(goPlanOffer("lifetime", null), "lifetime").price, "32 €");
 
 // Salves (heures de Paris).
 const at = (s: string) => Date.parse(s);
@@ -66,7 +66,7 @@ assert.equal(evening({ birth_date: "2006-01-01" }), null);
 for (const d of EVENING_DESIGNS) {
   const m = renderEveningEmail(d, { ...base, full_name: "Inès Martin" }, night);
   for (const plan of ["monthly", "quarterly", "lifetime"]) assert.match(m.html, new RegExp(`premium/go\\?plan=${plan}&amp;[^"]*noel3-soir-${d}[^"]*auto=1&amp;u=[^"]*&amp;s=`));
-  for (const t of ["3 €", "9,99 €", "6 €", "20 €", "56 €", "31 décembre", "/api/unsubscribe?u="]) assert.ok(m.text.includes(t), `${d} ${t}`);
+  for (const t of ["3 €", "9,99 €", "6 €", "20 €", "32 €", "31 décembre", "/api/unsubscribe?u="]) assert.ok(m.text.includes(t), `${d} ${t}`);
   assert.ok(!m.html.includes("**") && !m.html.includes("undefined"));
   assert.ok(!renderEveningEmail(d, { ...base, full_name: null } as never, night).html.includes("null"));
   if (process.env.APERCU3) writeFileSync(`${process.env.APERCU3}-${d}.html`, m.html);
@@ -75,7 +75,7 @@ for (const d of EVENING_DESIGNS) {
 // Email : 3 boutons signés vers le bon paiement, prix d'après écrits, désabonnement, version texte.
 const mail = renderNoel3Email(base, now);
 for (const plan of ["monthly", "quarterly", "lifetime"]) assert.match(mail.html, new RegExp(`premium/go\\?plan=${plan}&amp;[^"]*auto=1&amp;u=[^"]*&amp;s=`));
-for (const t of ["3 €", "9,99 €", "6 €", "20 €", "56 €", "/api/unsubscribe?u="]) assert.ok(mail.text.includes(t), t);
+for (const t of ["3 €", "9,99 €", "6 €", "20 €", "32 €", "/api/unsubscribe?u="]) assert.ok(mail.text.includes(t), t);
 assert.ok(!mail.html.includes("70&nbsp;€") && mail.html.length < 100_000);
 // La formule à vie n'annonce aucune remise ; le coupon ne sert qu'aux abonnements.
 assert.equal(NOEL3_OFFERS.lifetime.coupon, false);
@@ -90,6 +90,6 @@ assert.equal(noel3Offers({ offers: [offer("1", "Durand")] }, someone, now), null
 const mail2 = renderNoel3OffersEmail(someone, picked, now);
 assert.equal(mail2.subject, "Inès, 3 offres vers Lyon");
 for (const plan of ["monthly", "quarterly", "lifetime"]) assert.match(mail2.html, new RegExp(`premium/go\\?plan=${plan}&amp;`));
-for (const t of ["3 €", "9,99 €", "6 €", "20 €", "56 €", "/api/unsubscribe?u=", "31 décembre"]) assert.ok(mail2.text.includes(t), t);
+for (const t of ["3 €", "9,99 €", "6 €", "20 €", "32 €", "/api/unsubscribe?u=", "31 décembre"]) assert.ok(mail2.text.includes(t), t);
 if (process.env.APERCU2) writeFileSync(process.env.APERCU2, mail2.html);
 console.log("noel3 : OK");

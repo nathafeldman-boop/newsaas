@@ -300,7 +300,7 @@ export async function startCheckout(
     // compte. La session expire à l'échéance (Stripe impose 30 min au moins).
     ...(promoDeadline
       ? {
-          // À vie de Noël : 56 €, prix plein, sans coupon.
+          // À vie de Noël : 32 €, prix plein, sans coupon.
           ...(noel && !noel.coupon ? {} : { discounts: [{ coupon: noel ? NOEL3_COUPON_ID : promo50Deadline ? PROMO50.couponId : PROMO20.couponId }] }),
           expires_at: Math.floor(Math.max(Math.min(now + 24 * 3_600_000, promoDeadline), now + 31 * 60_000) / 1000),
         }

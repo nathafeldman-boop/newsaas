@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import { EXIT_OFFER } from "@/lib/ab/exitOffer";
-import { NOEL3_LIFETIME_PRICE_ID } from "@/lib/campaigns/noel3Offer";
+import { NOEL3_LIFETIME_PRICE_ID, NOEL3_LIFETIME_PRICE_ID_56 } from "@/lib/campaigns/noel3Offer";
 import { LIFETIME_PROMO, PREVIOUS_DEC9_WELCOME_PRICE_IDS, PREVIOUS_DEC_WELCOME_PRICE_IDS, WELCOME_PRICE_IDS_B, PREVIOUS_30_PRICE_IDS, PREVIOUS_60_PRICE_IDS, PREVIOUS_70_PRICE_IDS, premiumMonthlyPriceIds, premiumQuarterlyPriceIds, REGULAR_PRICE_IDS, WELCOME_PRICE_IDS } from "@/lib/pricing/plans";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -36,7 +36,8 @@ function planLabelForPriceId(priceId: string | null): "week" | "month" | "quarte
     priceId === PREVIOUS_30_PRICE_IDS.welcomeLifetime ||
     priceId === PREVIOUS_30_PRICE_IDS.lifetime ||
     priceId === LIFETIME_PROMO.priceId ||
-    priceId === NOEL3_LIFETIME_PRICE_ID
+    priceId === NOEL3_LIFETIME_PRICE_ID ||
+    priceId === NOEL3_LIFETIME_PRICE_ID_56
   )
     return "lifetime";
   return null;

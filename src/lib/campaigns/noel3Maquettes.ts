@@ -35,6 +35,7 @@ function copyOf(design: EveningDesign, name: string | null): Copy {
       plans: ["monthly", "quarterly", "lifetime"],
     };
   }
+  // Envoyée le 24/12 à 56 €, image comprise ; ne repart plus. Le bouton ouvre Stripe à 32 €.
   return {
     subject: "Stageio à vie, payé une seule fois",
     preheader: "56 €, un seul paiement, aucun renouvellement.",

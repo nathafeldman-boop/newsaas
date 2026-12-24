@@ -234,7 +234,7 @@ ${rows}
 <div style="${S}font-size:22px;line-height:1.2;font-weight:bold;color:#ffffff">Ta lettre pour chacune, prête en 1&nbsp;clic.</div>
 <div style="${S}font-size:16px;line-height:1.5;color:#e2f5ea;margin:8px 0 18px">Premium à 3&nbsp;€ le premier mois, puis 9,99&nbsp;€/mois. Tu arrêtes quand tu veux.</div>
 <a href="${escapeHtml(pay("monthly"))}" style="${S}display:block;background:#ffffff;color:#0b6b3b;border-radius:99px;padding:16px 10px;font-size:17px;font-weight:bold;text-align:center;text-decoration:none">Postuler avec Premium à 3&nbsp;€</a>
-<div style="${S}font-size:14px;line-height:1.6;color:#e2f5ea;margin-top:14px;text-align:center">Ou <a href="${escapeHtml(pay("quarterly"))}" style="color:#ffffff">3&nbsp;mois à 6&nbsp;€</a> (puis 20&nbsp;€ tous les 3&nbsp;mois), ou <a href="${escapeHtml(pay("lifetime"))}" style="color:#ffffff">à vie pour 56&nbsp;€</a>.<br>Jusqu'au 31&nbsp;décembre à minuit.</div>
+<div style="${S}font-size:14px;line-height:1.6;color:#e2f5ea;margin-top:14px;text-align:center">Ou <a href="${escapeHtml(pay("quarterly"))}" style="color:#ffffff">3&nbsp;mois à 6&nbsp;€</a> (puis 20&nbsp;€ tous les 3&nbsp;mois), ou <a href="${escapeHtml(pay("lifetime"))}" style="color:#ffffff">à vie pour 32&nbsp;€</a>.<br>Jusqu'au 31&nbsp;décembre à minuit.</div>
 </td></tr></table></td></tr>
 <tr><td style="${S}font-size:16px;line-height:1.5;color:#33484f;padding:22px 0 0"><strong style="color:#132b33">Nouveau&nbsp;:</strong> tu as vu une offre sur Indeed ou ailleurs&nbsp;? <a href="${SITE_URL}/ajouter?${escapeHtml(UTM_OFFERS)}" style="color:#0b6b3b;font-weight:bold">Colle son lien</a>, on prépare ta candidature aussi.</td></tr>
 <tr><td style="${S}font-size:16px;line-height:1.5;color:#33484f;padding:20px 0 0">Bonnes fêtes,<br>Nathan, de Stageio</td></tr>
@@ -248,7 +248,7 @@ ${rows}
     pay("monthly"),
     "",
     `Ou 3 mois à 6 €, puis 20 € tous les 3 mois : ${pay("quarterly")}`,
-    `Ou à vie pour 56 € : ${pay("lifetime")}`,
+    `Ou à vie pour 32 € : ${pay("lifetime")}`,
     "Jusqu'au 31 décembre à minuit.",
     "",
     `Nouveau : tu as vu une offre sur Indeed ou ailleurs ? Colle son lien, on prépare ta candidature aussi : ${SITE_URL}/ajouter`,
