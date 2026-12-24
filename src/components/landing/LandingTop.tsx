@@ -166,7 +166,7 @@ export function LandingTop({
         </div>
       </section>
 
-      <LandingVsl src="/vsl/stageio.mp4" poster="/vsl/stageio.jpg" />
+      <LandingVsl src="/vsl/stageio-bille.mp4" poster="/vsl/stageio-bille.jpg" />
       <CompanyMarquee companies={companies} />
 
       <section className="lp2-b">
