@@ -1,0 +1,278 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRowsByIdCursor } from "@/lib/supabase/public";
+import { getResendClient } from "@/lib/resend/client";
+import { extractEmailAddress, fromWithName } from "@/lib/resend/sender";
+import { unsubscribeHeaders, unsubscribeUrlFor } from "@/lib/resend/unsubscribe";
+import { isAdminEmail } from "@/lib/admin/assertAdmin";
+import { isPremium } from "@/lib/subscription/isPremium";
+import { goLink } from "@/lib/premium/goLink";
+import { PROFILE_COLUMNS, escapeHtml, type CampaignProfile, type RenderedEmail } from "@/lib/campaigns/relanceOffres";
+import { parisHour } from "@/lib/campaigns/promo20";
+import { NOEL3_EVENT } from "@/lib/campaigns/serieEvents";
+import { NOEL3_ENDS_AT, NOEL3_OFFERS, NOEL3_PERCENT, type Noel3Plan } from "@/lib/campaigns/noel3Offer";
+import { SITE_URL } from "@/lib/site";
+
+// Email de Noël « 3 €. Voilà, c'est l'email. » (Nathan, 24/12 : « programme
+// celui-là pour 8 h, fais des salves et la stratégie anti-spam »).
+// À qui : ceux qui ont vu les prix ou ouvert le paiement sans payer, et les
+// anciens abonnés. Actifs depuis moins de 90 jours, les plus récents d'abord :
+// ils ouvrent, ce qui protège la réputation d'envoi avant les plus anciens.
+// Jamais : désabonnés, Premium, paiement en échec, élèves, admins.
+// Un seul email par compte.
+
+const TAG = "noel3_2026_12_24";
+const UTM = "utm_source=email&utm_medium=relance&utm_campaign=noel3-1224";
+const DAY_MS = 86_400_000;
+const ACTIVE_DAYS = 90;
+const MAX_PER_RUN = 300;
+
+// Total envoyé à atteindre à chaque heure (Paris) : montée douce, rien le 25.
+export const NOEL3_STEPS: readonly (readonly [string, number])[] = [
+  ["2026-12-24T07:00:00Z", 80],
+  ["2026-12-24T08:00:00Z", 200],
+  ["2026-12-24T09:00:00Z", 350],
+  ["2026-12-24T10:00:00Z", 550],
+  ["2026-12-24T11:00:00Z", 800],
+  ["2026-12-26T09:00:00Z", 1000],
+  ["2026-12-26T10:00:00Z", 1250],
+  ["2026-12-26T11:00:00Z", 1500],
+  ["2026-12-27T09:00:00Z", 1700],
+  ["2026-12-27T10:00:00Z", 1950],
+  ["2026-12-27T11:00:00Z", 2250],
+  ["2026-12-27T12:00:00Z", 2550],
+];
+const LAST_SEND = Date.parse("2026-12-27T14:00:00Z");
+
+// Frein automatique : trop de désabonnements parmi les destinataires, tout s'arrête.
+export const NOEL3_MAX_UNSUB_RATE = 0.025;
+const BRAKE_MIN_SENT = 80;
+// Arrêt à la main, sans mise en ligne : une ligne user_events de ce type suffit.
+const STOP_EVENT = "campagne_noel3_stop";
+
+export type Noel3SalvePlan = { kind: "skipped"; reason: "avant_debut" | "terminee" | "hors_horaires" | "deja_parti" } | { kind: "run"; size: number };
+
+export function planNoel3Salve(now: number, sentTotal: number): Noel3SalvePlan {
+  if (now >= LAST_SEND) return { kind: "skipped", reason: "terminee" };
+  const target = NOEL3_STEPS.reduce((n, [at, total]) => (now >= Date.parse(at) ? total : n), 0);
+  if (target === 0) return { kind: "skipped", reason: "avant_debut" };
+  // Une salve ratée se rattrape, mais jamais l'après-midi du 24 ni le 25.
+  const h = parisHour(now);
+  const day = new Date(now).toISOString().slice(0, 10);
+  if (h < 8 || h >= 14 || !NOEL3_STEPS.some(([at]) => at.startsWith(day))) return { kind: "skipped", reason: "hors_horaires" };
+  const size = Math.min(MAX_PER_RUN, target - sentTotal);
+  return size > 0 ? { kind: "run", size } : { kind: "skipped", reason: "deja_parti" };
+}
+
+/** Trop de désabonnements : on arrête (pur, testable). */
+export function noel3BrakeOn(sent: number, unsubscribed: number): boolean {
+  return sent >= BRAKE_MIN_SENT && unsubscribed / sent > NOEL3_MAX_UNSUB_RATE;
+}
+
+/** Pourquoi ce compte ne reçoit pas l'email, ou null. */
+export function noel3Exclusion(p: CampaignProfile, o: { received: Set<string>; interested: Set<string> }, now: number): string | null {
+  if (!p.email) return "sans_email";
+  if (isAdminEmail(p.email)) return "admin";
+  if (o.received.has(p.id)) return "deja_recu";
+  if (p.notify_new_offers === false) return "desabonne";
+  if (isPremium(p)) return "premium";
+  const status = p.subscription_status;
+  if (status && status !== "canceled") return "abonnement_en_cours_ou_impaye";
+  if (p.search_completed_at) return "recherche_terminee";
+  if (status !== "canceled" && !o.interested.has(p.id)) return "jamais_vu_les_prix";
+  if (!p.last_active_at || now - Date.parse(p.last_active_at) > ACTIVE_DAYS * DAY_MS) return "inactif_90_jours";
+  return null;
+}
+
+/** Fin de l'offre de Noël de ce compte (email reçu, avant le 31/12 à minuit), sinon null. */
+export async function noel3DeadlineFor(userId: string, now: number = Date.now()): Promise<number | null> {
+  if (now >= NOEL3_ENDS_AT) return null;
+  const { data } = await createAdminClient().from("user_events").select("id").eq("user_id", userId).eq("event_type", NOEL3_EVENT).limit(1);
+  return data && data.length > 0 ? NOEL3_ENDS_AT : null;
+}
+
+const SUBJECT = "3 €. Voilà, c'est l'email.";
+const PREHEADER = "Le premier mois, puis 9,99 €/mois. Tu sais tout.";
+const HERO = `${SITE_URL}/emails/noel-3-euros.jpg`;
+const CARDS: { plan: Noel3Plan; name: string; line: string; then: string; button: string }[] = [
+  { plan: "monthly", name: "1 mois", line: "C'est Noël jusqu'en janvier.", then: `puis ${NOEL3_OFFERS.monthly.full}/mois, sans engagement`, button: "Je prends mon mois à 3 €" },
+  { plan: "quarterly", name: "3 mois", line: "C'est Noël pendant 3 mois.", then: `puis ${NOEL3_OFFERS.quarterly.full} tous les 3 mois`, button: "Je prends 3 mois à 6 €" },
+  { plan: "lifetime", name: "À vie", line: "C'est Noël toute la vie.", then: "un seul paiement, et plus rien après", button: "Je prends l'accès à vie" },
+];
+
+const SERIF = "font-family:Fraunces,Georgia,'Times New Roman',serif;";
+const SANS = "font-family:Inter,Arial,Helvetica,sans-serif;";
+// Espace insécable avant € et la ponctuation double.
+const nb = (s: string) => escapeHtml(s).replace(/ (€|%|:|\?|!)/g, "&nbsp;$1");
+
+function cardHtml(c: (typeof CARDS)[number], first: boolean, link: string): string {
+  const o = NOEL3_OFFERS[c.plan];
+  const left = first ? { bg: "#f2c46d", price: "#2b1700", old: "#5a3f0c", size: 54 } : { bg: "#15493a", price: "#fff6e6", old: "#b9cfc4", size: 36 };
+  const right = first ? { bg: "#fff8e8", title: "#0b2d22", text: "#0b2d22", then: "#4d5b53" } : { bg: "#103a2c", title: "#fff6e6", text: "#fff6e6", then: "#b9cfc4" };
+  const button = first ? "background:#0b2d22;color:#ffffff;border:1px solid #0b2d22" : "color:#f2c46d;border:1px solid #a88c50";
+  const old = o.coupon
+    ? `<div style="${SANS}font-size:15px;line-height:1.4;color:${left.old}"><s>${nb(o.full)}</s></div><div style="${SANS}font-size:14px;font-weight:bold;line-height:1.4;color:${first ? left.price : "#f2c46d"}">-${NOEL3_PERCENT}&nbsp;%</div>`
+    : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr>
+<td width="31%" align="center" valign="middle" bgcolor="${left.bg}" style="background:${left.bg};border-radius:18px 0 0 18px;padding:14px 4px"><div style="${SERIF}font-size:${left.size}px;font-weight:600;line-height:1.05;color:${left.price};white-space:nowrap">${nb(o.first)}</div>${old}</td>
+<td valign="middle" bgcolor="${right.bg}" style="background:${right.bg};border-radius:0 18px 18px 0;padding:16px 13px">
+<div style="${SERIF}font-size:21px;font-weight:600;line-height:1.2;color:${right.title}">${c.name}</div>
+<div style="${SANS}font-size:15px;font-weight:bold;line-height:1.4;color:${right.text};margin-top:3px">${escapeHtml(c.line)}</div>
+<div style="${SANS}font-size:14px;line-height:1.4;color:${right.then};margin:2px 0 11px">${nb(c.then)}</div>
+<a href="${escapeHtml(link)}" style="${SANS}display:block;${button};border-radius:11px;padding:13px 6px;font-size:15px;font-weight:bold;line-height:1.3;text-align:center;text-decoration:none">${nb(c.button)}</a>
+</td></tr></table><div style="height:10px;line-height:10px;font-size:10px">&nbsp;</div>`;
+}
+
+export function renderNoel3Email(p: Pick<CampaignProfile, "id">, now: number): RenderedEmail {
+  const unsubscribeUrl = unsubscribeUrlFor(p.id);
+  const link = (plan: Noel3Plan) => goLink(p.id, plan, `${UTM}&auto=1`, now);
+  const para = (html: string) => `<p style="${SANS}font-size:17px;line-height:1.5;color:#e6efe9;margin:0 0 12px">${html}</p>`;
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(SUBJECT)}</title></head>
+<body style="margin:0;padding:0;background:#0b2d22">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(PREHEADER)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b2d22" style="background:#0b2d22"><tr><td align="center">
+<!--[if mso]><table role="presentation" width="480" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto">
+<tr><td><img src="${HERO}" width="480" alt="Stageio. Noël à 3 € le premier mois, puis 9,99 €/mois" style="display:block;width:100%;height:auto;border:0;${SERIF}font-size:24px;color:#fff6e6"></td></tr>
+<tr><td align="center" style="padding:18px 24px 14px">
+<h1 style="${SERIF}font-size:33px;font-weight:600;line-height:1.15;color:#fff6e6;margin:0 0 16px">3&nbsp;€. Tu as<br>tout compris.</h1>
+${para("On avait prévu une belle histoire de Noël, avec un renne et une morale.")}
+${para(`<strong style="color:#fff6e6">Et puis on s'est dit que<br>tu voulais juste le prix.</strong>`)}
+${para("3&nbsp;€ le premier mois, puis 9,99&nbsp;€ par mois, et tu arrêtes quand tu veux.")}
+</td></tr>
+<tr><td align="center" style="padding:16px 24px 18px"><div style="${SERIF}font-size:26px;font-weight:600;line-height:1.2;color:#fff6e6">Choisis ton cadeau</div><div style="${SANS}font-size:14.5px;line-height:1.5;color:#b9cfc4;margin-top:4px">Jusqu'au 31 décembre à minuit</div></td></tr>
+<tr><td style="padding:0 14px">${CARDS.map((c, i) => cardHtml(c, i === 0, link(c.plan))).join("\n")}</td></tr>
+<tr><td align="center" style="padding:12px 24px 34px">
+<div style="${SANS}font-size:14.5px;line-height:1.5;color:#b9cfc4">Le bon prix est déjà appliqué quand tu cliques.</div>
+<div style="${SANS}font-size:17px;line-height:1.5;color:#fff6e6;margin:22px 0">Joyeux Noël,<br>Nathan, de Stageio</div>
+<div style="${SANS}font-size:12.5px;line-height:1.6;color:#b9cfc4">Paiement sécurisé par Stripe. Tu reçois cet email parce que tu as un compte sur stageio.fr.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:#b9cfc4;text-decoration:underline">Ne plus recevoir ces emails</a></div>
+</td></tr></table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
+  const text = [
+    "3 €. Tu as tout compris.",
+    "",
+    "On avait prévu une belle histoire de Noël, avec un renne et une morale. Et puis on s'est dit que tu voulais juste le prix.",
+    "3 € le premier mois, puis 9,99 € par mois, et tu arrêtes quand tu veux.",
+    "",
+    "Choisis ton cadeau, jusqu'au 31 décembre à minuit :",
+    "",
+    ...CARDS.flatMap((c) => [`${c.name} : ${NOEL3_OFFERS[c.plan].first}, ${c.then}.`, link(c.plan), ""]),
+    "Le bon prix est déjà appliqué quand tu cliques.",
+    "",
+    "Joyeux Noël,",
+    "Nathan, de Stageio",
+    "",
+    "Tu reçois cet email parce que tu as un compte sur stageio.fr.",
+    `Ne plus recevoir ces emails : ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject: SUBJECT, html, text };
+}
+
+type Db = ReturnType<typeof createAdminClient>;
+type EventRow = { id: string; user_id: string; metadata?: Record<string, unknown> | null };
+
+function eventsOf(db: Db, types: string[]): Promise<EventRow[]> {
+  return fetchAllRowsByIdCursor<EventRow>((afterId, limit) => {
+    let q = db.from("user_events").select("id, user_id, metadata").in("event_type", types);
+    if (afterId) q = q.gt("id", afterId);
+    return q.order("id").limit(limit) as never;
+  });
+}
+
+export type Noel3Result =
+  | { kind: "skipped"; reason: string; sent?: number; unsubscribed?: number }
+  | { kind: "sent"; sent: number; total: number; left: number; excluded: Record<string, number>; failures: string[] };
+
+/** Une passe du cron : la salve prévue à cette heure, sauf frein ou arrêt. Base illisible : erreur, rien ne part. */
+export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
+  const early = planNoel3Salve(now, 0);
+  if (early.kind === "skipped") return early;
+  if (!extractEmailAddress(process.env.RESEND_FROM_EMAIL)) return { kind: "skipped", reason: "no_sender" };
+  const db = createAdminClient();
+  const { data: stop, error: stopError } = await db.from("user_events").select("id").eq("event_type", STOP_EVENT).limit(1);
+  if (stopError) throw new Error(stopError.message);
+  if (stop && stop.length > 0) return { kind: "skipped", reason: "arret_manuel" };
+
+  const events = await eventsOf(db, [NOEL3_EVENT]);
+  const received = new Set(events.map((e) => e.user_id));
+  const sentTotal = events.filter((e) => !e.metadata?.test).length;
+  const plan = planNoel3Salve(now, sentTotal);
+  if (plan.kind === "skipped") return plan;
+
+  const profiles = await fetchAllRowsByIdCursor<CampaignProfile>((afterId, limit) => {
+    let q = db.from("profiles").select(PROFILE_COLUMNS).is("school_stage", null);
+    if (afterId) q = q.gt("id", afterId);
+    return q.order("id").limit(limit) as never;
+  });
+  const unsubscribed = profiles.filter((p) => received.has(p.id) && p.notify_new_offers === false).length;
+  if (noel3BrakeOn(sentTotal, unsubscribed)) {
+    console.error("noel3: trop de désabonnements, envois arrêtés", { sentTotal, unsubscribed });
+    return { kind: "skipped", reason: "frein_desabonnements", sent: sentTotal, unsubscribed };
+  }
+  const interested = new Set((await eventsOf(db, ["paywall_viewed", "checkout_opened"])).map((e) => e.user_id));
+  const excluded: Record<string, number> = {};
+  const eligible: CampaignProfile[] = [];
+  for (const p of profiles) {
+    const reason = noel3Exclusion(p, { received, interested }, now);
+    if (reason) excluded[reason] = (excluded[reason] ?? 0) + 1;
+    else eligible.push(p);
+  }
+  eligible.sort((a, b) => (b.last_active_at ?? "").localeCompare(a.last_active_at ?? ""));
+
+  const failures: string[] = [];
+  let count = 0;
+  const batch = eligible.slice(0, plan.size);
+  for (let i = 0; i < batch.length; i += 100) {
+    const r = await sendChunk(db, batch.slice(i, i + 100), now, {});
+    count += r.sent;
+    failures.push(...r.failures);
+    if (r.fatal) break;
+  }
+  return { kind: "sent", sent: count, total: sentTotal + count, left: eligible.length - count, excluded, failures };
+}
+
+// Chaque compte est noté AVANT l'envoi (c'est ce qui ouvre ses prix de Noël), dé-noté si Resend refuse.
+async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata: Record<string, unknown>): Promise<{ sent: number; failures: string[]; fatal: boolean }> {
+  const { data: reserved, error: reserveError } = await db
+    .from("user_events")
+    .insert(chunk.map((p) => ({ user_id: p.id, event_type: NOEL3_EVENT, metadata })))
+    .select("id, user_id");
+  if (reserveError || !reserved) return { sent: 0, failures: [`Base indisponible, rien envoyé : ${reserveError?.message ?? "réponse vide"}`], fatal: true };
+  const rowOf = new Map(reserved.map((r) => [r.user_id as string, r.id as string]));
+  const release = async (users: string[]) => {
+    const rows = users.map((u) => rowOf.get(u)).filter((x): x is string => Boolean(x));
+    if (rows.length === 0) return;
+    const { error } = await db.from("user_events").delete().in("id", rows);
+    if (error) console.error("noel3: dé-notage en échec", error.message);
+  };
+  const from = fromWithName("Nathan de Stageio");
+  const { data, error } = await getResendClient().batch.send(
+    chunk.map((p) => ({ from, to: p.email as string, ...renderNoel3Email(p, now), headers: unsubscribeHeaders(p.id), tags: [{ name: "campaign", value: metadata.test ? `${TAG}_test` : TAG }] })),
+    { batchValidation: "permissive", idempotencyKey: `${TAG}-${Math.floor(now / 600_000)}-${metadata.test_key ?? ""}-${chunk[0].id}-${chunk[chunk.length - 1].id}` },
+  );
+  if (error || !data) {
+    await release(chunk.map((p) => p.id));
+    console.error("noel3: Resend a refusé le lot", error?.message);
+    return { sent: 0, failures: [error?.message ?? "réponse vide de Resend"], fatal: true };
+  }
+  const rejected = (data.errors ?? []).map((e) => chunk[e.index]).filter(Boolean);
+  await release(rejected.map((p) => p.id));
+  return { sent: chunk.length - rejected.length, failures: (data.errors ?? []).map((e) => e.message), fatal: false };
+}
+
+// Le vrai email, avant 8 h, au compte gratuit de Nathan et à aucun autre. Une seule fois.
+export const NOEL3_TEST = { userId: "b8b50c0f-1ca6-483a-bf60-ec517500429f", key: "noel3-test-1", until: Date.parse("2026-12-24T07:00:00Z") } as const;
+
+export async function sendNoel3Test(now: number = Date.now()): Promise<"expire" | "deja_envoye" | "envoye" | "echec"> {
+  if (now >= NOEL3_TEST.until) return "expire";
+  const db = createAdminClient();
+  const { data: done, error } = await db.from("user_events").select("id").eq("user_id", NOEL3_TEST.userId).eq("event_type", NOEL3_EVENT).limit(1);
+  if (error || !done) return "echec";
+  if (done.length > 0) return "deja_envoye";
+  const { data } = await db.from("profiles").select(PROFILE_COLUMNS).eq("id", NOEL3_TEST.userId).maybeSingle();
+  const profile = data as unknown as CampaignProfile | null;
+  if (!profile?.email) return "echec";
+  const r = await sendChunk(db, [profile], now, { test: true, test_key: NOEL3_TEST.key });
+  if (r.sent !== 1) console.error("noel3 test: échec", r.failures.join(" ; "));
+  return r.sent === 1 ? "envoye" : "echec";
+}

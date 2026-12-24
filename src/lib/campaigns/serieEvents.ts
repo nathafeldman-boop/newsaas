@@ -25,3 +25,7 @@ export const PROMO50_HOURS = 24;
 // renouvellement refusé. Le prix de bienvenue tient 48 h à partir de l'envoi.
 export const PAYMENT_REFUSED_EVENT = "email_paiement_refuse";
 export const PAYMENT_REFUSED_HOURS = 48;
+
+// Email de Noël « 3 € » du 24/12 (lib/campaigns/noel3.ts) : prix de Noël
+// jusqu'au 31/12 à minuit (Paris) pour les comptes qui l'ont reçu.
+export const NOEL3_EVENT = "email_noel3_2026_12";

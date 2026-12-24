@@ -8,6 +8,8 @@ import { recordCheckoutOpened } from "@/lib/stripe/checkoutReminder";
 import { EXIT_OFFER, exitOfferVariant } from "@/lib/ab/exitOffer";
 import { PROMO20, promo20DeadlineFor } from "@/lib/campaigns/promo20";
 import { PROMO50, promo50DeadlineFor } from "@/lib/campaigns/promo50";
+import { noel3DeadlineFor } from "@/lib/campaigns/noel3";
+import { isNoel3Plan, NOEL3_COUPON_ID, NOEL3_OFFERS } from "@/lib/campaigns/noel3Offer";
 import {
   AUTO_PRICE_IDS,
   FLASH_OFFER,
@@ -217,9 +219,15 @@ export async function startCheckout(
   // Test A/B des prix de bienvenue (12/12) : groupe du compte.
   const group = priceGroup(user.id);
   const welcomeIds = welcomePriceIdsFor(group);
-  const promo50Deadline = await promo50DeadlineFor(user.id, now).catch(() => null);
-  const promoDeadline = promo50Deadline ?? (await promo20DeadlineFor(user.id, now).catch(() => null));
-  const rawPriceId = funnelPlan
+  // Offre de Noël (24/12) : seulement depuis /paiement, qui affiche ces prix. Une lecture en échec
+  // remonte (pas de catch) : jamais un autre prix que celui affiché.
+  const noelDeadline = options.guest && isNoel3Plan(plan) ? await noel3DeadlineFor(user.id, now) : null;
+  const noel = noelDeadline !== null && isNoel3Plan(plan) ? NOEL3_OFFERS[plan] : null;
+  const promo50Deadline = noel ? null : await promo50DeadlineFor(user.id, now).catch(() => null);
+  const promoDeadline = noel ? noelDeadline : promo50Deadline ?? (await promo20DeadlineFor(user.id, now).catch(() => null));
+  const rawPriceId = noel
+    ? noel.priceId
+    : funnelPlan
     ? funnelPlan.priceId
     : isWeeklyExit
     ? EXIT_OFFER.priceId
@@ -292,7 +300,8 @@ export async function startCheckout(
     // compte. La session expire à l'échéance (Stripe impose 30 min au moins).
     ...(promoDeadline
       ? {
-          discounts: [{ coupon: promo50Deadline ? PROMO50.couponId : PROMO20.couponId }],
+          // À vie de Noël : 56 €, prix plein, sans coupon.
+          ...(noel && !noel.coupon ? {} : { discounts: [{ coupon: noel ? NOEL3_COUPON_ID : promo50Deadline ? PROMO50.couponId : PROMO20.couponId }] }),
           expires_at: Math.floor(Math.max(Math.min(now + 24 * 3_600_000, promoDeadline), now + 31 * 60_000) / 1000),
         }
       : {}),

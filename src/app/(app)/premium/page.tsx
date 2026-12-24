@@ -33,6 +33,8 @@ import { GuaranteeCard, type GuaranteePhase } from "@/components/premium/Guarant
 import { getGuarantee48Status, getGuaranteeStatus, type GuaranteeStatus } from "@/lib/premium/refundGuarantee";
 import { Guarantee48Card } from "@/components/premium/Guarantee48Card";
 import { getTrustCount } from "@/lib/premium/trustCount";
+import { noel3DeadlineFor } from "@/lib/campaigns/noel3";
+import { goSignature } from "@/lib/premium/goLink";
 
 import { painCopy, primaryContract } from "@/lib/premium/painCopy";
 import type { ContractType } from "@/types/database";
@@ -166,6 +168,16 @@ export default async function PremiumPage({
   const paymentIssue =
     !premium &&
     (profile?.subscription_status === "past_due" || profile?.subscription_status === "incomplete");
+
+  // A reçu l'email de Noël (24/12) : mêmes prix que l'email, sur /paiement. Lecture en échec : le paywall habituel.
+  if (!premium && !paymentIssue && !under15 && (await noel3DeadlineFor(user.id).catch(() => null)) !== null) {
+    const signature = goSignature(user.id);
+    if (signature) {
+      const viewerId = user.id;
+      after(() => logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant: "noel3" }));
+      redirect(`/paiement?plan=choix&${signature}`);
+    }
+  }
 
   // Prix de bienvenue : 10 min à compter du premier affichage de cette page
   // (lu avant d'enregistrer l'affichage en cours).

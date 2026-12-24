@@ -15,6 +15,8 @@ import { AutoSubmit } from "@/components/premium/AutoSubmit";
 import { formatParis, GUARANTEE_1M_TEXT } from "@/lib/premium/guaranteeTerms";
 import { promo20DeadlineFor, PROMO20 } from "@/lib/campaigns/promo20";
 import { promo50DeadlineFor, PROMO50 } from "@/lib/campaigns/promo50";
+import { noel3DeadlineFor } from "@/lib/campaigns/noel3";
+import { isNoel3Plan, NOEL3_OFFERS, NOEL3_PERCENT, NOEL3_PLANS, noel3GoOffer } from "@/lib/campaigns/noel3Offer";
 import { euroAmount } from "@/lib/pricing/plans";
 import { centsText, discountedCents } from "@/lib/pricing/discount";
 
@@ -39,7 +41,7 @@ const ERRORS: Record<string, string> = {
 type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string; auto?: string };
 
 // until : fin du prix remisé, seulement quand le prix lui-même tient jusque-là (RETOUR50).
-type Promo = { code: string; percent: number; until: number | null };
+type Promo = { code: string | null; percent: number; until: number | null };
 
 // Emails promo, avant que la page soit prête (téléphone lent) : un clic sur le
 // bouton part tout de suite ; AutoSubmit le sait et n'ouvre pas un 2e paiement.
@@ -104,7 +106,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
     >
       {(promo || offer.badge) && (
         <p className="tag tag-accent" style={{ margin: "0 auto", display: "table", padding: "5px 12px", fontSize: 12.5, fontWeight: 700 }}>
-          {promo ? `-${promo.percent} % : code ${promo.code} appliqué` : offer.badge}
+          {promo ? promo.code ? `-${promo.percent} % : code ${promo.code} appliqué` : `Prix de Noël : -${promo.percent} %` : offer.badge}
         </p>
       )}
       <h2 style={{ fontSize: 22, margin: "10px 0 0", textAlign: "center" }}>{offer.title}</h2>
@@ -164,8 +166,8 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   const { plan, u, e, s, error, retour, auto: autoParam } = await searchParams;
   const userId = verifyGoParams({ u, e, s });
   // Sans formule (lien « choix » des emails nouvelles offres) : le mensuel et l'accès à vie.
-  const plans: readonly GoCheckoutPlan[] | null = isGoCheckoutPlan(plan) ? [plan] : !plan || plan === GO_CHOICE ? GO_CHOICE_PLANS : null;
-  if (!userId || !plans) {
+  const choicePlans: readonly GoCheckoutPlan[] | null = isGoCheckoutPlan(plan) ? [plan] : !plan || plan === GO_CHOICE ? GO_CHOICE_PLANS : null;
+  if (!userId || !choicePlans) {
     return <LoginInstead title="Ce lien de paiement a expiré" text="Connecte-toi pour voir les offres Premium de ton compte." next="/premium" />;
   }
 
@@ -173,6 +175,9 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   if (!profile) {
     return <LoginInstead title="Compte introuvable" text="Connecte-toi pour voir les offres Premium." next="/premium" />;
   }
+  // Offre de Noël (email du 24/12) : mêmes prix que l'email, les 3 formules au choix.
+  const noelUntil = await noel3DeadlineFor(userId);
+  const plans = noelUntil !== null && !isGoCheckoutPlan(plan) ? NOEL3_PLANS : choicePlans;
   const auto = plans.includes("auto_lifetime");
   if (auto ? isAutoTier(profile) : isPremium(profile)) {
     return <LoginInstead title={auto ? "Tu as déjà Stageio Auto" : "Tu as déjà Premium"} text="Connecte-toi pour en profiter." next="/swipe" />;
@@ -183,7 +188,11 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
 
   // Compte déjà Premium qui prend l'Auto : prix normal, comme au paywall.
   const welcome = isPremium(profile) ? null : await getWelcomeState(userId);
-  const offers = plans.map((p) => ({ plan: p, offer: goPlanOffer(p, welcome) }));
+  const noelPromo: Promo | null = noelUntil !== null ? { code: null, percent: NOEL3_PERCENT, until: noelUntil } : null;
+  const offers = plans.map((p) => {
+    const base = goPlanOffer(p, welcome);
+    return { plan: p, offer: noelPromo && isNoel3Plan(p) ? noel3GoOffer(base, p) : base };
+  });
   const promo50Until = await promo50DeadlineFor(userId).catch(() => null);
   const promo: Promo | null =
     promo50Until !== null
@@ -191,13 +200,16 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
       : (await promo20DeadlineFor(userId).catch(() => null)) !== null
         ? { code: PROMO20.code, percent: PROMO20.percent, until: null }
         : null;
+  // La formule à vie de Noël est à prix plein (56 €) : pas de remise affichée.
+  const promoFor = (p: GoCheckoutPlan): Promo | null => (noelPromo && isNoel3Plan(p) ? (NOEL3_OFFERS[p].coupon ? noelPromo : null) : promo);
   const account = maskEmail(email);
   const signed = { u, e, s };
   // Ce qui rassure avant Stripe (22/12) : montant et suite, un vrai avis, le nombre d'inscrits. Une moitié des comptes (lib/ab/trust.ts).
   const trust = trustVariant(userId) === "confiance";
   const trustPlan: TrustPlan | null = trust && offers.length === 1 && (plan === "monthly" || plan === "quarterly" || plan === "lifetime") ? plan : null;
   const fullPrice = offers[0].offer.price;
-  const paidToday = promo ? centsText(discountedCents(Math.round(euroAmount(fullPrice) * 100), promo.percent)) : fullPrice;
+  const firstPromo = promoFor(offers[0].plan);
+  const paidToday = firstPromo ? centsText(discountedCents(Math.round(euroAmount(fullPrice) * 100), firstPromo.percent)) : fullPrice;
   const members = trust ? membersLabel(await getTrustCount().catch(() => 0)) : null;
   const review = FEATURED_REVIEWS[0];
   // Bouton d'un email promo : Stripe s'ouvre tout seul (jamais au retour de Stripe ni après une erreur).
@@ -224,7 +236,7 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {offers.map(({ plan: p, offer }, i) => (
-          <OfferCard key={p} plan={p} offer={offer} signed={signed} highlight={i === 0} promo={promo} />
+          <OfferCard key={p} plan={p} offer={offer} signed={signed} highlight={i === 0} promo={promoFor(p)} />
         ))}
       </div>
       {trustPlan && <PayFacts plan={trustPlan} price={paidToday} nextPrice={fullPrice} />}
