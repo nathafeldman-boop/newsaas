@@ -7,6 +7,8 @@ import { SIDEBAR_COOKIE } from "@/lib/nav/sidebar";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parisMidnightIso } from "@/lib/applications/autoSend";
+import { NoelReminder } from "@/components/premium/NoelReminder";
+import { noel3DeadlineFor } from "@/lib/campaigns/noel3";
 import { AUTO_DAILY_LIMIT } from "@/lib/pricing/plans";
 import type { ApplicationsCounterData } from "@/components/nav/ApplicationsCounter";
 
@@ -44,6 +46,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   let inboxBadge: number | null = null;
   // Compteur de candidatures automatiques en haut à droite (11/11), Premium seulement.
   let counter: ApplicationsCounterData | null = null;
+  // A reçu l'email de Noël et n'est pas abonné : rappel jusqu'au 31/12.
+  let noel = false;
 
   try {
     const supabase = await createClient();
@@ -64,6 +68,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       const auto = !!plan && isAutoTier({ ...plan, premium_tier: tier?.premium_tier ?? null });
       if (plan && isPremium(plan)) {
         counter = await loadCounter(supabase, user.id, auto);
+      } else if (plan && (!plan.subscription_status || plan.subscription_status === "canceled")) {
+        noel = (await noel3DeadlineFor(user.id).catch(() => null)) !== null;
       }
       // Boîte : formule Auto, ou candidatures achetées (les réponses y arrivent).
       if (auto || (counter?.credits ?? 0) > 0) {
@@ -96,6 +102,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex min-h-full flex-1 flex-col">
       <AppShell favoritesBadge={favoritesBadge} inboxBadge={inboxBadge} counter={counter} initialOpen={sidebarOpen}>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-24 sm:px-8 sm:pb-8">
+          {noel && <NoelReminder />}
           <PageTransition>{children}</PageTransition>
         </main>
       </AppShell>
