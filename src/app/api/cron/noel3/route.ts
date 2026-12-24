@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { runNoel3, sendNoel3Test } from "@/lib/campaigns/noel3";
+import { runNoel3, sendEveningTest, sendNoel3Test } from "@/lib/campaigns/noel3";
 
 // Email de Noël à 3 € (24/12) : test à Nathan avant 8 h, puis salves (voir NOEL3_STEPS).
 export const maxDuration = 300;
@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
   }
   try {
     const test = await sendNoel3Test();
+    // Le test ne doit jamais empêcher la salve.
+    const eveningTest = await sendEveningTest().catch(() => "echec" as const);
+    if (eveningTest === "envoye" || eveningTest === "echec") console.log("noel3 test du soir", eveningTest);
     const result = await runNoel3();
     if (test === "envoye" || test === "echec" || result.kind === "sent" || result.reason.startsWith("frein")) console.log("noel3", JSON.stringify({ test, ...result }));
     return NextResponse.json({ test, ...result });

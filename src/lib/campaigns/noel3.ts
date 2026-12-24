@@ -392,3 +392,26 @@ export async function sendNoel3Test(now: number = Date.now()): Promise<"expire" 
   if (r.sent !== 1) console.error("noel3 test: échec", r.failures.join(" ; "));
   return r.sent === 1 ? "envoye" : "echec";
 }
+
+// Les trois maquettes du soir, à Nathan et à personne d'autre (24/12 : « envoie-moi
+// les 3 emails en test »). Une seule fois : l'événement est posé avant l'envoi.
+const EVENING_TEST_EVENT = "email_noel3_soir_test";
+
+export async function sendEveningTest(now: number = Date.now()): Promise<"expire" | "deja_envoye" | "envoye" | "echec"> {
+  if (now >= NOEL3_EVENING.until) return "expire";
+  const db = createAdminClient();
+  const { data: done, error } = await db.from("user_events").select("id").eq("user_id", NOEL3_TEST.userId).eq("event_type", EVENING_TEST_EVENT).limit(1);
+  if (error || !done) return "echec";
+  if (done.length > 0) return "deja_envoye";
+  const { data } = await db.from("profiles").select(PROFILE_COLUMNS).eq("id", NOEL3_TEST.userId).maybeSingle();
+  const profile = data as unknown as CampaignProfile | null;
+  if (!profile?.email) return "echec";
+  const { error: noteError } = await db.from("user_events").insert({ user_id: profile.id, event_type: EVENING_TEST_EVENT, metadata: { test: true } });
+  if (noteError) return "echec";
+  const { error: sendError } = await getResendClient().batch.send(
+    EVENING_DESIGNS.map((d) => ({ from: fromWithName("Nathan de Stageio"), to: profile.email as string, ...renderEveningEmail(d, profile, now), headers: unsubscribeHeaders(profile.id), tags: [{ name: "campaign", value: `${TAG}_test` }] })),
+    { idempotencyKey: `${TAG}-soir-test-1` },
+  );
+  if (sendError) console.error("noel3 test du soir: échec", sendError.message);
+  return sendError ? "echec" : "envoye";
+}
