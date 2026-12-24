@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isUserOffer } from "@/lib/offers/userOffer";
 import { offerRemovalDate } from "@/lib/offers/expiry";
 import { UNNAMED_EMPLOYER, hiringOrganizationName, isJobPostingEligible, isStageOver, isUnverifiedSeoOffer, jobBaseSalary, ownDescription } from "@/lib/seo/jobPosting";
 import { cleanJobTitle, stagePeriod } from "@/lib/seo/cleanJobTitle";
@@ -77,7 +78,8 @@ const getExpiredOffer = cache(async (slug: string): Promise<Offer | null> => {
     .eq("is_active", false)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return data;
+  // Offre ajoutée par un utilisateur : privée, elle n'existe pas ici.
+  return data && isUserOffer(data) ? null : data;
 });
 
 const CONTRACT_LABEL: Record<Offer["contract_type"], string> = {

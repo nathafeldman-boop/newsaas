@@ -209,6 +209,6 @@ export const config = {
   matcher: [
     // opengraph-image : images d'aperçu générées (voir src/lib/seo/ogImage.tsx),
     // demandées par les robots de WhatsApp / LinkedIn, jamais des visites.
-    "/((?!api/|_next/static|_next/image|favicon.ico|.*opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|.*opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)",
   ],
 };

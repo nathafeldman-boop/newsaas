@@ -1,5 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CompanyLogo } from "@/lib/landing/companyLogos";
+import { Comparison } from "@/components/landing/Comparison";
+import { CompanyMarquee } from "@/components/landing/CompanyMarquee";
+import { LandingVsl } from "@/components/landing/LandingVsl";
 import { LandingSignup } from "@/components/landing/LandingSignup";
 
 // Haut de la page d'accueil (20/11, checklist « La landing qui convertit » de
@@ -74,6 +78,7 @@ export function LandingTop({
   cdd,
   users,
   rating,
+  companies,
 }: {
   offers: HeroOffer[];
   activeOffers: number | null;
@@ -81,6 +86,7 @@ export function LandingTop({
   cdd: number | null;
   users: number | null;
   rating: number | null;
+  companies: CompanyLogo[];
 }) {
   const fmt = (n: number) => n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ");
   // Intitulé court pour la lettre : « Vendeur en boulangerie Samedi - CDI - Paris » → « vendeur en boulangerie samedi ».
@@ -159,6 +165,9 @@ export function LandingTop({
           </div>
         </div>
       </section>
+
+      <LandingVsl src="/vsl/stageio.mp4" poster="/vsl/stageio.jpg" />
+      <CompanyMarquee companies={companies} />
 
       <section className="lp2-b">
         <div className="lp2-wrap">
@@ -245,6 +254,8 @@ export function LandingTop({
           </div>
         </div>
       </section>
+
+      <Comparison />
 
       <section className="lp2-final">
         <h2>Ton prochain job t&apos;attend.</h2>

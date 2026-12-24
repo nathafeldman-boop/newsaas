@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FavoritesBoard, type FavoriteItem } from "@/components/offers/FavoritesBoard";
 import { ownOffersByIds } from "@/lib/applications/ownOffers";
+import { AddOfferLink } from "@/components/ajouter/AddOfferLink";
 import { computeMatchScore } from "@/lib/matching/score";
 import type { ApplicationStatus } from "@/types/database";
 import Link from "next/link";
@@ -48,6 +49,7 @@ export default async function FavorisPage() {
       <p style={{ fontSize: 14, color: "color-mix(in srgb, var(--color-text) 70%, transparent)", margin: "6px 0 0" }}>
         Les offres que tu as likées, prêtes à recevoir ta candidature.
       </p>
+      <AddOfferLink />
 
       {items.length > 0 && !isPremium(profile) ? (
         // Compte gratuit (like offert du tuto, 21/11) : l'offre est gardée,

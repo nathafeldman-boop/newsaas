@@ -1,5 +1,7 @@
 import { NextResponse, after, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { canReadOffer, isUserOffer } from "@/lib/offers/userOffer";
 import { checkOfferLink, isCheckableUrl, type LinkVerdict } from "@/lib/offers/linkCheck";
 
 // Bouton « Postuler sur le site » (26/11, Nathan : « je n'arrive pas à
@@ -20,6 +22,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const admin = createAdminClient();
   const { data: offer } = await admin.from("offers").select("id, source, external_id, apply_url, is_active").eq("id", offerId).maybeSingle();
   if (!offer || !isCheckableUrl(offer.apply_url)) return NextResponse.redirect(back);
+
+  // Lien donné par un utilisateur : ouvert pour lui seul (pas de redirection
+  // libre au nom de Stageio), et jamais visité par le serveur.
+  if (isUserOffer(offer)) {
+    const { data } = await (await createClient()).auth.getUser();
+    return NextResponse.redirect(canReadOffer(offer, data.user?.id) ? offer.apply_url : back);
+  }
 
   const verdict: LinkVerdict = await Promise.race([
     checkOfferLink(offer).catch((): LinkVerdict => "unknown"),

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { generateStaticCoverLetter, type CoverLetterExtra } from "@/lib/coverLetter/staticGenerator";
 import { generateTailoredLetter } from "@/lib/coverLetter/tailoredLetter";
 import { PROFILE_FOR_AI_COLUMNS } from "@/lib/ai/profileContext";
+import { readableOffer } from "@/lib/offers/userOffer";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
 import { isInvalidEnumError } from "@/lib/applications/status";
@@ -35,12 +36,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ status: "error", message: "Non authentifié." }, { status: 401 });
 
-  const [{ data: offer }, { data: profile }] = await Promise.all([
-    supabase
-      .from("offers")
-      .select("title, company, description, location, requirements, contract_type, sector, start_date")
-      .eq("id", offerId)
-      .single(),
+  const [offer, { data: profile }] = await Promise.all([
+    readableOffer(supabase, user.id, offerId),
     supabase
       .from("profiles")
       .select(`${PROFILE_FOR_AI_COLUMNS}, subscription_status, current_period_end, cv_text`)

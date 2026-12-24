@@ -1,5 +1,6 @@
 "use server";
 
+import { isUserOffer } from "@/lib/offers/userOffer";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -24,7 +25,7 @@ export async function reportUnavailableOfferAction(_prev: ReportState, formData:
 
   const admin = createAdminClient();
   const { data: offer } = await admin.from("offers").select("id, source, external_id, apply_url, is_active").eq("id", offerId).maybeSingle();
-  if (!offer) return { status: "error", message: "Offre introuvable." };
+  if (!offer || isUserOffer(offer)) return { status: "error", message: "Offre introuvable." };
 
   const since = new Date(Date.now() - REPORT_WINDOW_MS).toISOString();
   const [verdict, { data: previous }] = await Promise.all([

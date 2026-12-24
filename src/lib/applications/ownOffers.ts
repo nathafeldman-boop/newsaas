@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isUserOffer } from "@/lib/offers/userOffer";
 import type { Offer } from "@/types/database";
 
 // Offres likées ou candidatées par l'étudiant, y compris celles qui ne
@@ -22,7 +23,8 @@ export async function ownOffersByIds(ids: string[]): Promise<Offer[]> {
   const out: Offer[] = [];
   for (const { data, error } of results) {
     if (error) throw new Error(`ownOffersByIds: ${error.message}`);
-    out.push(...(data ?? []));
+    // Offre ajoutée par l'étudiant : inactive en base pour rester privée, pas retirée.
+    out.push(...(data ?? []).map((o) => (isUserOffer(o) ? { ...o, is_active: true } : o)));
   }
   return out;
 }

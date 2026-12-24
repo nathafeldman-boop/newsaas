@@ -6,10 +6,13 @@ import { unsubscribeHeaders, unsubscribeUrlFor } from "@/lib/resend/unsubscribe"
 import { isAdminEmail } from "@/lib/admin/assertAdmin";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { goLink } from "@/lib/premium/goLink";
-import { PROFILE_COLUMNS, escapeHtml, type CampaignProfile, type RenderedEmail } from "@/lib/campaigns/relanceOffres";
+import { PROFILE_COLUMNS, escapeHtml, firstName, loadCatalog, pickOffers, type CampaignProfile, type Catalog, type RenderedEmail } from "@/lib/campaigns/relanceOffres";
 import { parisHour } from "@/lib/campaigns/promo20";
 import { NOEL3_EVENT } from "@/lib/campaigns/serieEvents";
 import { NOEL3_ENDS_AT, NOEL3_OFFERS, NOEL3_PERCENT, type Noel3Plan } from "@/lib/campaigns/noel3Offer";
+import { offerPath } from "@/lib/offers/publicUrl";
+import { cleanJobTitle } from "@/lib/seo/cleanJobTitle";
+import { CONTRACT_LABEL } from "@/lib/offers/contractLabels";
 import { SITE_URL } from "@/lib/site";
 
 // Email de Noël « 3 €. Voilà, c'est l'email. » (Nathan, 24/12 : « programme
@@ -168,6 +171,85 @@ ${para("3&nbsp;€ le premier mois, puis 9,99&nbsp;€ par mois, et tu arrêtes 
   return { subject: SUBJECT, html, text };
 }
 
+// Version des 26 et 27/12 (Nathan, 24/12 : « bosse sur l'email parce que là
+// c'est chiant »). Mesuré le 24 : 800 emails « 3 € » reçus, 1 seule personne
+// sur la page des prix. Même offre, mais l'email commence par ce que la
+// personne est venue chercher : trois vraies offres près de chez elle.
+export const NOEL3_OFFERS_FROM = Date.parse("2026-12-26T00:00:00Z");
+const UTM_OFFERS = "utm_source=email&utm_medium=relance&utm_campaign=noel3-offres-1226";
+export type EmailOffer = ReturnType<typeof pickOffers>["offers"][number];
+
+/** Trois offres du dernier mois près de la personne, une par entreprise ; null s'il y en a moins de deux. */
+export function noel3Offers(catalog: Catalog, p: CampaignProfile, now: number): EmailOffer[] | null {
+  const since = new Date(now - 30 * DAY_MS).toISOString();
+  const picked = pickOffers(catalog, p, since, 12);
+  const recent = picked.forYou ? picked.offers.filter((o) => o.created_at > since) : [];
+  const seen = new Set<string>();
+  const list = recent.filter((o) => !seen.has(o.company.toLowerCase()) && !/communiqu/i.test(o.company) && seen.add(o.company.toLowerCase())).slice(0, 3);
+  return list.length >= 2 ? list : null;
+}
+
+export function renderNoel3OffersEmail(p: CampaignProfile, offers: EmailOffer[], now: number): RenderedEmail {
+  const name = firstName(p.full_name);
+  const city = (p.city ?? "").replace(/\s*\(\d[\dAB]{1,2}\)$/, "").trim();
+  const near = city ? `vers ${city}` : "pour toi";
+  const n = offers.length;
+  const subject = `${name ? `${name}, ` : ""}${n} offres ${near}`;
+  const titles = offers.map((o) => cleanJobTitle(o.title));
+  const preheader = titles.join(", ");
+  const unsubscribeUrl = unsubscribeUrlFor(p.id);
+  const pay = (plan: Noel3Plan) => goLink(p.id, plan, `${UTM_OFFERS}&auto=1`, now);
+  const urls = offers.map((o) => `${SITE_URL}${offerPath(o)}?${UTM_OFFERS}`);
+  const S = "font-family:Arial,Helvetica,sans-serif;";
+  const rows = offers
+    .map(
+      (o, i) => `<tr><td style="padding:0 0 10px"><a href="${escapeHtml(urls[i])}" style="display:block;background:#ffffff;border-radius:16px;padding:16px 18px;text-decoration:none">
+<span style="${S}display:inline-block;background:#e3f6eb;color:#0b6b3b;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:bold">${CONTRACT_LABEL[o.contract_type]}</span>
+<span style="${S}display:block;font-size:18px;line-height:1.3;font-weight:bold;color:#132b33;margin-top:9px">${escapeHtml(titles[i])}</span>
+<span style="${S}display:block;font-size:15px;line-height:1.4;color:#4c6067;margin-top:3px">${escapeHtml(o.company)}</span></a></td></tr>`,
+    )
+    .join("");
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:0;background:#eaf5f8">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#eaf5f8" style="background:#eaf5f8"><tr><td align="center" style="padding:26px 16px 34px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto">
+<tr><td style="padding:0 0 20px"><img src="${SITE_URL}/logo.png" width="132" alt="Stageio" style="display:block;border:0"></td></tr>
+<tr><td style="${S}font-size:30px;line-height:1.12;font-weight:bold;color:#132b33;padding:0 0 10px">${name ? `${escapeHtml(name)}, ces` : "Ces"} ${n}&nbsp;offres sont arrivées ${escapeHtml(near)}.</td></tr>
+<tr><td style="${S}font-size:16px;line-height:1.5;color:#33484f;padding:0 0 18px">Elles collent à ce que tu cherches. Touche une offre pour la lire.</td></tr>
+${rows}
+<tr><td style="padding:14px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#0b7a43" style="background:#0b7a43;border-radius:20px;padding:24px 20px">
+<div style="${S}font-size:22px;line-height:1.2;font-weight:bold;color:#ffffff">Ta lettre pour chacune, prête en 1&nbsp;clic.</div>
+<div style="${S}font-size:16px;line-height:1.5;color:#e2f5ea;margin:8px 0 18px">Premium à 3&nbsp;€ le premier mois, puis 9,99&nbsp;€/mois. Tu arrêtes quand tu veux.</div>
+<a href="${escapeHtml(pay("monthly"))}" style="${S}display:block;background:#ffffff;color:#0b6b3b;border-radius:99px;padding:16px 10px;font-size:17px;font-weight:bold;text-align:center;text-decoration:none">Postuler avec Premium à 3&nbsp;€</a>
+<div style="${S}font-size:14px;line-height:1.6;color:#e2f5ea;margin-top:14px;text-align:center">Ou <a href="${escapeHtml(pay("quarterly"))}" style="color:#ffffff">3&nbsp;mois à 6&nbsp;€</a> (puis 20&nbsp;€ tous les 3&nbsp;mois), ou <a href="${escapeHtml(pay("lifetime"))}" style="color:#ffffff">à vie pour 56&nbsp;€</a>.<br>Jusqu'au 31&nbsp;décembre à minuit.</div>
+</td></tr></table></td></tr>
+<tr><td style="${S}font-size:16px;line-height:1.5;color:#33484f;padding:22px 0 0"><strong style="color:#132b33">Nouveau&nbsp;:</strong> tu as vu une offre sur Indeed ou ailleurs&nbsp;? <a href="${SITE_URL}/ajouter?${escapeHtml(UTM_OFFERS)}" style="color:#0b6b3b;font-weight:bold">Colle son lien</a>, on prépare ta candidature aussi.</td></tr>
+<tr><td style="${S}font-size:16px;line-height:1.5;color:#33484f;padding:20px 0 0">Bonnes fêtes,<br>Nathan, de Stageio</td></tr>
+<tr><td style="${S}font-size:12.5px;line-height:1.6;color:#5c6f75;padding:26px 0 0">Paiement sécurisé par Stripe. Une offre peut être retirée à tout moment par l'entreprise. Tu reçois cet email parce que tu as un compte sur stageio.fr.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:#5c6f75;text-decoration:underline">Ne plus recevoir ces emails</a></td></tr>
+</table></td></tr></table></body></html>`;
+  const text = [
+    `${name ? `${name}, ces` : "Ces"} ${n} offres sont arrivées ${near}.`,
+    "",
+    ...offers.flatMap((o, i) => [`${titles[i]}, ${o.company} (${CONTRACT_LABEL[o.contract_type]})`, urls[i], ""]),
+    "Ta lettre pour chacune, prête en 1 clic. Premium à 3 € le premier mois, puis 9,99 €/mois. Tu arrêtes quand tu veux :",
+    pay("monthly"),
+    "",
+    `Ou 3 mois à 6 €, puis 20 € tous les 3 mois : ${pay("quarterly")}`,
+    `Ou à vie pour 56 € : ${pay("lifetime")}`,
+    "Jusqu'au 31 décembre à minuit.",
+    "",
+    `Nouveau : tu as vu une offre sur Indeed ou ailleurs ? Colle son lien, on prépare ta candidature aussi : ${SITE_URL}/ajouter`,
+    "",
+    "Bonnes fêtes,",
+    "Nathan, de Stageio",
+    "",
+    "Tu reçois cet email parce que tu as un compte sur stageio.fr.",
+    `Ne plus recevoir ces emails : ${unsubscribeUrl}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
 type Db = ReturnType<typeof createAdminClient>;
 type EventRow = { id: string; user_id: string; metadata?: Record<string, unknown> | null };
 
@@ -222,8 +304,16 @@ export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
   const failures: string[] = [];
   let count = 0;
   const batch = eligible.slice(0, plan.size);
+  // Catalogue illisible : l'email d'origine part quand même.
+  const catalog =
+    now >= NOEL3_OFFERS_FROM
+      ? await loadCatalog(db as never).catch((e) => {
+          console.error("noel3: catalogue illisible", e instanceof Error ? e.message : e);
+          return null;
+        })
+      : null;
   for (let i = 0; i < batch.length; i += 100) {
-    const r = await sendChunk(db, batch.slice(i, i + 100), now, {});
+    const r = await sendChunk(db, batch.slice(i, i + 100), now, {}, catalog);
     count += r.sent;
     failures.push(...r.failures);
     if (r.fatal) break;
@@ -232,10 +322,11 @@ export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
 }
 
 // Chaque compte est noté AVANT l'envoi (c'est ce qui ouvre ses prix de Noël), dé-noté si Resend refuse.
-async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata: Record<string, unknown>): Promise<{ sent: number; failures: string[]; fatal: boolean }> {
+async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata: Record<string, unknown>, catalog: Catalog | null = null): Promise<{ sent: number; failures: string[]; fatal: boolean }> {
+  const picks = new Map(chunk.map((p) => [p.id, catalog ? noel3Offers(catalog, p, now) : null]));
   const { data: reserved, error: reserveError } = await db
     .from("user_events")
-    .insert(chunk.map((p) => ({ user_id: p.id, event_type: NOEL3_EVENT, metadata })))
+    .insert(chunk.map((p) => ({ user_id: p.id, event_type: NOEL3_EVENT, metadata: { ...metadata, version: picks.get(p.id) ? "offres" : "prix" } })))
     .select("id, user_id");
   if (reserveError || !reserved) return { sent: 0, failures: [`Base indisponible, rien envoyé : ${reserveError?.message ?? "réponse vide"}`], fatal: true };
   const rowOf = new Map(reserved.map((r) => [r.user_id as string, r.id as string]));
@@ -247,7 +338,7 @@ async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata
   };
   const from = fromWithName("Nathan de Stageio");
   const { data, error } = await getResendClient().batch.send(
-    chunk.map((p) => ({ from, to: p.email as string, ...renderNoel3Email(p, now), headers: unsubscribeHeaders(p.id), tags: [{ name: "campaign", value: metadata.test ? `${TAG}_test` : TAG }] })),
+    chunk.map((p) => ({ from, to: p.email as string, ...(picks.get(p.id) ? renderNoel3OffersEmail(p, picks.get(p.id)!, now) : renderNoel3Email(p, now)), headers: unsubscribeHeaders(p.id), tags: [{ name: "campaign", value: metadata.test ? `${TAG}_test` : TAG }] })),
     { batchValidation: "permissive", idempotencyKey: `${TAG}-${Math.floor(now / 600_000)}-${metadata.test_key ?? ""}-${chunk[0].id}-${chunk[chunk.length - 1].id}` },
   );
   if (error || !data) {

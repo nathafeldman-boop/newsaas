@@ -1,3 +1,4 @@
+import { BrandBar } from "@/components/onboarding/BrandBar";
 import { FEATURED_REVIEWS } from "@/lib/premium/paywallHero";
 import { after } from "next/server";
 import { cookies, headers } from "next/headers";
@@ -127,8 +128,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (funnel === "jowbly") return <JowblyFlow userId={user.id} firstName={firstName} proof={proof} trustCount={trustCount ?? 0} />;
 
   return (
-    <div className="flex flex-1 flex-col px-5 py-6">
+    <div className="flex flex-1 flex-col px-5 pb-6">
       <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
+        <BrandBar />
         <OnboardingWizard
           userId={user.id}
           initialProfile={profile ?? null}

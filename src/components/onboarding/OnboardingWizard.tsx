@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { AnswerProof, type HelpKey } from "@/components/onboarding/AnswerProof";
 import { requestNow } from "@/lib/applications/status";
@@ -129,7 +130,7 @@ const slideVariants: Variants = {
 function StepHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div style={{ marginBottom: 22 }}>
-      <h1 style={{ fontSize: 28, margin: 0, lineHeight: 1.15 }}>{title}</h1>
+      <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em", margin: 0, lineHeight: 1.15 }}>{title}</h1>
       {subtitle && (
         <p
           style={{
@@ -1016,16 +1017,8 @@ export function OnboardingWizard({
                       ["--r" as string]: "-2deg",
                     }}
                   >
-                    <div style={{ height: 42, background: "linear-gradient(125deg, var(--color-accent), var(--color-accent-2))" }} />
-                    <div style={{ padding: 8 }}>
-                      <div style={{ height: 6, width: "85%", borderRadius: 3, background: "var(--color-text)" }} />
-                      <div style={{ height: 6, width: "55%", borderRadius: 3, background: "var(--color-text)", marginTop: 4 }} />
-                      <div className="flex gap-1" style={{ marginTop: 8 }}>
-                        <div style={{ flex: 1, height: 18, borderRadius: 5, background: "var(--color-bg)" }} />
-                        <div style={{ flex: 1, height: 18, borderRadius: 5, background: "var(--color-bg)" }} />
-                        <div style={{ flex: 1, height: 18, borderRadius: 5, background: "var(--color-bg)" }} />
-                      </div>
-                    </div>
+                    {/* La mascotte du logo, à la place d'une carte vide (24/12). */}
+                    <Image src="/icon-mascotte.svg" alt="" width={108} height={108} priority unoptimized style={{ display: "block", margin: "13px 0" }} />
                   </div>
                   <div
                     className="lp-float"
@@ -1087,7 +1080,7 @@ export function OnboardingWizard({
                   </div>
                 </div>
                 <div style={{ position: "relative", marginTop: 8 }}>
-                  <h1 style={{ fontSize: 30, margin: 0, lineHeight: 1.15, letterSpacing: "-0.01em" }}>
+                  <h1 style={{ fontSize: 34, fontWeight: 800, margin: 0, lineHeight: 1.08, letterSpacing: "-0.025em" }}>
                     Bienvenue sur Stageio
                   </h1>
                   <p

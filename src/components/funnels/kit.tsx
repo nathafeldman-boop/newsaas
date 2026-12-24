@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AVAILABILITY_OPTIONS } from "@/lib/onboarding/options";
@@ -118,7 +119,12 @@ export type Theme = {
 export function Page({ theme, children, center }: { theme: Theme; children: ReactNode; center?: boolean }) {
   return (
     <div style={{ minHeight: "100dvh", background: theme.bg, color: theme.text, display: "flex", flexDirection: "column", alignItems: "center", fontFamily: theme.font }}>
-      <div style={{ width: "100%", maxWidth: 480, flex: 1, display: "flex", flexDirection: "column", padding: "20px 20px 28px", justifyContent: center ? "center" : "flex-start" }}>{children}</div>
+      <div style={{ width: "100%", maxWidth: 480, flex: 1, display: "flex", flexDirection: "column", padding: "20px 20px 28px", justifyContent: center ? "center" : "flex-start" }}>
+        <span style={{ alignSelf: "center", display: "inline-flex", background: "linear-gradient(130deg,#0b7a43,#0f9c56,#2fb06a)", borderRadius: 18, padding: "10px 18px", marginBottom: 18 }}>
+          <Image src="/logo-fond-sombre.svg" alt="Stageio" width={118} height={34} priority unoptimized />
+        </span>
+        {children}
+      </div>
     </div>
   );
 }

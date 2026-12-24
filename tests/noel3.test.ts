@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 process.env.PAYMENT_LINK_SECRET ??= "cle-de-test";
-import { NOEL3_STEPS, noel3BrakeOn, noel3Exclusion, planNoel3Salve, renderNoel3Email } from "../src/lib/campaigns/noel3";
+import { NOEL3_STEPS, noel3BrakeOn, noel3Exclusion, noel3Offers, planNoel3Salve, renderNoel3Email, renderNoel3OffersEmail } from "../src/lib/campaigns/noel3";
 import { NOEL3_ENDS_AT, NOEL3_OFFERS, NOEL3_PERCENT, noel3GoOffer } from "../src/lib/campaigns/noel3Offer";
 import type { CampaignProfile } from "../src/lib/campaigns/relanceOffres";
 import { goPlanOffer } from "../src/lib/premium/goOffer";
@@ -57,4 +57,15 @@ assert.ok(!mail.html.includes("70&nbsp;€") && mail.html.length < 100_000);
 assert.equal(NOEL3_OFFERS.lifetime.coupon, false);
 assert.ok(readFileSync("vercel.json", "utf8").includes("/api/cron/noel3"));
 if (process.env.APERCU) writeFileSync(process.env.APERCU, mail.html);
+// Version des 26 et 27/12 : vraies offres proches, une par entreprise, mêmes prix.
+const someone = { ...base, full_name: "Inès Martin", city: "Lyon", looking_for: ["alternance"], sectors: [] } as unknown as CampaignProfile;
+const offer = (id: string, company: string, location = "69 - LYON 03", contract_type = "alternance", created_at = "2026-12-22T10:00:00Z") => ({ id: `0${id}000000-0000-4000-8000-000000000000`, title: "Assistant marketing (H/F)", company, contract_type, sector: null, location, created_at }) as never;
+const picked = noel3Offers({ offers: [offer("1", "Durand"), offer("2", "DURAND"), offer("3", "Martin"), offer("4", "Loin", "13 - MARSEILLE"), offer("5", "Cdi", undefined, "cdi"), offer("6", "Vieux", undefined, undefined, "2026-10-01T10:00:00Z"), offer("7", "Leroy")] }, someone, now)!;
+assert.deepEqual(picked.map((o) => o.company.toLowerCase()).sort(), ["durand", "leroy", "martin"]);
+assert.equal(noel3Offers({ offers: [offer("1", "Durand")] }, someone, now), null, "trop peu d'offres : email d'origine");
+const mail2 = renderNoel3OffersEmail(someone, picked, now);
+assert.equal(mail2.subject, "Inès, 3 offres vers Lyon");
+for (const plan of ["monthly", "quarterly", "lifetime"]) assert.match(mail2.html, new RegExp(`premium/go\\?plan=${plan}&amp;`));
+for (const t of ["3 €", "9,99 €", "6 €", "20 €", "56 €", "/api/unsubscribe?u=", "31 décembre"]) assert.ok(mail2.text.includes(t), t);
+if (process.env.APERCU2) writeFileSync(process.env.APERCU2, mail2.html);
 console.log("noel3 : OK");

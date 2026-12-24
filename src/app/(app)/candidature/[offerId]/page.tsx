@@ -6,7 +6,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchFranceTravailOfferStatus } from "@/lib/franceTravail/client";
 import { CoverLetterPanel } from "@/components/candidature/CoverLetterPanel";
 import { ReportOfferButton } from "@/components/candidature/ReportOfferButton";
-import { isPremium } from "@/lib/subscription/isPremium";
+import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
+import { AutoSendButton } from "@/components/candidature/AutoSendButton";
+import { canReadOffer, isUserOffer } from "@/lib/offers/userOffer";
+import { recipientForOffer } from "@/lib/offers/recruiterEmail";
+import { CONTRACT_LABEL } from "@/lib/offers/contractLabels";
+import { normalizePhone, splitFullName } from "@/lib/laBonneAlternance/applicant";
 import { SchoolApplyPanel } from "@/components/schoolStage/SchoolApplyPanel";
 import { STATUS_LABELS } from "@/lib/applications/status";
 import type { Application } from "@/types/database";
@@ -42,9 +47,12 @@ export default async function CandidaturePage({
   // sa lettre (24/10). Relue en service_role : c'est une annonce publique,
   // affichée comme retirée.
   const { data: liveOffer } = await supabase.from("offers").select("*").eq("id", offerId).maybeSingle();
-  const offer = liveOffer ?? (await createAdminClient().from("offers").select("*").eq("id", offerId).maybeSingle()).data;
+  const found = liveOffer ?? (await createAdminClient().from("offers").select("*").eq("id", offerId).maybeSingle()).data;
 
-  if (!offer) notFound();
+  // Offre ajoutée par un utilisateur : pour lui seul, et jamais « retirée ».
+  if (!found || !canReadOffer(found, user.id)) notFound();
+  const added = isUserOffer(found);
+  const offer = added ? { ...found, is_active: true } : found;
 
   // Offre France Travail retirée depuis la dernière synchro (pourvue,
   // suspendue) : vérifié avant d'écrire la lettre, plutôt que de laisser
@@ -77,6 +85,11 @@ export default async function CandidaturePage({
   const school = offer.contract_type === "stage_scolaire" && !!profile?.school_stage;
   if (school && !isPremium(profile)) redirect("/premium?source=swipe_apply");
 
+  // Envoi direct (formule Auto ou candidatures achetées) quand l'annonce donne une adresse.
+  const canAutoSend = !!profile && isPremium(profile) && (isAutoTier(profile) || (profile.auto_credits ?? 0) > 0);
+  const notSent = !application || application.status === "a_preparer";
+  const recipient = canAutoSend && notSent && !gone && !school ? recipientForOffer(offer) : null;
+
   return (
     <div className="mx-auto max-w-xl">
       <Link href="/favoris" style={{ fontSize: 14 }}>
@@ -86,7 +99,7 @@ export default async function CandidaturePage({
       <div className="card elev-sm mt-4" style={{ padding: "var(--space-6)" }}>
         <div className="flex items-center justify-between">
           <span className="tag tag-accent">
-            {offer.contract_type === "alternance" ? "Alternance" : offer.contract_type === "stage_scolaire" ? "Stage scolaire" : "Stage"}
+            {CONTRACT_LABEL[offer.contract_type]}
           </span>
           {offer.source === "demo" && (
             <span style={{ fontSize: 12, color: "color-mix(in srgb, var(--color-text) 40%, transparent)" }}>
@@ -155,6 +168,14 @@ export default async function CandidaturePage({
           />
         ) : (
           <>
+            {recipient && (
+              <AutoSendButton
+                offer={{ id: offer.id, company: offer.company, source: offer.source }}
+                to={recipient}
+                userId={user.id}
+                setup={{ hasCv: !!profile?.cv_path, hasPhone: !!normalizePhone(profile?.phone), hasFullName: !!splitFullName(profile?.full_name) }}
+              />
+            )}
             <CoverLetterPanel
               userId={user.id}
               offerId={offerId}
@@ -179,7 +200,7 @@ export default async function CandidaturePage({
               </p>
             )}
 
-            <ReportOfferButton offerId={offerId} />
+            {!added && <ReportOfferButton offerId={offerId} />}
           </>
         )}
       </div>

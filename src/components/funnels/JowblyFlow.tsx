@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { SECTORS, TOP_CITIES } from "@/lib/onboarding/options";
 import { funnelPreviewAction, type FunnelPreview } from "@/app/onboarding/funnelActions";
@@ -135,7 +136,7 @@ export function JowblyFlow({ userId, firstName, proof, trustCount }: { userId: s
       return (
         <Page theme={T} center>
           <Phases phase={0} />
-          <div style={{ alignSelf: "center", width: 120, height: 120, borderRadius: "50%", background: "linear-gradient(135deg,#4b8df5,#7a5af5)", color: "#fff", fontSize: 56, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>S</div>
+          <Image src="/icon-mascotte.svg" alt="" width={120} height={120} unoptimized style={{ alignSelf: "center", marginBottom: 12 }} />
           <Assistant label="Stageio" />
           <Title size={38}>Salut, moi c&apos;est Stageio. Comment je t&apos;appelle ?</Title>
           <TextField theme={T} value={data.firstName} onChange={(v) => set({ firstName: v })} placeholder="Ton prénom" onEnter={() => data.firstName.trim() && flow.next()} />

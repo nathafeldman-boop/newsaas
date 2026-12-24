@@ -21,6 +21,7 @@ const SECTIONS: { title: string; items: { href: string; label: string; icon: Ico
     title: "Trouver",
     items: [
       { href: "/swipe", label: "Offres", icon: "swipe" },
+      { href: "/ajouter", label: "Ajouter une offre", icon: "plus" },
       { href: "/favoris", label: "Favoris", icon: "heart" },
       { href: "/mes-candidatures", label: "Mes candidatures", icon: "send" },
     ],

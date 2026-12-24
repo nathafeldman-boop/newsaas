@@ -13,6 +13,7 @@ import { getMetier, isFormation, isSpecialite } from "@/lib/seo/metiers";
 import { offerPath } from "@/lib/offers/publicUrl";
 import { UNNAMED_EMPLOYER, isJobPostingEligible } from "@/lib/seo/jobPosting";
 import { PLAN_PRICES } from "@/lib/pricing/plans";
+import { getHiringCompanies } from "@/lib/landing/hiringCompanies";
 import { LandingTop, type HeroOffer } from "@/components/landing/LandingTop";
 import { LpVisitBeacon } from "@/components/landing/LpVisitBeacon";
 import { fetchActiveOfferCount } from "@/lib/offers/fetchPublicOffers";
@@ -290,11 +291,12 @@ export default async function LandingPage() {
       getLatestOfferLinks(),
     ]);
   // Nouvelle page d'accueil (20/11) : vraies offres en cartes et vrais chiffres.
-  const [cdiCount, cddCount, { count: usersCount }, heroOffers] = await Promise.all([
+  const [cdiCount, cddCount, { count: usersCount }, heroOffers, companies] = await Promise.all([
     fetchActiveOfferCount("cdi").catch(() => null),
     fetchActiveOfferCount("cdd").catch(() => null),
     admin.from("profiles").select("id", { count: "exact", head: true }),
     getHeroOffers(),
+    getHiringCompanies(),
   ]);
 
   const webApplicationJsonLd = buildWebApplicationJsonLd(reviewStats);
@@ -325,6 +327,7 @@ export default async function LandingPage() {
         cdd={cddCount}
         users={usersCount ?? null}
         rating={reviewStats.count > 0 ? reviewStats.average : null}
+        companies={companies}
       />
 
       <div className="mx-auto max-w-[1200px] px-5 sm:px-9">

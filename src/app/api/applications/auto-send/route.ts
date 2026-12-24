@@ -1,3 +1,4 @@
+import { readableOffer } from "@/lib/offers/userOffer";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSimulationEmail } from "@/lib/simulation/accounts";
 import { createClient } from "@/lib/supabase/server";
@@ -135,8 +136,8 @@ export async function POST(request: NextRequest) {
   // select("*") : phone, inbox_address et premium_tier sont des colonnes
   // ajoutées à la main, une liste explicite casserait tout tant qu'elles manquent.
   const now = Date.now();
-  const [{ data: offer }, { data: profile }, { data: alreadySent }, { data: application }, count, recent] = await Promise.all([
-    supabase.from("offers").select("*").eq("id", offerId).maybeSingle(),
+  const [offer, { data: profile }, { data: alreadySent }, { data: application }, count, recent] = await Promise.all([
+    readableOffer(supabase, user.id, offerId),
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     admin.from("user_events").select("id").eq("user_id", user.id).eq("event_type", EVENT).contains("metadata", { offerId }).limit(1),
     supabase.from("applications").select("*").eq("user_id", user.id).eq("offer_id", offerId).maybeSingle(),
