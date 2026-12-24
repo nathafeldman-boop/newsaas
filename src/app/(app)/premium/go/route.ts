@@ -50,14 +50,13 @@ export async function GET(request: NextRequest) {
 
   // Emails promo (auto=1, Nathan, 21/12 : « dès qu'ils cliquent sur un bouton,
   // ça arrive directement sur la page de paiement ») : les prix sont dans
-  // l'email, /paiement ouvre Stripe toute seule, connecté ou non. Connecté à
-  // un autre compte : l'offre et le compte s'affichent avant. Lien expiré : le paywall.
+  // l'email, /paiement ouvre Stripe toute seule, connecté ou non, même à un autre
+  // compte (24/12) : le paiement est pour le compte de l'email, affiché par Stripe. Lien expiré : le paywall.
   if (params.get("auto") === "1") {
-    const signedFor = verifyGoParams({ u: params.get("u"), e: params.get("e"), s: params.get("s") });
-    if (!signedFor) return NextResponse.redirect(new URL("/premium", request.url), 303);
+    if (!verifyGoParams({ u: params.get("u"), e: params.get("e"), s: params.get("s") })) return NextResponse.redirect(new URL("/premium", request.url), 303);
     const page = new URL("/paiement", request.url);
     for (const key of ["plan", "u", "e", "s"]) page.searchParams.set(key, params.get(key)!);
-    if (signedFor === user.id.toLowerCase()) page.searchParams.set("auto", "1");
+    page.searchParams.set("auto", "1");
     return NextResponse.redirect(page, 303);
   }
 

@@ -10,15 +10,15 @@ declare global {
   }
 }
 
-// Vrai une seule fois par lien et par onglet, jamais en revenant en arrière :
+// Vrai à chaque clic dans l'email (pas deux fois en 15 s), jamais en revenant en arrière :
 // le bouton Retour de Stripe montre l'offre au lieu de repartir.
 function firstOpening(once: string): boolean {
   const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   if (navigation?.type === "back_forward") return false;
   const key = `stageio-auto:${once}`;
   try {
-    if (sessionStorage.getItem(key)) return false;
-    sessionStorage.setItem(key, "1");
+    if (Date.now() - Number(sessionStorage.getItem(key) ?? 0) < GUARD_MS) return false;
+    sessionStorage.setItem(key, String(Date.now()));
   } catch {
     // Stockage refusé (navigation privée) : on ouvre quand même le paiement.
   }
@@ -31,6 +31,7 @@ function firstOpening(once: string): boolean {
 export function AutoSubmit({ formId, once }: { formId: string; once: string }) {
   const [opening, setOpening] = useState(true);
   const sentAt = useRef(0);
+  const first = useRef<boolean | null>(null);
 
   useEffect(() => {
     // Clic fait avant que la page soit prête (EARLY_GUARD) : le paiement s'ouvre déjà.
@@ -59,7 +60,10 @@ export function AutoSubmit({ formId, once }: { formId: string; once: string }) {
       form.removeEventListener("submit", guard, true);
       window.removeEventListener("pageshow", onPageShow);
     };
-    if (!firstOpening(once)) hide = setTimeout(() => setOpening(false), 0);
+    // Effet relancé sur la même page (mode strict de React) : l'envoi est déjà parti.
+    if (first.current === true) return cleanup;
+    first.current = firstOpening(once);
+    if (!first.current) hide = setTimeout(() => setOpening(false), 0);
     else if (Date.now() - sentAt.current < GUARD_MS) return cleanup;
     else if (typeof form.requestSubmit === "function") form.requestSubmit();
     // Safari avant la version 16 : pas de requestSubmit.
@@ -69,8 +73,15 @@ export function AutoSubmit({ formId, once }: { formId: string; once: string }) {
 
   if (!opening) return null;
   return (
-    <p role="status" style={{ fontSize: 14, margin: "0 0 14px", textAlign: "center", fontWeight: 600 }}>
+    // Écran d'attente par-dessus l'offre (24/12, Nathan : « ramène-les directement sur la page de
+    // paiement »). Il s'efface seul après 12 s, ou sans JavaScript : l'offre et son bouton restent là.
+    <div role="status" className="pay-opening">
+      <style>{`.pay-opening{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff;color:#10231f;font-size:16px;font-weight:600;animation:pay-hide 0s linear 12s forwards}.pay-opening i{width:34px;height:34px;border-radius:50%;border:3px solid #d9e6e2;border-top-color:#0f9c56;animation:pay-spin .8s linear infinite}@keyframes pay-spin{to{transform:rotate(360deg)}}@keyframes pay-hide{to{visibility:hidden}}`}</style>
+      <noscript>
+        <style>{`.pay-opening{display:none!important}`}</style>
+      </noscript>
+      <i aria-hidden />
       Ouverture du paiement sécurisé…
-    </p>
+    </div>
   );
 }
