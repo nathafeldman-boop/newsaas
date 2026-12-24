@@ -20,7 +20,7 @@ export const maxDuration = 60;
 // près) : mieux vaut renvoyer une URL deux fois que d'en oublier.
 const WINDOW_HOURS = 26;
 
-type Row = Pick<Offer, "id" | "title" | "company" | "location" | "description" | "source" | "published_at" | "contract_type">;
+type Row = Pick<Offer, "id" | "title" | "company" | "location" | "description" | "source" | "published_at" | "contract_type" | "duration">;
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   const rows = await fetchAllRows<Row>((from, to) =>
     admin
       .from("offers")
-      .select("id, title, company, location, description, source, published_at, contract_type")
+      .select("id, title, company, location, description, source, published_at, contract_type, duration")
       .eq("is_active", true)
       .not("source", "in", "(adzuna,demo)")
       .gte("created_at", since)

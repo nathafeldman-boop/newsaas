@@ -7,7 +7,8 @@ import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { offerRemovalDate } from "@/lib/offers/expiry";
-import { UNNAMED_EMPLOYER, isJobPostingEligible } from "@/lib/seo/jobPosting";
+import { UNNAMED_EMPLOYER, hiringOrganizationName, isJobPostingEligible, isStageOver, isUnverifiedSeoOffer, jobBaseSalary, ownDescription } from "@/lib/seo/jobPosting";
+import { cleanJobTitle, stagePeriod } from "@/lib/seo/cleanJobTitle";
 import { departementFromLocation, getDepartement, getDepartementBySlug, getRegionBySlug } from "@/lib/seo/departements";
 import { cityPhrase, parseMonthlySalary } from "@/lib/seo/programmaticIndex";
 import { extractOfferId, offerPath, offerSlug } from "@/lib/offers/publicUrl";
@@ -22,6 +23,7 @@ import { signupHref } from "@/lib/signup/intent";
 import { OFFER_PERIODS, periodsOfOffer } from "@/lib/offers/offerPeriods";
 import { classifyMetier } from "@/lib/seo/metiers";
 import { offerGuides } from "@/lib/guides/contextGuides";
+import { schoolOfferLinks } from "@/lib/schoolStage/offerLinks";
 import type { Offer } from "@/types/database";
 import { StickySignupBar } from "@/components/signup/StickySignupBar";
 import { jobEmploymentType, publishedLabel, schoolStageLabel, stripGenderMark, trimTruncatedTitle } from "@/lib/seo/offerTitleParts";
@@ -168,10 +170,14 @@ function offerMetaDescription(offer: Offer): string {
   // Le salaire, quand l'annonce le donne, juste après : c'est ce que le
   // candidat cherche en premier dans les résultats.
   const salary = salaryText(offer);
-  const context = `${CONTRACT_LABEL[offer.contract_type]} chez ${offer.company}${place ? ` ${place}` : ""}${
-    offer.duration ? ` (${offer.duration})` : ""
-  }${salary ? `, ${salary}` : ""}.`;
-  const snippet = offer.description.replace(/\s+/g, " ").trim();
+  const label = offer.contract_type === "stage_scolaire" ? schoolStageLabel(offer.school_levels) : CONTRACT_LABEL[offer.contract_type];
+  const employer = UNNAMED_EMPLOYER.test(offer.company) ? "" : ` chez ${offer.company}`;
+  const period = stagePeriod(offer.duration);
+  const when = period ? `, ${period.label}` : offer.duration ? ` (${offer.duration})` : "";
+  const context = `${label}${employer}${place ? ` ${place}` : ""}${when}${salary ? `, ${salary}` : ""}.`;
+  const own = ownDescription(offer.description).replace(/\s+/g, " ");
+  const snippet =
+    own || (offer.source === "1eleve1stage" ? "Candidature sur 1élève1stage avec ton compte ÉduConnect. Stageio te prépare ta lettre." : "");
   // 12/12 (maximiser les clics) : la date de publication juste après le
   // contexte, avant l'extrait (qui est coupé en dernier).
   const fresh = publishedLabel(offer.published_at ?? offer.created_at);
@@ -210,7 +216,8 @@ export async function generateMetadata({
     // ~500 caractères identique à celui d'Adzuna et de dizaines d'autres
     // sites. Accessible aux visiteurs et suivie (follow), mais hors index :
     // ce sont les pages métier × ville, à contenu propre, qui portent le SEO.
-    ...(offer.source === "adzuna" ? { robots: { index: false, follow: true } } : {}),
+    // 24/12 : même règle pour les stages scolaires dont les dates sont passées.
+    ...(offer.source === "adzuna" || isStageOver(offer.duration) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: UNNAMED_EMPLOYER.test(offer.company) ? offer.title : `${offer.title} chez ${offer.company}`,
       description,
@@ -220,44 +227,6 @@ export async function generateMetadata({
     },
     twitter: { card: "summary_large_image", images: ogImages },
   };
-}
-
-// schema.org exige que "baseSalary" soit un objet MonetaryAmount structuré
-// (currency + value numérique), jamais une chaîne libre -- offer.salary est
-// un texte non structuré ("900-1200€/mois", "25000-30000€" pour les offres
-// Adzuna sans mention d'unité...), injecté tel quel jusqu'ici : un type
-// invalide que Google écarte ou signale en erreur dans Search Console.
-// N'émet une valeur QUE si le texte mentionne explicitement une unité
-// (mois/an/jour/heure) : les salaires Adzuna sans mention (annuels côté API,
-// mais affichés sans "/an") ne doivent jamais être devinés comme mensuels,
-// ce qui donnerait un salaire structuré faux -- l'absence du champ est
-// toujours plus sûre qu'une valeur inventée.
-function parseBaseSalary(salary: string | null) {
-  if (!salary) return undefined;
-
-  const unitText = /\/\s*an\b|annuel/i.test(salary)
-    ? "YEAR"
-    : /\/\s*jour\b|journalier/i.test(salary)
-      ? "DAY"
-      : /\/\s*heure\b|horaire/i.test(salary)
-        ? "HOUR"
-        : /\/\s*mois\b|mensuel/i.test(salary)
-          ? "MONTH"
-          : null;
-  if (!unitText) return undefined;
-
-  const match = salary.match(/(\d[\d\s]{0,6})(?:\s*-\s*(\d[\d\s]{0,6}))?\s*€/);
-  if (!match) return undefined;
-  const min = Number(match[1].replace(/\s/g, ""));
-  const max = match[2] ? Number(match[2].replace(/\s/g, "")) : null;
-  if (!min || Number.isNaN(min)) return undefined;
-
-  const value =
-    max && max > min
-      ? { "@type": "QuantitativeValue", minValue: min, maxValue: max, unitText }
-      : { "@type": "QuantitativeValue", value: min, unitText };
-
-  return { "@type": "MonetaryAmount", currency: "EUR", value };
 }
 
 // Google Jobs accepte (et recommande) du HTML simple dans la description :
@@ -276,12 +245,13 @@ function jobPostingJsonLd(offer: Offer) {
   // le passé tant que la fiche est en ligne (cron en retard d'un jour).
   const validThrough = offerRemovalDate(offer.published_at, offer.last_seen_at);
   const departement = getDepartement(departementFromLocation(offer.location) ?? "");
-  const baseSalary = parseBaseSalary(offer.salary);
+  const baseSalary = jobBaseSalary(offer.salary);
+  const stageEnd = stagePeriod(offer.duration)?.end;
 
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    title: offer.title,
+    title: cleanJobTitle(offer.title),
     description: jobPostingDescription(offer.description || offer.title),
     identifier: {
       "@type": "PropertyValue",
@@ -289,11 +259,11 @@ function jobPostingJsonLd(offer: Offer) {
       value: offer.id,
     },
     datePosted: offer.published_at,
-    validThrough: validThrough.toISOString(),
+    validThrough: (stageEnd && stageEnd < validThrough ? stageEnd : validThrough).toISOString(),
     employmentType: jobEmploymentType(offer.contract_type),
     hiringOrganization: {
       "@type": "Organization",
-      name: offer.company,
+      name: hiringOrganizationName(offer.company),
     },
     jobLocation: {
       "@type": "Place",
@@ -381,12 +351,22 @@ const LISTING_LABEL: Record<Offer["contract_type"], string> = {
 // Alternance commercial à Lyon > l'offre (chaque niveau seulement si sa
 // page existe). Fait remonter le "jus" des ~5 000 fiches vers les pages
 // métier × ville, celles qui doivent se positionner.
+const CONTRACT_CRUMB: Record<Offer["contract_type"], { name: string; path: string }> = {
+  alternance: { name: "Alternance", path: "/alternance" },
+  stage: { name: "Stage", path: "/stage" },
+  cdd: { name: "CDD", path: "/offres/cdd" },
+  cdi: { name: "CDI", path: "/offres/cdi" },
+  stage_scolaire: { name: "Stage de 3e", path: "/stage-de-3e" },
+};
+
 function breadcrumbItems(offer: Offer, links: OfferContextLinks): { name: string; path: string }[] {
   const { metier, city, metierCity } = links.programmatic;
   const leaf = metierCity ?? city;
   return [
     { name: "Accueil", path: "/" },
-    { name: offer.contract_type === "alternance" ? "Alternance" : "Stage", path: `/${offer.contract_type}` },
+    ...(offer.contract_type === "stage_scolaire"
+      ? [schoolOfferLinks(offer).national, schoolOfferLinks(offer).city].filter((c) => c !== null)
+      : [CONTRACT_CRUMB[offer.contract_type]]),
     ...(metier ? [{ name: metier.label, path: metier.href }] : []),
     ...(leaf ? [{ name: leaf.label, path: leaf.href }] : []),
     { name: offer.title, path: offerPath(offer) },
@@ -433,7 +413,7 @@ export default async function PublicOfferPage({
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10 sm:px-9">
-      {isJobPostingEligible(offer) && (
+      {isJobPostingEligible(offer) && !isUnverifiedSeoOffer(offer) && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(jobPostingJsonLd(offer)) }}
@@ -455,7 +435,7 @@ export default async function PublicOfferPage({
 
       <div className="card elev-sm mt-4" style={{ padding: "var(--space-6)" }}>
         <span className="tag tag-accent">{CONTRACT_LABEL[offer.contract_type]}</span>
-        <h1 style={{ fontSize: 26, margin: "12px 0 4px" }}>{offer.title}</h1>
+        <h1 style={{ fontSize: 26, margin: "12px 0 4px" }}>{cleanJobTitle(offer.title)}</h1>
         <p style={{ fontSize: 15, fontFamily: "var(--font-heading)", margin: 0 }}>
           {links.company ? <Link href={links.company.href}>{offer.company}</Link> : offer.company}
         </p>
@@ -571,12 +551,22 @@ export default async function PublicOfferPage({
             Offres en {links.sector.label} ({links.sector.count})
           </Link>
         )}
-        <Link href={`/offres/${offer.contract_type}`} className="tag tag-neutral">
-          {LISTING_LABEL[offer.contract_type]}
-        </Link>
-        <Link href="/outils/simulateur-salaire-alternance" className="tag tag-neutral">
-          {offer.contract_type === "alternance" ? "Simuler mon salaire d'alternant" : "Calculer ma gratification de stage"}
-        </Link>
+        {offer.contract_type === "stage_scolaire" ? (
+          schoolOfferLinks(offer).all.map((l) => (
+            <Link key={l.path} href={l.path} className="tag tag-neutral">
+              {l.name} : toutes les offres
+            </Link>
+          ))
+        ) : (
+          <>
+            <Link href={`/offres/${offer.contract_type}`} className="tag tag-neutral">
+              {LISTING_LABEL[offer.contract_type]}
+            </Link>
+            <Link href="/outils/simulateur-salaire-alternance" className="tag tag-neutral">
+              {offer.contract_type === "alternance" ? "Simuler mon salaire d'alternant" : "Calculer ma gratification de stage"}
+            </Link>
+          </>
+        )}
       </div>
       <p style={{ fontSize: 13.5, margin: "14px 0 0" }}>
         Guides utiles :{" "}

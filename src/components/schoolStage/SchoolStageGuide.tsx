@@ -37,7 +37,7 @@ export const GUIDES: Record<SchoolStageLevel, Guide> = {
     description: "Trouve ton stage de seconde 2027 (14 au 25 juin, obligatoire) : des offres dans près de 200 villes, un modèle de lettre de demande et les règles à connaître.",
     intro: "En seconde générale et technologique, tu fais un stage d'observation de deux semaines en fin d'année. Les entreprises reçoivent beaucoup de demandes en même temps : mieux vaut s'y prendre tôt.",
     facts: [
-      "Le stage dure deux semaines, sur les deux dernières semaines de juin : du 14 au 25 juin 2027 (du 15 au 26 juin en 2026).",
+      "Le stage dure deux semaines, sur les deux dernières semaines de juin. Pour 2027, les dates annoncées sont du 14 au 25 juin : fais-les confirmer par ton lycée (en 2026, c'était du 15 au 26 juin).",
       "Les dates exactes de chaque année sont fixées par le ministère : ton lycée te les donne.",
       "Une convention de stage est signée par ton lycée, la structure d'accueil et tes parents.",
       "Des offres sont publiées sur la plateforme de l'État 1élève1stage.",

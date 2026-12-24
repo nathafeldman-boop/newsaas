@@ -60,7 +60,7 @@ export const SEO_SLICES = 5;
 // 23/12 (Nathan : « relance l'import à petite dose », en pause depuis le 12/12) :
 // environ 1 200 nouvelles fiches par jour (4 passages), le rythme auquel Google
 // les indexe (~1 400 par jour). Une fiche vit SEO_DAYS + 1 jours : le stock
-// plafonne donc vers 37 000 fiches, le niveau du 23/12.
+// plafonne donc vers 37 000 fiches, mais seulement après 30 jours : le stock baisse d'abord jusqu'au 5/1 environ.
 export const SEO_MAX_NEW_PER_RUN = 300;
 // Seulement les offres créées ces 3 derniers jours : les plus récentes sont les
 // plus utiles, et leur fiche reste en ligne plus longtemps.

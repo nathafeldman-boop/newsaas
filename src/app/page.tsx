@@ -11,7 +11,7 @@ import { getRegionBySlug } from "@/lib/seo/departements";
 import { getCompanyIndex } from "@/lib/seo/companyIndex";
 import { getMetier, isFormation, isSpecialite } from "@/lib/seo/metiers";
 import { offerPath } from "@/lib/offers/publicUrl";
-import { isJobPostingEligible } from "@/lib/seo/jobPosting";
+import { UNNAMED_EMPLOYER, isJobPostingEligible } from "@/lib/seo/jobPosting";
 import { PLAN_PRICES } from "@/lib/pricing/plans";
 import { LandingTop, type HeroOffer } from "@/components/landing/LandingTop";
 import { LpVisitBeacon } from "@/components/landing/LpVisitBeacon";
@@ -220,7 +220,7 @@ async function getLatestOfferLinks(): Promise<DiscoveryLink[]> {
       .limit(LATEST_OFFERS * 3);
     if (error) throw error;
     return (data ?? [])
-      .filter(isJobPostingEligible)
+      .filter((offer) => isJobPostingEligible(offer) && !UNNAMED_EMPLOYER.test(offer.company))
       .slice(0, LATEST_OFFERS)
       .map((offer) => {
         const title = offer.title.length > 60 ? `${offer.title.slice(0, 57).trimEnd()}…` : offer.title;

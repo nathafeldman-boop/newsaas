@@ -1,3 +1,5 @@
+import { INDEXABLE_CONTRACT_CITY_MIN, getContractCitySegments, isJobContract, type JobContract } from "@/lib/offers/contractCitySegments";
+import { CONTRACT_METIER_INDEXABLE_MIN, contractMetierPath, getContractMetierIndex } from "@/lib/offers/contractMetierSegments";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isPlacementType } from "@/lib/offers/contractLabels";
 import { PUBLIC_OFFER_COLUMNS, type PublicOfferRow } from "@/lib/offers/fetchPublicOffers";
@@ -7,6 +9,7 @@ import { cityPhrase, getProgrammaticIndex, type SegmentStats } from "@/lib/seo/p
 import { departementFromLocation, getDepartement, regionOfDepartement } from "@/lib/seo/departements";
 import { departementPath, fetchOffersByIds } from "@/lib/seo/programmaticPage";
 import { findCompanies, findCompany, getCompanyIndex } from "@/lib/seo/companyIndex";
+import { schoolOfferLinks } from "@/lib/schoolStage/offerLinks";
 import type { Offer } from "@/types/database";
 
 const SIMILAR_OFFERS_LIMIT = 6;
@@ -161,10 +164,36 @@ const CONTEXT_LINKS_BUDGET_MS = 5_000;
 // Offre expirée (9/12, Nathan) : redirection 301 vers la page catégorie la
 // plus proche (métier dans la ville, puis département, ville, métier), pour
 // que le trafic et les liens de l'ancienne fiche restent sur le site.
+// CDI/CDD : page métier + ville, sinon métier, sinon ville. Seulement des
+// pages indexables (>= 10 offres), pour ne pas viser une page qui va fermer.
+async function closestJobPath(offer: Offer, type: JobContract): Promise<string | null> {
+  const [index, cities] = await Promise.all([getContractMetierIndex(type), getContractCitySegments(type)]);
+  const metier = offer.title ? classifyMetier(offer.title) : null;
+  const cityKey = offer.location ? normalizeCityKey(offer.location) : "";
+  const city = cityKey ? slugify(cityKey) : "";
+  if (metier && city) {
+    const combo = index.combos.find((c) => c.metier === metier.slug && c.city === city);
+    if (combo && combo.count >= CONTRACT_METIER_INDEXABLE_MIN) return contractMetierPath(type, metier.slug, city);
+  }
+  if (metier) {
+    const national = index.metiers.find((m) => m.metier === metier.slug);
+    if (national && national.count >= CONTRACT_METIER_INDEXABLE_MIN) return contractMetierPath(type, metier.slug, null);
+  }
+  const segment = city ? cities.find((c) => c.slug === city) : undefined;
+  return segment && segment.count >= INDEXABLE_CONTRACT_CITY_MIN ? `/offres/${type}/${segment.slug}` : null;
+}
+
 export async function closestCategoryPath(offer: Offer): Promise<string> {
   const type = offer.contract_type;
-  const fallback = type === "stage_scolaire" ? "/stage-de-3e" : `/offres/${type}`;
+  if (type === "stage_scolaire") {
+    const school = schoolOfferLinks(offer);
+    return (school.city ?? school.national).path;
+  }
+  const fallback = `/offres/${type}`;
   try {
+    if (isJobContract(type)) {
+      return (await withinBudget("expired-redirect", closestJobPath(offer, type), null)) ?? fallback;
+    }
     const result = await withinBudget("expired-redirect", getProgrammaticLinks(offer), null);
     const links = result?.links;
     const best = links && (links.metierCity ?? links.departement ?? links.city ?? links.metier);
