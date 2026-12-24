@@ -8,8 +8,9 @@ import { isPremium } from "@/lib/subscription/isPremium";
 import { goLink } from "@/lib/premium/goLink";
 import { PROFILE_COLUMNS, escapeHtml, firstName, loadCatalog, pickOffers, type CampaignProfile, type Catalog, type RenderedEmail } from "@/lib/campaigns/relanceOffres";
 import { parisHour } from "@/lib/campaigns/promo20";
-import { NOEL3_EVENT } from "@/lib/campaigns/serieEvents";
+import { CHECKOUT_DAILY_EVENT, NOEL3_EVENT, PAYMENT_REFUSED_EVENT, PROMO20_EVENT } from "@/lib/campaigns/serieEvents";
 import { NOEL3_ENDS_AT, NOEL3_OFFERS, NOEL3_PERCENT, type Noel3Plan } from "@/lib/campaigns/noel3Offer";
+import { EVENING_DESIGNS, renderEveningEmail, type EveningDesign } from "@/lib/campaigns/noel3Maquettes";
 import { offerPath } from "@/lib/offers/publicUrl";
 import { cleanJobTitle } from "@/lib/seo/cleanJobTitle";
 import { CONTRACT_LABEL } from "@/lib/offers/contractLabels";
@@ -28,6 +29,10 @@ const UTM = "utm_source=email&utm_medium=relance&utm_campaign=noel3-1224";
 const DAY_MS = 86_400_000;
 const ACTIVE_DAYS = 90;
 const MAX_PER_RUN = 300;
+const EVENING_MAX_PER_RUN = 600;
+/** Soirée du 24 : 19 h 15 à 21 h (Paris). Au-delà, plus rien ne part. */
+export const NOEL3_EVENING = { from: Date.parse("2026-12-24T18:15:00Z"), until: Date.parse("2026-12-24T20:00:00Z") } as const;
+export const isNoel3Evening = (now: number) => now >= NOEL3_EVENING.from && now < NOEL3_EVENING.until;
 
 // Total envoyé à atteindre à chaque heure (Paris) : montée douce, rien le 25.
 export const NOEL3_STEPS: readonly (readonly [string, number])[] = [
@@ -36,13 +41,15 @@ export const NOEL3_STEPS: readonly (readonly [string, number])[] = [
   ["2026-12-24T09:00:00Z", 350],
   ["2026-12-24T10:00:00Z", 550],
   ["2026-12-24T11:00:00Z", 800],
-  ["2026-12-26T09:00:00Z", 1000],
-  ["2026-12-26T10:00:00Z", 1250],
-  ["2026-12-26T11:00:00Z", 1500],
-  ["2026-12-27T09:00:00Z", 1700],
-  ["2026-12-27T10:00:00Z", 1950],
-  ["2026-12-27T11:00:00Z", 2250],
-  ["2026-12-27T12:00:00Z", 2550],
+  // Soir du 24 (Nathan : « 3000 emails à 19 h 15, 1000 par maquette »).
+  ["2026-12-24T18:15:00Z", 1400],
+  ["2026-12-24T18:20:00Z", 2000],
+  ["2026-12-24T18:25:00Z", 2600],
+  ["2026-12-24T18:30:00Z", 3200],
+  ["2026-12-24T18:35:00Z", 3800],
+  // Le reste, avec trois offres proches.
+  ["2026-12-26T09:00:00Z", 4000],
+  ["2026-12-26T10:00:00Z", 4200],
 ];
 const LAST_SEND = Date.parse("2026-12-27T14:00:00Z");
 
@@ -58,11 +65,12 @@ export function planNoel3Salve(now: number, sentTotal: number): Noel3SalvePlan {
   if (now >= LAST_SEND) return { kind: "skipped", reason: "terminee" };
   const target = NOEL3_STEPS.reduce((n, [at, total]) => (now >= Date.parse(at) ? total : n), 0);
   if (target === 0) return { kind: "skipped", reason: "avant_debut" };
-  // Une salve ratée se rattrape, mais jamais l'après-midi du 24 ni le 25.
+  // Une salve ratée se rattrape, mais jamais l'après-midi du 24, la nuit ni le 25.
   const h = parisHour(now);
   const day = new Date(now).toISOString().slice(0, 10);
-  if (h < 8 || h >= 14 || !NOEL3_STEPS.some(([at]) => at.startsWith(day))) return { kind: "skipped", reason: "hors_horaires" };
-  const size = Math.min(MAX_PER_RUN, target - sentTotal);
+  const evening = isNoel3Evening(now);
+  if ((!evening && (h < 8 || h >= 14)) || !NOEL3_STEPS.some(([at]) => at.startsWith(day))) return { kind: "skipped", reason: "hors_horaires" };
+  const size = Math.min(evening ? EVENING_MAX_PER_RUN : MAX_PER_RUN, target - sentTotal);
   return size > 0 ? { kind: "run", size } : { kind: "skipped", reason: "deja_parti" };
 }
 
@@ -71,8 +79,10 @@ export function noel3BrakeOn(sent: number, unsubscribed: number): boolean {
   return sent >= BRAKE_MIN_SENT && unsubscribed / sent > NOEL3_MAX_UNSUB_RATE;
 }
 
+type Noel3Profile = CampaignProfile & { birth_date?: string | null };
+
 /** Pourquoi ce compte ne reçoit pas l'email, ou null. */
-export function noel3Exclusion(p: CampaignProfile, o: { received: Set<string>; interested: Set<string> }, now: number): string | null {
+export function noel3Exclusion(p: Noel3Profile, o: { received: Set<string>; interested: Set<string>; recent?: Set<string> }, now: number): string | null {
   if (!p.email) return "sans_email";
   if (isAdminEmail(p.email)) return "admin";
   if (o.received.has(p.id)) return "deja_recu";
@@ -81,7 +91,10 @@ export function noel3Exclusion(p: CampaignProfile, o: { received: Set<string>; i
   const status = p.subscription_status;
   if (status && status !== "canceled") return "abonnement_en_cours_ou_impaye";
   if (p.search_completed_at) return "recherche_terminee";
-  if (status !== "canceled" && !o.interested.has(p.id)) return "jamais_vu_les_prix";
+  // Dès la soirée du 24, tous les comptes actifs, même sans avoir vu les prix.
+  if (now < NOEL3_EVENING.from && status !== "canceled" && !o.interested.has(p.id)) return "jamais_vu_les_prix";
+  if (now >= NOEL3_EVENING.from && o.recent?.has(p.id)) return "email_moins_de_24h";
+  if (p.birth_date && Date.parse(p.birth_date) > now - 15 * 365.25 * DAY_MS) return "moins_de_15_ans";
   if (!p.last_active_at || now - Date.parse(p.last_active_at) > ACTIVE_DAYS * DAY_MS) return "inactif_90_jours";
   return null;
 }
@@ -280,8 +293,8 @@ export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
   const plan = planNoel3Salve(now, sentTotal);
   if (plan.kind === "skipped") return plan;
 
-  const profiles = await fetchAllRowsByIdCursor<CampaignProfile>((afterId, limit) => {
-    let q = db.from("profiles").select(PROFILE_COLUMNS).is("school_stage", null);
+  const profiles = await fetchAllRowsByIdCursor<Noel3Profile>((afterId, limit) => {
+    let q = db.from("profiles").select(`${PROFILE_COLUMNS}, birth_date`).is("school_stage", null);
     if (afterId) q = q.gt("id", afterId);
     return q.order("id").limit(limit) as never;
   });
@@ -291,14 +304,19 @@ export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
     return { kind: "skipped", reason: "frein_desabonnements", sent: sentTotal, unsubscribed };
   }
   const interested = new Set((await eventsOf(db, ["paywall_viewed", "checkout_opened"])).map((e) => e.user_id));
+  // Pas deux emails commerciaux le même jour. Liste illisible : on n'envoie rien.
+  const { data: lately, error: latelyError } = await db.from("user_events").select("user_id").in("event_type", [PROMO20_EVENT, CHECKOUT_DAILY_EVENT, PAYMENT_REFUSED_EVENT]).gte("created_at", new Date(now - DAY_MS).toISOString()).limit(1000);
+  if (latelyError || !lately) throw new Error(latelyError?.message ?? "emails récents illisibles");
+  const recent = new Set(lately.map((e) => e.user_id as string));
   const excluded: Record<string, number> = {};
   const eligible: CampaignProfile[] = [];
   for (const p of profiles) {
-    const reason = noel3Exclusion(p, { received, interested }, now);
+    const reason = noel3Exclusion(p, { received, interested, recent }, now);
     if (reason) excluded[reason] = (excluded[reason] ?? 0) + 1;
     else eligible.push(p);
   }
-  eligible.sort((a, b) => (b.last_active_at ?? "").localeCompare(a.last_active_at ?? ""));
+  // Ceux qui ont déjà vu les prix d'abord, puis les plus récemment actifs.
+  eligible.sort((a, b) => Number(interested.has(b.id)) - Number(interested.has(a.id)) || (b.last_active_at ?? "").localeCompare(a.last_active_at ?? ""));
 
   const failures: string[] = [];
   let count = 0;
@@ -311,8 +329,10 @@ export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
           return null;
         })
       : null;
+  // Une maquette sur trois à tour de rôle : 1000 envois chacune.
+  const designs = isNoel3Evening(now) ? new Map(batch.map((p, i) => [p.id, EVENING_DESIGNS[(sentTotal + i) % EVENING_DESIGNS.length]])) : null;
   for (let i = 0; i < batch.length; i += 100) {
-    const r = await sendChunk(db, batch.slice(i, i + 100), now, {}, catalog);
+    const r = await sendChunk(db, batch.slice(i, i + 100), now, {}, catalog, designs);
     count += r.sent;
     failures.push(...r.failures);
     if (r.fatal) break;
@@ -321,11 +341,17 @@ export async function runNoel3(now: number = Date.now()): Promise<Noel3Result> {
 }
 
 // Chaque compte est noté AVANT l'envoi (c'est ce qui ouvre ses prix de Noël), dé-noté si Resend refuse.
-async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata: Record<string, unknown>, catalog: Catalog | null = null): Promise<{ sent: number; failures: string[]; fatal: boolean }> {
+async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata: Record<string, unknown>, catalog: Catalog | null = null, designs: Map<string, EveningDesign> | null = null): Promise<{ sent: number; failures: string[]; fatal: boolean }> {
   const picks = new Map(chunk.map((p) => [p.id, catalog ? noel3Offers(catalog, p, now) : null]));
+  const mailFor = (p: CampaignProfile) => {
+    const design = designs?.get(p.id);
+    if (design) return renderEveningEmail(design, p, now);
+    const offers = picks.get(p.id);
+    return offers ? renderNoel3OffersEmail(p, offers, now) : renderNoel3Email(p, now);
+  };
   const { data: reserved, error: reserveError } = await db
     .from("user_events")
-    .insert(chunk.map((p) => ({ user_id: p.id, event_type: NOEL3_EVENT, metadata: { ...metadata, version: picks.get(p.id) ? "offres" : "prix" } })))
+    .insert(chunk.map((p) => ({ user_id: p.id, event_type: NOEL3_EVENT, metadata: { ...metadata, version: designs?.get(p.id) ?? (picks.get(p.id) ? "offres" : "prix") } })))
     .select("id, user_id");
   if (reserveError || !reserved) return { sent: 0, failures: [`Base indisponible, rien envoyé : ${reserveError?.message ?? "réponse vide"}`], fatal: true };
   const rowOf = new Map(reserved.map((r) => [r.user_id as string, r.id as string]));
@@ -337,7 +363,7 @@ async function sendChunk(db: Db, chunk: CampaignProfile[], now: number, metadata
   };
   const from = fromWithName("Nathan de Stageio");
   const { data, error } = await getResendClient().batch.send(
-    chunk.map((p) => ({ from, to: p.email as string, ...(picks.get(p.id) ? renderNoel3OffersEmail(p, picks.get(p.id)!, now) : renderNoel3Email(p, now)), headers: unsubscribeHeaders(p.id), tags: [{ name: "campaign", value: metadata.test ? `${TAG}_test` : TAG }] })),
+    chunk.map((p) => ({ from, to: p.email as string, ...mailFor(p), headers: unsubscribeHeaders(p.id), tags: [{ name: "campaign", value: metadata.test ? `${TAG}_test` : TAG }] })),
     { batchValidation: "permissive", idempotencyKey: `${TAG}-${Math.floor(now / 600_000)}-${metadata.test_key ?? ""}-${chunk[0].id}-${chunk[chunk.length - 1].id}` },
   );
   if (error || !data) {

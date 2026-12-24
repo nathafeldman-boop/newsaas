@@ -26,7 +26,7 @@
     { "path": "/api/cron/seo-loop", "schedule": "17 6 * * 1" },
     { "path": "/api/cron/promo-stage20", "schedule": "10 * * * *" },
     { "path": "/api/cron/promo-retour50", "schedule": "*/10 * * * *" },
-    { "path": "/api/cron/noel3", "schedule": "*/10 * 24-27 12 *" },
+    { "path": "/api/cron/noel3", "schedule": "*/5 * 24-27 12 *" },
     { "path": "/api/cron/relance-checkout", "schedule": "12 8 * * *" },
     { "path": "/api/cron/tiktok-views", "schedule": "*/30 * * * *" }
   ]

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 process.env.PAYMENT_LINK_SECRET ??= "cle-de-test";
 import { NOEL3_STEPS, noel3BrakeOn, noel3Exclusion, noel3Offers, planNoel3Salve, renderNoel3Email, renderNoel3OffersEmail } from "../src/lib/campaigns/noel3";
 import { NOEL3_ENDS_AT, NOEL3_OFFERS, NOEL3_PERCENT, noel3GoOffer } from "../src/lib/campaigns/noel3Offer";
+import { EVENING_DESIGNS, renderEveningEmail } from "../src/lib/campaigns/noel3Maquettes";
 import type { CampaignProfile } from "../src/lib/campaigns/relanceOffres";
 import { goPlanOffer } from "../src/lib/premium/goOffer";
 import { euroAmount } from "../src/lib/pricing/plans";
@@ -26,7 +27,14 @@ assert.deepEqual(planNoel3Salve(at("2026-12-24T08:00:00Z"), 80), { kind: "run", 
 assert.deepEqual(planNoel3Salve(at("2026-12-24T11:00:00Z"), 0), { kind: "run", size: 300 });
 assert.deepEqual(planNoel3Salve(at("2026-12-24T14:00:00Z"), 80), { kind: "skipped", reason: "hors_horaires" });
 assert.deepEqual(planNoel3Salve(at("2026-12-25T09:00:00Z"), 80), { kind: "skipped", reason: "hors_horaires" });
-assert.deepEqual(planNoel3Salve(at("2026-12-26T08:00:00Z"), 800), { kind: "skipped", reason: "deja_parti" });
+// Soir du 24 : 3000 emails de 19 h 15 à 19 h 35, rien après 21 h.
+assert.deepEqual(planNoel3Salve(at("2026-12-24T18:10:00Z"), 800), { kind: "skipped", reason: "hors_horaires" });
+assert.deepEqual(planNoel3Salve(at("2026-12-24T18:15:05Z"), 800), { kind: "run", size: 600 });
+assert.deepEqual(planNoel3Salve(at("2026-12-24T18:15:50Z"), 1400), { kind: "skipped", reason: "deja_parti" });
+assert.deepEqual(planNoel3Salve(at("2026-12-24T18:40:00Z"), 3800), { kind: "skipped", reason: "deja_parti" });
+assert.deepEqual(planNoel3Salve(at("2026-12-24T18:40:00Z"), 1400), { kind: "run", size: 600 });
+assert.deepEqual(planNoel3Salve(at("2026-12-24T20:00:00Z"), 1400), { kind: "skipped", reason: "hors_horaires" });
+assert.deepEqual(planNoel3Salve(at("2026-12-26T08:50:00Z"), 3800), { kind: "skipped", reason: "deja_parti" });
 assert.deepEqual(planNoel3Salve(at("2026-12-27T15:00:00Z"), 0), { kind: "skipped", reason: "terminee" });
 assert.ok(NOEL3_STEPS.every(([, n], i) => i === 0 || n > NOEL3_STEPS[i - 1][1]));
 assert.equal(new Date(NOEL3_ENDS_AT).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }), "01/01/2027 00:00:00");
@@ -47,6 +55,22 @@ assert.equal(why({ subscription_status: "past_due" } as never), "abonnement_en_c
 assert.equal(why({}, { ...lists, interested: new Set() }), "jamais_vu_les_prix");
 assert.equal(why({}, { ...lists, received: new Set([base.id]) }), "deja_recu");
 assert.equal(why({ last_active_at: "2026-09-01T10:00:00Z" } as never), "inactif_90_jours");
+
+const night = at("2026-12-24T18:15:00Z");
+const evening = (o: object, l: object = {}) => noel3Exclusion({ ...base, ...o } as never, { ...lists, interested: new Set<string>(), ...l }, night);
+assert.equal(evening({}), null, "actif, jamais vu les prix : reçoit le soir");
+assert.equal(evening({ notify_new_offers: false }), "desabonne");
+assert.equal(evening({}, { recent: new Set([base.id]) }), "email_moins_de_24h");
+assert.equal(evening({ birth_date: "2013-01-01" }), "moins_de_15_ans");
+assert.equal(evening({ birth_date: "2006-01-01" }), null);
+for (const d of EVENING_DESIGNS) {
+  const m = renderEveningEmail(d, { ...base, full_name: "Inès Martin" }, night);
+  for (const plan of ["monthly", "quarterly", "lifetime"]) assert.match(m.html, new RegExp(`premium/go\\?plan=${plan}&amp;[^"]*noel3-soir-${d}[^"]*auto=1&amp;u=[^"]*&amp;s=`));
+  for (const t of ["3 €", "9,99 €", "6 €", "20 €", "56 €", "31 décembre", "/api/unsubscribe?u="]) assert.ok(m.text.includes(t), `${d} ${t}`);
+  assert.ok(!m.html.includes("**") && !m.html.includes("undefined"));
+  assert.ok(!renderEveningEmail(d, { ...base, full_name: null } as never, night).html.includes("null"));
+  if (process.env.APERCU3) writeFileSync(`${process.env.APERCU3}-${d}.html`, m.html);
+}
 
 // Email : 3 boutons signés vers le bon paiement, prix d'après écrits, désabonnement, version texte.
 const mail = renderNoel3Email(base, now);
