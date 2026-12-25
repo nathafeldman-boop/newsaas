@@ -110,7 +110,7 @@ export function payFacts(plan: TrustPlan, price: string, nextPrice: string = pri
     ...(plan === "lifetime"
       ? []
       : [{ title: "Tu arrêtes toi-même, depuis ton profil", text: "Pas de courrier, pas d'appel. Tu gardes l'accès jusqu'à la fin de la période payée." }]),
-    { title: "Ta carte est saisie chez Stripe", text: "Stageio ne la voit jamais. PayPal est aussi accepté." },
+    { title: "Ta carte est saisie chez Stripe", text: "Stageio ne la voit jamais. Apple Pay et Google Pay sont aussi acceptés." },
   ];
 }
 

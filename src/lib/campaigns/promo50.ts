@@ -10,7 +10,7 @@ import { parisHour } from "@/lib/campaigns/promo20";
 import { PROMO50_EVENT, PROMO50_HOURS } from "@/lib/campaigns/serieEvents";
 import { PREMIUM_BENEFITS } from "@/lib/premium/goOffer";
 import { centsText, discountedCents } from "@/lib/pricing/discount";
-import { euroAmount, planPricesFor, priceGroup } from "@/lib/pricing/plans";
+import { euroAmount, planPricesFor, salePriceGroup } from "@/lib/pricing/plans";
 
 // Campagne « retour du site » (21/12, Nathan) : -50 % sur le premier paiement,
 // 24 h à partir de l'email reçu par chaque compte. Mêmes protections que les
@@ -66,7 +66,7 @@ export type Promo50Offer = { plan: "monthly" | "quarterly" | "lifetime"; title: 
 
 /** Les 3 formules à -50 % pour ce compte (groupe du test de prix) : premier paiement remisé (first), prix de bienvenue ensuite (then). */
 export function promo50OffersFor(userId: string): Promo50Offer[] {
-  const prices = planPricesFor(priceGroup(userId));
+  const prices = planPricesFor(salePriceGroup(userId));
   const half = (price: string) => centsText(discountedCents(Math.round(euroAmount(price) * 100), PROMO50.percent));
   const { monthly, quarterly, lifetime } = prices;
   return [

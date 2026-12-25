@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { refusalsFrom, renderPaymentRefused, shouldNotifyRefusal, wasCutForRefusal, type RefusedProfile } from "../src/lib/campaigns/paiementRefuse";
 import { PAYMENT_REFUSED_EVENT } from "../src/lib/campaigns/serieEvents";
 import { REFUSED_CUT_COMMENT } from "../src/lib/stripe/refusedPayment";
-import { planPricesFor, priceGroup } from "../src/lib/pricing/plans";
+import { planPricesFor, salePriceGroup } from "../src/lib/pricing/plans";
 
 const NOW = Date.parse("2026-12-23T08:12:00Z");
 const REFUSED = NOW - 86_400_000;
@@ -37,7 +37,7 @@ assert.equal(shouldNotifyRefusal(p, REFUSED, [ev("churn_winback_email", REFUSED 
 assert.equal(shouldNotifyRefusal(p, REFUSED, [ev(PAYMENT_REFUSED_EVENT, REFUSED - 40 * 86_400_000)]), true, "nouveau refus");
 
 const e = renderPaymentRefused(p, NOW);
-const prices = planPricesFor(priceGroup(p.id));
+const prices = planPricesFor(salePriceGroup(p.id));
 assert.ok(e.subject.startsWith("Léa, "));
 assert.ok(e.text.includes(prices.monthly.welcome) && e.text.includes(prices.lifetime.welcome), "prix du groupe du compte");
 assert.ok(e.text.includes("vendredi 25 décembre"), "48 h après l'envoi");

@@ -19,7 +19,7 @@ import {
   offerWindowStart,
   PREVIOUS_MONTHLY_WELCOME,
   REGULAR_PRICE_IDS,
-  priceGroup,
+  salePriceGroup,
   welcomePriceIdsFor,
 } from "@/lib/pricing/plans";
 import { isPremium } from "@/lib/subscription/isPremium";
@@ -225,7 +225,7 @@ export async function startCheckout(
   // Trimestriel (26/11, 19,99 € depuis le 9/12) : 19,99 € les 3 mois pendant le chrono, 35,20 € ensuite.
   const isQuarterly = plan === "quarterly";
   // Test A/B des prix de bienvenue (12/12) : groupe du compte.
-  const group = priceGroup(user.id);
+  const group = salePriceGroup(user.id, now);
   const welcomeIds = welcomePriceIdsFor(group);
   // Offre de Noël (24/12) : seulement depuis /paiement, qui affiche ces prix. Une lecture en échec
   // remonte (pas de catch) : jamais un autre prix que celui affiché.
@@ -297,7 +297,13 @@ export async function startCheckout(
     // carte. Configuration Stripe « carte, Apple Pay, Google Pay, Klarna,
     // Revolut Pay, PayPal », SANS Link (voir ci-dessus). Stripe n'affiche
     // que les moyens compatibles avec le mode (Klarna : achat à vie seul).
-    payment_method_configuration: STRIPE_PAYMENT_METHOD_CONFIGURATION,
+    // 25/12 : pour les abonnements, retour à la carte seule (avec Apple Pay et
+    // Google Pay), affichée directement : la liste de moyens de paiement à
+    // trier est arrivée en même temps que la chute des paiements sur mobile.
+    // Link reste masqué. Accès à vie : liste complète (Klarna, PayPal, Revolut).
+    ...(isLifetime
+      ? { payment_method_configuration: STRIPE_PAYMENT_METHOD_CONFIGURATION }
+      : { payment_method_types: ["card" as const], wallet_options: { link: { display: "never" as const } } }),
     // session_id transmis à /premium/success : filet de secours qui
     // resynchronise l'abonnement (ou l'achat à vie) à la volée si le
     // webhook Stripe n'est jamais arrivé ou a échoué (voir ce fichier pour

@@ -156,6 +156,12 @@ export function priceGroup(userId: string | null | undefined): PriceGroup {
   return Number.isNaN(byte) || byte % 2 === 0 ? "a" : "b";
 }
 
+/** Fin du test (25/12) : les prix du groupe A pour tout le monde. priceGroup ne sert plus qu'aux statistiques. */
+export const PRICE_AB_END = Date.parse("2026-12-25T05:00:00Z");
+export function salePriceGroup(userId: string | null | undefined, now: number = Date.now()): PriceGroup {
+  return now >= PRICE_AB_END ? "a" : priceGroup(userId);
+}
+
 export const PLAN_PRICES = {
   monthly: { welcome: "9,99 €", regular: "20,79 €" },
   quarterly: { welcome: "20 €", regular: "35,20 €" },

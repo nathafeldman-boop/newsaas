@@ -11,7 +11,7 @@ import { campaignSender } from "@/lib/campaigns/sendBatch";
 import { PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS } from "@/lib/campaigns/serieEvents";
 import { goLink, type GoPlan } from "@/lib/premium/goLink";
 import { formatParis } from "@/lib/premium/guaranteeTerms";
-import { planPricesFor, priceGroup } from "@/lib/pricing/plans";
+import { planPricesFor, salePriceGroup } from "@/lib/pricing/plans";
 
 // Renouvellement refusé (22/12, Nathan : « occupe-toi des paiements échoués »).
 // La règle du 4/11 reste : refus = abonnement coupé tout de suite
@@ -85,7 +85,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 export function renderPaymentRefused(p: Pick<RefusedProfile, "id" | "full_name">, now: number) {
   const first = p.full_name?.trim().split(/\s+/)[0] ?? "";
   const name = first && first.length <= 30 ? first : null;
-  const prices = planPricesFor(priceGroup(p.id));
+  const prices = planPricesFor(salePriceGroup(p.id));
   const deadline = formatParis(new Date(now + PAYMENT_REFUSED_HOURS * 3_600_000));
   const link = (plan: GoPlan) => goLink(p.id, plan, `${UTM}&auto=1`, now);
   const nb = (s: string) => escapeHtml(s).replace(/ (€)/g, "&nbsp;$1");

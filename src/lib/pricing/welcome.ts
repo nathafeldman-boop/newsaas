@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { christmasDayEndsAt, emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, priceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
+import { christmasDayEndsAt, emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, salePriceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
 import { LASTCALL_CAMPAIGN_EVENT, NEWS_CAMPAIGN_EVENT, OFFER48_CAMPAIGN_EVENT } from "@/lib/campaigns/relanceOffres";
 import { PARENT_LINK_EVENT, PARENT_LINK_HOURS, PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS, PRICES_SEEN_EVENT, PROMO20_EVENT, PROMO50_EVENT, PROMO50_HOURS, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
 
@@ -134,5 +134,5 @@ export async function getWelcomeState(userId: string): Promise<{ endsAt: number;
   const now = Date.now();
   const flashEndsAt = flash !== null && now < flash ? flash : null;
   const endsAt = Math.max(welcomeEndsAt, flashEndsAt ?? 0);
-  return { endsAt, active: now < endsAt, flashEndsAt, legacy: isLegacyOffer(offerWindowStart(welcomeEndsAt, flashEndsAt, now)), group: priceGroup(userId) };
+  return { endsAt, active: now < endsAt, flashEndsAt, legacy: isLegacyOffer(offerWindowStart(welcomeEndsAt, flashEndsAt, now)), group: salePriceGroup(userId, now) };
 }

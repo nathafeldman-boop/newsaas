@@ -13,7 +13,7 @@ import { EXIT_OFFER, exitOfferVariant, type ExitOfferVariant } from "@/lib/ab/ex
 import { TRUST_LABELS, TRUST_TEST, trustVariant, type TrustVariant } from "@/lib/ab/trust";
 import { FUNNEL_AB_END, FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelSeen, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
+import { PLAN_PRICES, PLAN_PRICES_B, PRICE_AB_END, PRICE_AB_START, priceGroup, type PriceGroup } from "@/lib/pricing/plans";
 
 // Tests de prix (29/10, Nathan : « un onglet test, et à chaque test [...]
 // tu mettras les stats, si c'est concluant ou pas »). Chaque test est
@@ -129,9 +129,10 @@ type PriceRow = { group: PriceGroup; viewers: number; checkouts: number; buyers:
 
 async function priceAbResult(snap: StripeSnapshot, now: number): Promise<PriceRow[] | null> {
   if (now <= PRICE_AB_START) return [];
-  const range = { start: PRICE_AB_START, end: now };
+  const end = Math.min(now, PRICE_AB_END);
+  const range = { start: PRICE_AB_START, end };
   const events = await withTimeout(
-    loadArmEvents(new Date(PRICE_AB_START).toISOString(), new Date(now).toISOString()).catch(() => null),
+    loadArmEvents(new Date(PRICE_AB_START).toISOString(), new Date(end).toISOString()).catch(() => null),
     20_000,
     null,
   ).then((r) => r.value);
@@ -302,7 +303,7 @@ const GROUP_LABEL: Record<PriceGroup, string> = {
 
 function PriceAbBlock({ rows }: { rows: PriceRow[] | null }) {
   return (
-    <Section title="Test A/B des prix de bienvenue" subtitle={`Depuis le ${dateTime(PRICE_AB_START)} · la moitié des comptes chacun, mêmes prix après les 10 minutes`}>
+    <Section title="Test A/B des prix de bienvenue" subtitle={`Du ${dateTime(PRICE_AB_START)} au ${dateTime(PRICE_AB_END)} (terminé, prix A pour tous) · la moitié des comptes chacun, mêmes prix après les 10 minutes`}>
       {!rows ? (
         <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture des événements impossible pour l&apos;instant : recharge dans quelques minutes.</p>
       ) : rows.length === 0 ? (

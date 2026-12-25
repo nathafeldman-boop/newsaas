@@ -19,7 +19,7 @@ const GROUP_A = "00000000-0000-4000-8000-000000000000";
 const GROUP_B = "01000000-0000-4000-8000-000000000000";
 const offersOf = (id: string) => promo50OffersFor(id).map((o) => [o.plan, o.first, o.then]);
 assert.deepEqual(offersOf(GROUP_A), [["monthly", "4,99 €", "9,99 €"], ["quarterly", "10 €", "20 €"], ["lifetime", "20 €", "40 €"]]);
-assert.deepEqual(offersOf(GROUP_B), [["monthly", "7,50 €", "15 €"], ["quarterly", "14 €", "28 €"], ["lifetime", "35 €", "70 €"]]);
+assert.deepEqual(offersOf(GROUP_B), offersOf(GROUP_A), "test de prix terminé le 25/12 : mêmes prix pour tous");
 assert.ok(readFileSync("src/lib/pricing/welcome.ts", "utf8").includes("PROMO50_EVENT"), "prix de bienvenue pendant les 24 h du code");
 process.env.PAYMENT_LINK_SECRET ??= "cle-de-test";
 const now = Date.parse("2026-12-22T09:00:00Z");

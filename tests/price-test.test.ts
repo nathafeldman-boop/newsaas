@@ -1,7 +1,8 @@
 // Test de prix du 29/10 : prix (+60 % après la bienvenue), offres ouvertes avant tenues à 7,99 €, statistiques de l'onglet Tests.
 // Lancer : npx tsx --tsconfig tsconfig.json tests/price-test.test.ts
 import assert from "node:assert/strict";
-import { PLAN_PRICES_B, priceGroup, welcomePriceIdsFor } from "../src/lib/pricing/plans";
+import { readFileSync } from "node:fs";
+import { PLAN_PRICES_B, PRICE_AB_END, priceGroup, salePriceGroup, welcomePriceIdsFor } from "../src/lib/pricing/plans";
 import {
   AUTO_MONTHLY_PRICE_IDS,
   AUTO_PRICES,
@@ -162,6 +163,15 @@ console.log("price-test: ok");
   assert.equal(priceGroup("00aaaaaa-0000-4000-8000-000000000000"), "a");
   assert.equal(priceGroup("01aaaaaa-0000-4000-8000-000000000000"), "b");
   assert.equal(priceGroup(null), "a");
+  // Fin du test le 25/12 : prix A pour tous, à l'affichage comme à l'encaissement.
+  assert.equal(salePriceGroup("01aaaaaa-0000-4000-8000-000000000000", PRICE_AB_END - 1), "b");
+  assert.equal(salePriceGroup("01aaaaaa-0000-4000-8000-000000000000", PRICE_AB_END), "a");
+  for (const f of ["src/lib/stripe/startCheckout.ts", "src/lib/pricing/welcome.ts", "src/app/(app)/premium/page.tsx"]) {
+    const code = readFileSync(f, "utf8");
+    assert.ok(code.includes("salePriceGroup(") && !/[^e]priceGroup\(/.test(code), `${f} : prix de vente, pas groupe du test`);
+  }
+  // Abonnements : carte affichée directement (Apple Pay et Google Pay compris), Link masqué.
+  assert.match(readFileSync("src/lib/stripe/startCheckout.ts", "utf8"), /payment_method_types: \["card" as const\], wallet_options: \{ link: \{ display: "never"/);
   assert.deepEqual([priceSheet(false, "b").monthly.welcome, priceSheet(false, "b").quarterly.welcome, priceSheet(false, "b").lifetime.welcome], ["15 €", "28 €", "70 €"]);
   assert.equal(priceSheet(false, "b").monthly.regular, "20,79 €");
   assert.equal(welcomePriceIdsFor("b").monthly, "price_1UlYMZRd6r34OMU6Sq3sgHJy");
