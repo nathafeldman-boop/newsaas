@@ -231,7 +231,12 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
         <p style={{ fontSize: 13.5, margin: "0 0 14px", color: muted, textAlign: "center" }}>Ton offre t&apos;attend encore ici.</p>
       )}
       {offers.length > 1 && (
-        <h1 style={{ fontSize: 24, margin: "0 0 16px", textAlign: "center" }}>{pour === "parent" ? "On vous a envoyé ce lien pour payer Stageio Premium" : "Débloque Stageio Premium"}</h1>
+        <h1 style={{ fontSize: 24, margin: "0 0 16px", textAlign: "center" }}>{pour === "parent" ? "On vous a envoyé ce lien pour payer Stageio Premium" : "Postule à toutes les offres qui te plaisent"}</h1>
+      )}
+      {pour !== "parent" && offers.length > 1 && (
+        <p style={{ fontSize: 14.5, lineHeight: 1.55, margin: "-6px 0 18px", textAlign: "center", color: muted }}>
+          Ne passe plus tes soirées à réécrire la même lettre : elle est préparée pour chaque offre. Toi, tu relis et tu envoies.
+        </p>
       )}
       {pour === "parent" && offers.length > 1 && (
         <p style={{ fontSize: 14.5, lineHeight: 1.55, margin: "0 0 18px", color: muted }}>
