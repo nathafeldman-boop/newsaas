@@ -5196,7 +5196,7 @@ export const MORE_GUIDES: Guide[] = [
       "Stage découverte : à quoi il sert, qui peut le faire (4e, 3e, lycée, adultes en reconversion), combien de temps il dure, comment le trouver et la convention à signer.",
     publishedAt: "2026-12-06",
     updatedAt: "2026-12-06",
-    related: ["stage-de-3e", "stage-de-seconde", "demande-de-stage", "convention-de-stage"],
+    related: ["entreprises-stage-de-3e", "stage-de-3e", "stage-de-seconde", "demande-de-stage"],
     intro: [
       "Un stage découverte sert à voir un métier de l'intérieur avant de choisir une orientation. Selon ton âge et ta situation, il porte un nom différent : séquence d'observation au collège, mini-stage en lycée professionnel, période d'immersion pour les adultes. Dans tous les cas, il faut une convention signée avant le premier jour.",
     ],

@@ -202,6 +202,15 @@ export async function SchoolCityPageView({ level, slug }: { level: SchoolStageLe
           ))}
         </p>
       )}
+      {level === "3e" && (
+        <p style={{ fontSize: 14, lineHeight: 1.8, margin: "20px 0 0" }}>
+          <strong>Pour t&apos;aider :</strong> <Link href="/guides/entreprises-stage-de-3e">quelles entreprises prennent des stagiaires de 3e</Link> ·{" "}
+          <Link href="/guides/lettre-de-motivation-stage-3e">5 exemples de lettre</Link> ·{" "}
+          <Link href="/guides/pas-de-stage-de-3e">pas de stage trouvé : que faire</Link> ·{" "}
+          <Link href="/guides/rapport-de-stage-3e">rapport de stage de 3e</Link>
+        </p>
+      )}
+
       <p style={{ fontSize: 14, margin: "10px 0 0", lineHeight: 1.7 }}>
         <strong>Autres stages à {page.label} :</strong>{" "}
         {SCHOOL_STAGE_IDS.filter((id) => id !== level).map((id, i) => (

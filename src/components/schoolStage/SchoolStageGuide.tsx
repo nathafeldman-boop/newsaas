@@ -239,6 +239,15 @@ export async function SchoolStageGuide({ level }: { level: SchoolStageLevel }) {
         </section>
       )}
 
+      {level === "3e" && (
+        <p style={{ fontSize: 14, lineHeight: 1.8, margin: "20px 0 0" }}>
+          <strong>Pour t&apos;aider :</strong> <Link href="/guides/entreprises-stage-de-3e">quelles entreprises prennent des stagiaires de 3e</Link> ·{" "}
+          <Link href="/guides/lettre-de-motivation-stage-3e">5 exemples de lettre</Link> ·{" "}
+          <Link href="/guides/pas-de-stage-de-3e">pas de stage trouvé : que faire</Link> ·{" "}
+          <Link href="/guides/rapport-de-stage-3e">rapport de stage de 3e</Link>
+        </p>
+      )}
+
       <h2 id="toutes-les-villes" style={{ fontSize: 21, margin: "28px 0 8px" }}>
         {info.label} dans ta ville
       </h2>

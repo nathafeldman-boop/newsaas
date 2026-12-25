@@ -12,7 +12,14 @@ import { StickySignupBar } from "@/components/signup/StickySignupBar";
 
 // Guides pour collégiens et lycéens (stage d'observation) : hors de la cible
 // de l'appli (18-25 ans), pas d'encart d'inscription au milieu du texte.
-const SCHOOL_GUIDES = new Set(["stage-de-3e", "stage-de-seconde"]);
+const SCHOOL_GUIDES = new Set([
+  "stage-de-3e",
+  "stage-de-seconde",
+  "entreprises-stage-de-3e",
+  "pas-de-stage-de-3e",
+  "lettre-de-motivation-stage-3e",
+  "rapport-de-stage-3e",
+]);
 
 // Encart d'inscription glissé après la 2e section : la personne a déjà lu
 // de quoi juger le guide, et c'est souvent là qu'elle décroche.
@@ -45,6 +52,11 @@ const GUIDE_OFFER_PAGES: Record<string, { href: string; label: string }> = {
   "je-ne-trouve-pas-d-alternance": { href: "/alternance/urgent", label: "Offres d'alternance de la semaine" },
   "alternance-sans-entreprise": { href: "/alternance/urgent", label: "Offres d'alternance de la semaine" },
   "stage-de-fin-d-etudes": { href: "/stage/fin-d-etudes", label: "Offres de stage de fin d'études" },
+  "entreprises-stage-de-3e": { href: "/stage-de-3e", label: "Offres de stage de 3e par ville" },
+  "pas-de-stage-de-3e": { href: "/stage-de-3e", label: "Offres de stage de 3e par ville" },
+  "lettre-de-motivation-stage-3e": { href: "/stage-de-3e", label: "Offres de stage de 3e par ville" },
+  "rapport-de-stage-3e": { href: "/stage-de-3e", label: "Tout sur le stage de 3e" },
+  "mon-master-alternance": { href: "/alternance", label: "Voir les offres d'alternance" },
   "trouver-un-stage": { href: "/stage/urgent", label: "Offres de stage de la semaine" },
   "mail-candidature-stage-alternance": { href: "/stage/urgent", label: "Offres de stage de la semaine" },
 };
@@ -345,15 +357,19 @@ export default async function GuidePage({
         </p>
       </nav>
 
-      <div className="card elev-sm mt-6" style={{ padding: "var(--space-6)", textAlign: "center" }}>
-        <p style={{ fontSize: 14, margin: "0 0 12px" }}>
-          Crée ton compte pour matcher avec des offres qui correspondent à ton profil.
-        </p>
-        <Link href={signupHref({ type: guideSignupType(guide.slug) })} className="btn btn-primary">
-          Créer mon compte gratuitement
-        </Link>
-      </div>
-      <StickySignupBar href={signupHref({ type: guideSignupType(guide.slug) })} />
+      {!SCHOOL_GUIDES.has(guide.slug) && (
+        <>
+          <div className="card elev-sm mt-6" style={{ padding: "var(--space-6)", textAlign: "center" }}>
+            <p style={{ fontSize: 14, margin: "0 0 12px" }}>
+              Crée ton compte pour matcher avec des offres qui correspondent à ton profil.
+            </p>
+            <Link href={signupHref({ type: guideSignupType(guide.slug) })} className="btn btn-primary">
+              Créer mon compte gratuitement
+            </Link>
+          </div>
+          <StickySignupBar href={signupHref({ type: guideSignupType(guide.slug) })} />
+        </>
+      )}
     </div>
   );
 }

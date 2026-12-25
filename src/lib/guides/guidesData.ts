@@ -1,4 +1,5 @@
 import { MORE_GUIDES } from "@/lib/guides/moreGuides";
+import { RENTREE_GUIDES } from "@/lib/guides/rentreeGuides";
 import { SMIC_EFFECTIVE_DATE, SMIC_MONTHLY_GROSS, formatEuros, formatPercent } from "@/lib/salary/legalRates";
 
 const smicRate = (rate: number) => `${formatPercent(rate)} (≈${formatEuros(SMIC_MONTHLY_GROSS * rate, 0)})`;
@@ -309,6 +310,7 @@ export const GUIDES: Guide[] = [
     ],
   },
   ...MORE_GUIDES,
+  ...RENTREE_GUIDES,
 ];
 
 // 9/12 (Nathan, audit SEO) : les guides « stage de 3e » et « stage de
@@ -331,6 +333,21 @@ export function getGuide(slug: string): Guide | undefined {
 // Rubriques de la page /guides. Un guide absent de ces listes s'affiche quand
 // même, dans « Autres guides » : en ajouter un ne peut pas le faire disparaître.
 export const GUIDE_CATEGORIES: { title: string; slugs: string[] }[] = [
+  {
+    title: "À préparer en ce moment : 3e, Parcoursup, master, job d'été",
+    slugs: [
+      "entreprises-stage-de-3e",
+      "pas-de-stage-de-3e",
+      "lettre-de-motivation-stage-3e",
+      "rapport-de-stage-3e",
+      "lettre-de-motivation-parcoursup",
+      "mon-master-alternance",
+      "job-d-ete",
+      "lettre-de-motivation-job-d-ete",
+      "job-etudiant",
+      "cv-job-etudiant",
+    ],
+  },
   {
     title: "Trouver une alternance ou un stage",
     slugs: [

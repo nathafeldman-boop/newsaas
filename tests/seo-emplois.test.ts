@@ -24,9 +24,9 @@ for (const q of queries) {
 const ticks = Array.from({ length: SEO_READ_DAYS * SEO_SLICES }, (_, k) => now + k * SEO_PERIOD_MS);
 assert.equal(new Set(ticks.map((t) => seoDayIndex(t))).size, SEO_READ_DAYS);
 assert.equal(new Set(ticks.map((t) => `${seoDayIndex(t)}-${seoSliceIndex(t)}`)).size, SEO_READ_DAYS * SEO_SLICES);
-// Petite dose : au plus 1 200 nouvelles fiches par jour (hors dernière page), et
+// Petite dose : au plus 2 000 nouvelles fiches par jour (hors dernière page), et
 // tous les départements passent à leur tour en premier de leur tranche.
-assert.ok((SEO_MAX_NEW_PER_RUN * 86_400_000) / SEO_PERIOD_MS <= 1_200);
+assert.ok((SEO_MAX_NEW_PER_RUN * 86_400_000) / SEO_PERIOD_MS <= 2_000);
 const firsts = Array.from({ length: SEO_READ_DAYS * SEO_SLICES * 25 }, (_, k) => emploisQueries("seo", now + k * SEO_PERIOD_MS)[0].departement);
 assert.equal(new Set(firsts).size, DEPARTEMENTS.length);
 // Le flux débutants garde son filtre.
