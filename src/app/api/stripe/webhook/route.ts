@@ -10,6 +10,7 @@ import { notifyIncompletePaymentByCustomerId } from "@/lib/stripe/notifyIncomple
 import { creditAffiliateCommission } from "@/lib/affiliates/creditAffiliateCommission";
 import { cancelRemindersAfterPayment } from "@/lib/stripe/checkoutReminder";
 import { applyAutoCheckout } from "@/lib/stripe/autoPlan";
+import { LIFETIME_SWITCH_KIND, stopReplacedSubscription } from "@/lib/stripe/lifetimeSwitch";
 import { applyUpsell, upsellKind } from "@/lib/stripe/applyUpsell";
 import { onCancellationScheduled } from "@/lib/churn/outreach";
 import { onRefundComment } from "@/lib/refunds/process";
@@ -225,9 +226,12 @@ export async function POST(request: NextRequest) {
       if (userId) await cancelRemindersAfterPayment(userId);
       // Formule Auto (24/10) : accès à vie Auto, arrêt de l'ancien abonnement Premium.
       if (userId) await applyAutoCheckout(session, userId);
+      // Abonné passé à vie (25/12) : l'ancien abonnement s'arrête maintenant.
+      const { ok: stopped } = await stopReplacedSubscription(session);
+      if (!stopped) return NextResponse.json({ error: "Ancien abonnement pas encore arrêté, réessaie." }, { status: 500 });
       // Accueil personnel juste après le paiement (29/10, satisfaction) :
       // une fois par compte et par formule, jamais bloquant.
-      if (userId && session.payment_status === "paid") {
+      if (userId && session.payment_status === "paid" && session.metadata?.kind !== LIFETIME_SWITCH_KIND) {
         const { data: welcomeProfile } = await createAdminClient()
           .from("profiles")
           .select("id, email, full_name, looking_for, notify_new_offers, subscription_status")

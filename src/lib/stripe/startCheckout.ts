@@ -23,6 +23,7 @@ import {
   welcomePriceIdsFor,
 } from "@/lib/pricing/plans";
 import { isPremium } from "@/lib/subscription/isPremium";
+import { LIFETIME_SWITCH_KIND, switchableSubscription } from "@/lib/stripe/lifetimeSwitch";
 import { syncSubscriptionToProfile } from "@/lib/stripe/syncSubscription";
 import { isAutoTier } from "@/lib/subscription/isPremium";
 import { isAutoOfferAvailable } from "@/lib/subscription/autoAvailability";
@@ -86,7 +87,7 @@ const GUEST_SUCCESS_URL = `${SITE_URL}/paiement-recu?session_id={CHECKOUT_SESSIO
 // (branding_settings), jamais sur le compte. Sous le bouton payer, ce qui
 // rassure : paiement sécurisé, accès immédiat, sans engagement (mensuel) ou
 // paiement unique (à vie), et la garantie quand l'étudiant l'a vue.
-async function checkoutPresentation(lifetime: boolean, embedded: boolean, trust: boolean): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
+async function checkoutPresentation(lifetime: boolean, embedded: boolean, trust: boolean, switching: boolean): Promise<Pick<Stripe.Checkout.SessionCreateParams, "branding_settings" | "custom_text">> {
   // 14/12 (Nathan : « remets la page qui convertissait, même description ») :
   // le texte du 5/12, dernier jour de paiements, sans emojis et avec la garantie
   // actuelle (1 mois, 200 candidatures et 20 jours de connexion de suite).
@@ -94,7 +95,9 @@ async function checkoutPresentation(lifetime: boolean, embedded: boolean, trust:
     // trust : test A/B « confiance » (22/12, lib/ab/trust.ts) ; sinon le texte d'avant.
     trust ? "Paiement sécurisé par Stripe : Stageio ne voit jamais ta carte. Ton accès s'ouvre dès le paiement." : "Paiement sécurisé par Stripe pour Stageio. Ton accès s'ouvre dès le paiement.",
     lifetime
-      ? "Paiement unique : aucun abonnement, rien à résilier."
+      ? switching
+        ? "Paiement unique : ton abonnement actuel s'arrête dès le paiement, plus aucun prélèvement ensuite."
+        : "Paiement unique : aucun abonnement, rien à résilier."
       : trust
         ? "Sans engagement : tu arrêtes toi-même depuis ton profil Stageio, et tu gardes l'accès jusqu'à la fin de la période payée."
         : "Sans engagement : tu résilies quand tu veux, depuis ton compte Stageio.",
@@ -123,13 +126,14 @@ async function checkoutPresentation(lifetime: boolean, embedded: boolean, trust:
 async function createCheckoutSession(params: Stripe.Checkout.SessionCreateParams, lifetime: boolean, trust: boolean): Promise<Stripe.Checkout.Session> {
   const stripe = getStripeClient();
   const embedded = params.ui_mode === "embedded_page";
+  const switching = params.metadata?.kind === LIFETIME_SWITCH_KIND;
   try {
-    return await stripe.checkout.sessions.create({ ...params, ...(await checkoutPresentation(lifetime, embedded, trust)) });
+    return await stripe.checkout.sessions.create({ ...params, ...(await checkoutPresentation(lifetime, embedded, trust, switching)) });
   } catch (err) {
     if (!(err instanceof Stripe.errors.StripeInvalidRequestError)) throw err;
     console.error("startCheckout: habillage Stageio refusé par Stripe, page standard", err.message);
     // Le texte légal (CGV, renonciation à la rétractation) reste affiché.
-    const { custom_text } = await checkoutPresentation(lifetime, embedded, trust);
+    const { custom_text } = await checkoutPresentation(lifetime, embedded, trust, switching);
     return stripe.checkout.sessions.create({ ...params, custom_text });
   }
 }
@@ -162,11 +166,15 @@ export async function startCheckout(
   // normalement s'il le souhaite. Bug réel trouvé à l'audit du 2026-09-25.
   const { data: existingProfile } = await supabase
     .from("profiles")
-    .select("stripe_subscription_id, subscription_status")
+    .select("stripe_subscription_id, subscription_status, premium_tier, subscription_price_cents, subscription_interval, current_period_end")
     .eq("id", user.id)
     .single();
+  // Passage à vie d'un abonné (25/12, lib/stripe/lifetimeSwitch.ts) : depuis /paiement
+  // seulement, avec l'offre de Noël ; l'ancien abonnement s'arrête au paiement.
+  const replaced =
+    options.guest && plan === "lifetime" && (await noel3DeadlineFor(user.id)) !== null ? switchableSubscription(existingProfile) : null;
   if (
-    (existingProfile?.stripe_subscription_id &&
+    (!replaced && existingProfile?.stripe_subscription_id &&
       (existingProfile.subscription_status === "active" || existingProfile.subscription_status === "trialing")) ||
     // "lifetime" n'a jamais de stripe_subscription_id (paiement unique, pas
     // d'abonnement Stripe) -- check à part : un accès à vie déjà acquis ne
@@ -295,6 +303,7 @@ export async function startCheckout(
     // webhook Stripe n'est jamais arrivé ou a échoué (voir ce fichier pour
     // le contexte -- un paiement réel resté sans effet, découvert en prod).
     client_reference_id: user.id,
+    ...(replaced ? { metadata: { kind: LIFETIME_SWITCH_KIND, supabase_user_id: user.id, replace_subscription: replaced } } : {}),
     // Code STAGE20 (12/12, lib/campaigns/promo20.ts) : -20 % sur le premier
     // paiement, appliqué tout seul pendant 48 h après l'email reçu par ce
     // compte. La session expire à l'échéance (Stripe impose 30 min au moins).
@@ -325,9 +334,10 @@ export async function startCheckout(
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
   // Noté (Chemin de Léo), et relance programmée à +10 min si le paiement
   // n'aboutit pas (annulée par le webhook sinon). Après la redirection.
+  // Abonné qui passe à vie : pas de relance (email null).
   // Fenêtre intégrée : pas de page Stripe à rouvrir, la relance ramène aux formules.
   const checkoutUrl = session.url ?? `${SITE_URL}/premium?source=relance_paiement`;
-  after(() => recordCheckoutOpened({ userId: user.id, email: user.email, checkoutUrl, lifetime: isLifetime, welcome, promo, priceId, embedded }));
+  after(() => recordCheckoutOpened({ userId: user.id, email: replaced ? null : user.email, checkoutUrl, lifetime: isLifetime, welcome, promo, priceId, embedded }));
   return embedded && session.client_secret ? { url: checkoutUrl, clientSecret: session.client_secret } : { url: checkoutUrl };
 }
 

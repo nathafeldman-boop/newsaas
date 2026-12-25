@@ -5,6 +5,7 @@ import { GO_CHOICE, GO_CHOICE_PLANS, goPlanOffer, isGoCheckoutPlan, maskEmail, t
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAutoTier, isPremium } from "@/lib/subscription/isPremium";
+import { switchableSubscription } from "@/lib/stripe/lifetimeSwitch";
 import { isAutoOfferAvailable } from "@/lib/subscription/autoAvailability";
 import { payFromEmailLinkAction } from "./actions";
 import { PayFacts, membersLabel, type TrustPlan } from "@/components/premium/PaywallBlocks";
@@ -179,7 +180,9 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   const noelUntil = await noel3DeadlineFor(userId);
   const plans = noelUntil !== null && !isGoCheckoutPlan(plan) ? NOEL3_PLANS : choicePlans;
   const auto = plans.includes("auto_lifetime");
-  if (auto ? isAutoTier(profile) : isPremium(profile)) {
+  // Abonné qui passe à vie au prix de Noël : même condition qu'au paiement.
+  const switching = noelUntil !== null && plan === "lifetime" && switchableSubscription(profile) !== null;
+  if (auto ? isAutoTier(profile) : isPremium(profile) && !switching) {
     return <LoginInstead title={auto ? "Tu as déjà Stageio Auto" : "Tu as déjà Premium"} text="Connecte-toi pour en profiter." next="/swipe" />;
   }
   if (auto && !isAutoOfferAvailable(profile)) {
@@ -191,7 +194,8 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
   const noelPromo: Promo | null = noelUntil !== null ? { code: null, percent: NOEL3_PERCENT, until: noelUntil } : null;
   const offers = plans.map((p) => {
     const base = goPlanOffer(p, welcome);
-    return { plan: p, offer: noelPromo && isNoel3Plan(p) ? noel3GoOffer(base, p) : base };
+    const offer = noelPromo && isNoel3Plan(p) ? noel3GoOffer(base, p) : base;
+    return { plan: p, offer: switching ? { ...offer, note: "Paiement unique. Ton abonnement actuel s'arrête dès le paiement : plus aucun prélèvement ensuite." } : offer };
   });
   const promo50Until = await promo50DeadlineFor(userId).catch(() => null);
   const promo: Promo | null =

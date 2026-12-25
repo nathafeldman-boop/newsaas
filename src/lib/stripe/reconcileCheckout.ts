@@ -4,6 +4,7 @@ import { syncSubscriptionToProfile } from "@/lib/stripe/syncSubscription";
 import { creditCheckoutPayment, creditInvoicePayment } from "@/lib/stripe/creditInvoicePayment";
 import { creditAffiliateCommission } from "@/lib/affiliates/creditAffiliateCommission";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { stopReplacedSubscription } from "@/lib/stripe/lifetimeSwitch";
 import { applyAutoCheckout } from "@/lib/stripe/autoPlan";
 
 // Filet de secours : le webhook Stripe (/api/stripe/webhook) est la voie
@@ -90,6 +91,7 @@ export async function reconcileFromSession(sessionId: string, expectedUserId: st
     }
 
     await applyAutoCheckout(session, userId);
+    await stopReplacedSubscription(session);
 
     if (isLifetimePurchase && customerId) {
       const { error } = await creditCheckoutPayment(session, customerId);
