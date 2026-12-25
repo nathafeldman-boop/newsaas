@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, priceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
+import { christmasDayEndsAt, emailOfferEnd, FLASH_OFFER, isLegacyOffer, offerWindowStart, priceGroup, type PriceGroup, WELCOME_WINDOW_MS } from "@/lib/pricing/plans";
 import { LASTCALL_CAMPAIGN_EVENT, NEWS_CAMPAIGN_EVENT, OFFER48_CAMPAIGN_EVENT } from "@/lib/campaigns/relanceOffres";
-import { PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS, PRICES_SEEN_EVENT, PROMO20_EVENT, PROMO50_EVENT, PROMO50_HOURS, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
+import { PARENT_LINK_EVENT, PARENT_LINK_HOURS, PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS, PRICES_SEEN_EVENT, PROMO20_EVENT, PROMO50_EVENT, PROMO50_HOURS, SALES_SERIES_EVENT } from "@/lib/campaigns/serieEvents";
 
 // Mise en place des nouveaux tarifs : seuls les affichages de la page
 // Premium à partir de ce moment ouvrent un prix de bienvenue (chacun a ses
@@ -22,13 +22,16 @@ const PRICING_CHANGE_AT = "2026-10-20T10:45:00Z";
 // compte qui avait déjà vu le paywall payait -50 % du prix normal (10,39 €,
 // puis 20,79 €/mois) au lieu de 4,99 € puis 9,99 €/mois.
 // Email « ton paiement n'est pas passé » (22/12) : idem pendant 48 h.
+// Lien envoyé à un parent (25/12) : idem pendant 48 h, une seule fois par compte.
+// Jour de Noël : le prix tient jusqu'à minuit pour tout le monde.
 export async function getWelcomeEndsAt(userId: string): Promise<number> {
   const ends = await Promise.all([
     getWindowEndsAt(userId),
     getSentOfferEndsAt(userId, PROMO50_EVENT, PROMO50_HOURS),
     getSentOfferEndsAt(userId, PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS),
+    getSentOfferEndsAt(userId, PARENT_LINK_EVENT, PARENT_LINK_HOURS),
   ]);
-  return Math.max(...ends.map((t) => t ?? 0));
+  return Math.max(...ends.map((t) => t ?? 0), christmasDayEndsAt() ?? 0);
 }
 
 // Fin du prix ouvert par l'envoi d'un email (heures comptées depuis l'envoi), ou null.

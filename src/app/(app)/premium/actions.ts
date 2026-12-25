@@ -10,6 +10,7 @@ import { SITE_URL } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logServerEvent } from "@/lib/analytics/logServerEvent";
 import { EXIT_OFFER, exitOfferVariant } from "@/lib/ab/exitOffer";
+import { PARENT_LINK_EVENT } from "@/lib/campaigns/serieEvents";
 
 export async function createCheckoutSessionAction(formData: FormData) {
   const supabase = await createClient();
@@ -72,6 +73,24 @@ export async function createPortalSessionAction() {
   });
 
   redirect(session.url);
+}
+
+// Lien de paiement envoyé à un parent (25/12) : noté une seule fois par compte,
+// il tient le prix de bienvenue 48 h (lib/pricing/welcome.ts).
+export async function logParentLinkAction(): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+  const admin = createAdminClient();
+  const { count, error } = await admin
+    .from("user_events")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("event_type", PARENT_LINK_EVENT);
+  if (error || (count ?? 0) > 0) return;
+  await logServerEvent(admin, user.id, PARENT_LINK_EVENT);
 }
 
 // Offre de sortie (12/12) : affichage noté pour le test A/B (onglet Tests de prix).

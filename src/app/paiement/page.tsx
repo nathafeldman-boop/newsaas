@@ -38,7 +38,7 @@ const ERRORS: Record<string, string> = {
   upgrade_failed: "Le paiement n'a pas pu s'ouvrir, réessaie.",
 };
 
-type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string; auto?: string };
+type Search = { plan?: string; u?: string; e?: string; s?: string; error?: string; retour?: string; auto?: string; pour?: string };
 
 // until : fin du prix remisé, seulement quand le prix lui-même tient jusque-là (RETOUR50).
 type Promo = { code: string | null; percent: number; until: number | null };
@@ -51,7 +51,7 @@ const muted = "color-mix(in srgb, var(--color-text) 64%, transparent)";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col" data-pay-page="">
       <nav className="nav mx-auto max-w-[1200px]">
         <Link href="/" className="nav-brand" style={{ textDecoration: "none", color: "inherit" }}>
           Stageio
@@ -128,7 +128,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
       )}
       {minutesLeft !== null && !promo?.until && (
         <p style={{ fontSize: 13.5, margin: "6px 0 0", textAlign: "center", fontWeight: 600, color: "var(--color-accent-700)" }}>
-          Ce prix tient encore {minutesLeft} minute{minutesLeft > 1 ? "s" : ""}
+          {minutesLeft > 120 && offer.endsAt ? `Ce prix tient jusqu'au ${formatParis(new Date(offer.endsAt))}` : `Ce prix tient encore ${minutesLeft} minute${minutesLeft > 1 ? "s" : ""}`}
           {offer.regular && (
             <span style={{ fontWeight: 400, color: muted }}>
               {" "}
@@ -163,7 +163,7 @@ function OfferCard({ plan, offer, signed, highlight, promo }: { plan: GoCheckout
 }
 
 export default async function PaiementPage({ searchParams }: { searchParams: Promise<Search> }) {
-  const { plan, u, e, s, error, retour, auto: autoParam } = await searchParams;
+  const { plan, u, e, s, error, retour, auto: autoParam, pour } = await searchParams;
   const userId = verifyGoParams({ u, e, s });
   // Sans formule (lien « choix » des emails nouvelles offres) : le mensuel et l'accès à vie.
   const choicePlans: readonly GoCheckoutPlan[] | null = isGoCheckoutPlan(plan) ? [plan] : !plan || plan === GO_CHOICE ? GO_CHOICE_PLANS : null;
@@ -227,7 +227,13 @@ export default async function PaiementPage({ searchParams }: { searchParams: Pro
         <p style={{ fontSize: 13.5, margin: "0 0 14px", color: muted, textAlign: "center" }}>Ton offre t&apos;attend encore ici.</p>
       )}
       {offers.length > 1 && (
-        <h1 style={{ fontSize: 24, margin: "0 0 16px", textAlign: "center" }}>Débloque Stageio Premium</h1>
+        <h1 style={{ fontSize: 24, margin: "0 0 16px", textAlign: "center" }}>{pour === "parent" ? "On vous a envoyé ce lien pour payer Stageio Premium" : "Débloque Stageio Premium"}</h1>
+      )}
+      {pour === "parent" && offers.length > 1 && (
+        <p style={{ fontSize: 14.5, lineHeight: 1.55, margin: "0 0 18px", color: muted }}>
+          Stageio aide à trouver un stage, une alternance ou un premier emploi. Voir les offres est gratuit ; Premium permet d&apos;y répondre sans limite. Vous
+          choisissez la formule et payez chez Stripe : l&apos;accès s&apos;ouvre aussitôt{account ? ` sur le compte ${account}` : ""}. Une question ? contact@stageio.fr
+        </p>
       )}
       {error && (
         <p className="tag tag-accent-2" style={{ margin: "0 0 14px", padding: "10px 14px", fontSize: 13, display: "block", lineHeight: 1.5 }}>

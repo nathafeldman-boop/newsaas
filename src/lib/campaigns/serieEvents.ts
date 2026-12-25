@@ -26,6 +26,12 @@ export const PROMO50_HOURS = 24;
 export const PAYMENT_REFUSED_EVENT = "email_paiement_refuse";
 export const PAYMENT_REFUSED_HOURS = 48;
 
+// Lien envoyé à un parent (ou à qui paie) depuis la page des prix (25/12) : le
+// prix de bienvenue tient 48 h, le temps que la personne ouvre le lien. Noté
+// une seule fois par compte (premium/actions.ts), donc jamais relancé.
+export const PARENT_LINK_EVENT = "parent_pay_link";
+export const PARENT_LINK_HOURS = 48;
+
 // Email de Noël « 3 € » du 24/12 (lib/campaigns/noel3.ts) : prix de Noël
 // jusqu'au 31/12 à minuit (Paris) pour les comptes qui l'ont reçu.
 export const NOEL3_EVENT = "email_noel3_2026_12";

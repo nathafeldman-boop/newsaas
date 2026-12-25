@@ -24,6 +24,7 @@ import { exitOfferVariant } from "@/lib/ab/exitOffer";
 import { trustVariant } from "@/lib/ab/trust";
 import { PaywallSimple } from "@/components/premium/PaywallSimple";
 import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
+import { SITE_URL } from "@/lib/site";
 import { isChristmasTime } from "@/components/premium/ChristmasBanner";
 import { GiftUnwrap } from "@/components/premium/GiftUnwrap";
 import { requestNow } from "@/lib/applications/status";
@@ -247,6 +248,11 @@ export default async function PremiumPage({
   const christmas = isChristmasTime(requestNow());
   const unwrap = onPaywall && christmas && (welcome?.active ?? false) && !under15 && !error && !retour;
 
+  // Lien à envoyer à un parent (25/12) : page /paiement signée, sans connexion.
+  const student = !!profile?.school_stage || (ageOn(profile?.birth_date) ?? 99) < 18;
+  const parentSignature = onPaywall ? goSignature(user.id) : "";
+  const parentLink = parentSignature ? `${SITE_URL}/paiement?plan=choix&pour=parent&${parentSignature}` : null;
+
   const pricing = (
             <PricingSelector
               userId={user.id}
@@ -414,6 +420,8 @@ export default async function PremiumPage({
             members={members}
             pain={pain}
             trust={trust}
+            parentLink={parentLink}
+            student={student}
             pricing={under15 ? <ParentPaysCheck>{pricing}</ParentPaysCheck> : pricing}
           />
         </>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaywallFaq, PaywallFounder, PaywallReviews, PaywallTrust } from "@/components/premium/PaywallBlocks";
 import { UrgencyCard } from "@/components/premium/WelcomeCountdown";
+import { ParentPayLink } from "@/components/premium/ParentPayLink";
+import { GUARANTEE_1M, GUARANTEE_1M_TEXT } from "@/lib/premium/guaranteeTerms";
 import type { PainCopy } from "@/lib/premium/painCopy";
 import type { PaywallPreviewData } from "@/lib/premium/paywallPreview";
 import type { PriceSheet } from "@/lib/pricing/plans";
@@ -40,6 +42,8 @@ export function PaywallSimple({
   pain,
   pricing,
   trust,
+  parentLink,
+  student,
 }: {
   fallbackHeadline: string;
   preview: PaywallPreviewData | null;
@@ -59,6 +63,10 @@ export function PaywallSimple({
   pricing: ReactNode;
   /** Test A/B « confiance » (lib/ab/trust.ts). */
   trust: boolean;
+  /** Lien de paiement signé à envoyer à un parent, ou null. */
+  parentLink: string | null;
+  /** Collégien, lycéen ou mineur : le lien au parent passe avant les formules. */
+  student: boolean;
 }) {
   const title = offersHeadline(preview);
   return (
@@ -118,12 +126,26 @@ export function PaywallSimple({
         </p>
       )}
 
+      {parentLink && student && <ParentPayLink url={parentLink} prominent />}
+
+      {/* Garantie de nouveau au-dessus des prix (25/12) : elle y était jusqu'au 9/12. Conditions écrites à côté. */}
+      <div role="note" style={{ margin: "16px 0 0", padding: "12px 14px", borderRadius: 16, background: "var(--color-accent-100, #e6f6ee)", border: "1px solid var(--color-accent)" }}>
+        <p style={{ margin: 0, fontSize: 15.5, fontWeight: 800, lineHeight: 1.3 }}>{GUARANTEE_1M_TEXT.title}</p>
+        <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.45 }}>
+          Conditions : {GUARANTEE_1M.applications} candidatures envoyées avec Stageio et {GUARANTEE_1M.streakDays} jours de connexion de suite pendant ce mois.{" "}
+          <Link href={GUARANTEE_1M_TEXT.link} style={{ color: "var(--color-accent-700)", textDecoration: "underline" }}>
+            Tout le détail
+          </Link>
+        </p>
+      </div>
+
       <h2 id="formules" style={{ fontSize: 18, margin: "18px 0 0", scrollMarginTop: 16 }}>
         Choisis ta formule
       </h2>
       {/* L'abonnement garde le prix payé à chaque renouvellement (prix Stripe fixe). */}
       <p style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 600, color: muted }}>Tu gardes ce prix à chaque renouvellement.</p>
       {pricing}
+      {parentLink && !student && <ParentPayLink url={parentLink} prominent={false} />}
 
       {!trust && <PaywallTrust members={members} />}
 

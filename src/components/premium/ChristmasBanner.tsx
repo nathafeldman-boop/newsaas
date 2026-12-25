@@ -2,7 +2,7 @@
 // prix après Noël ») : bandeau du paywall jusqu'au 25 décembre au soir (heure
 // de Paris). Engagement à tenir : les prix de bienvenue augmentent le 26/12.
 // Aucun montant de hausse annoncé tant qu'il n'est pas décidé.
-export const CHRISTMAS_OFFER_ENDS = Date.parse("2026-12-25T23:00:00Z");
+import { CHRISTMAS_OFFER_ENDS } from "@/lib/pricing/plans";
 
 function daysLeft(now: number): number {
   return Math.max(1, Math.ceil((CHRISTMAS_OFFER_ENDS - now) / 86_400_000));

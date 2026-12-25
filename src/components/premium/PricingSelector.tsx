@@ -44,7 +44,7 @@ function CheckoutLegal({ lifetime }: { lifetime: boolean }) {
         conditions générales de vente
       </Link>{" "}
       et tu demandes l&apos;accès immédiat à ton abonnement : tu renonces expressément à ton droit de rétractation de 14 jours.
-      Aucun remboursement après le paiement, sauf garantie 1 mois (sous conditions).
+      Après le paiement, le seul remboursement prévu est la garantie 1 mois (sous conditions).
       {lifetime ? "" : " Tu peux résilier à tout moment pour arrêter les prochains prélèvements."}
     </p>
   );

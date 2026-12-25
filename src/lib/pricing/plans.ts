@@ -9,6 +9,16 @@
 
 export const WELCOME_WINDOW_MS = 10 * 60 * 1000;
 
+/** Fin de l'offre de Noël : 25 décembre 2026 à minuit, heure de Paris. */
+export const CHRISTMAS_OFFER_ENDS = Date.parse("2026-12-25T23:00:00Z");
+/** Début du 25 décembre 2026, heure de Paris. */
+export const CHRISTMAS_DAY_START = Date.parse("2026-12-24T23:00:00Z");
+
+/** Le jour de Noël, le prix de bienvenue tient pour tout le monde jusqu'à minuit (sinon null). */
+export function christmasDayEndsAt(now: number = Date.now()): number | null {
+  return now >= CHRISTMAS_DAY_START && now < CHRISTMAS_OFFER_ENDS ? CHRISTMAS_OFFER_ENDS : null;
+}
+
 // Promo sur l'accès à vie (Nathan, nuit du 22 au 23/10) : pendant 48 h,
 // jusqu'au dimanche 25/10 à 0 h 30 (Paris), le prix de bienvenue de l'accès
 // à vie passe de 39,99 € à 30 €, toujours avec le chrono de 10 min (ensuite
