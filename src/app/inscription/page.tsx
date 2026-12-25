@@ -9,6 +9,7 @@ import { resolveSignupIntent, signupHeadline } from "@/lib/signup/intent";
 import { normalizeUtmSource } from "@/lib/analytics/referrerSource";
 import { RememberSignupCity } from "@/components/signup/RememberSignupCity";
 import { inviterFor } from "@/lib/referrals/inviter";
+import { signupOffer } from "@/lib/signup/signupOffer";
 
 export const metadata: Metadata = {
   title: "Inscription gratuite",
@@ -20,9 +21,9 @@ export const metadata: Metadata = {
 export default async function InscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ aff?: string; utm_source?: string; type?: string; metier?: string; ville?: string; ref?: string }>;
+  searchParams: Promise<{ aff?: string; utm_source?: string; type?: string; metier?: string; ville?: string; ref?: string; offre?: string }>;
 }) {
-  const { aff, utm_source: utmSourceParam, type, metier, ville, ref } = await searchParams;
+  const { aff, utm_source: utmSourceParam, type, metier, ville, ref, offre } = await searchParams;
   // Contexte de la page d'où vient le visiteur (voir lib/signup/intent.ts).
   const intent = resolveSignupIntent({ type, metier, ville });
   const headline = signupHeadline(intent);
@@ -38,7 +39,10 @@ export default async function InscriptionPage({
   // Réassurance : le vrai nombre d'offres (compte en cache 10 min), arrondi à
   // la centaine inférieure. Sans compte disponible, la ligne disparaît.
   // Lien de parrainage d'un abonné (29/10, bouche-à-oreille) : qui t'invite.
-  const [offerCount, inviter] = await Promise.all([fetchActiveOfferCount("all").catch(() => 0), ref ? inviterFor(ref) : Promise.resolve(null)]);
+  const [offerCount, inviter, offer] = await Promise.all([
+    fetchActiveOfferCount("all").catch(() => 0), ref ? inviterFor(ref) : Promise.resolve(null),
+    signupOffer(offre),
+  ]);
   const roundedCount = Math.floor(offerCount / 100) * 100;
 
   return (
@@ -61,6 +65,14 @@ export default async function InscriptionPage({
           </div>
         )}
         <h1 style={{ fontSize: 32, margin: "20px 0 0" }}>Crée ton compte</h1>
+        {/* Arrivée depuis une fiche (« Postuler avec Stageio ») : l'offre choisie reste à l'écran. */}
+        {offer && (
+          <div className="card" style={{ marginTop: 14, padding: "12px 14px", border: "1px solid var(--color-divider)" }}>
+            <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: "var(--color-accent-700)" }}>Ton offre est gardée</p>
+            <p style={{ margin: "3px 0 0", fontSize: 15, fontWeight: 700, lineHeight: 1.35 }}>{offer.title}</p>
+            {offer.place && <p style={{ margin: "2px 0 0", fontSize: 13, color: "color-mix(in srgb, var(--color-text) 65%, transparent)" }}>{offer.place}</p>}
+          </div>
+        )}
         <p
           style={{
             fontSize: 14,
@@ -68,12 +80,12 @@ export default async function InscriptionPage({
             margin: "6px 0 0",
           }}
         >
-          {headline ?? "Deux minutes, puis des offres qui te correspondent."}
+          {offer ? "Inscription gratuite. Tu la retrouves en premier juste après, avec les offres qui lui ressemblent." : (headline ?? "Deux minutes, puis des offres qui te correspondent.")}
         </p>
         {intent.city && <RememberSignupCity city={intent.city} />}
         {roundedCount >= 1000 && (
           <p style={{ fontSize: 13, margin: "8px 0 0", color: "var(--color-accent-700)", fontWeight: 600 }}>
-            Gratuit · plus de {roundedCount.toLocaleString("fr-FR")} offres d&apos;alternance et de stage · mises à jour
+            Gratuit · plus de {roundedCount.toLocaleString("fr-FR")} offres{offer ? "" : " d'alternance et de stage"} · mises à jour
             chaque jour
           </p>
         )}

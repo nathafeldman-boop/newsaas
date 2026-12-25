@@ -600,6 +600,8 @@ function offerSignupHref(offer: Offer): string {
     type: offer.contract_type,
     metier: classifyMetier(offer.title)?.slug,
     city: titleCase(normalizeCityKey(offer.location)),
+    // Stages scolaires : autre écran après l'inscription, l'offre n'y passe pas en premier.
+    offerId: offer.contract_type === "stage_scolaire" ? null : offer.id,
   });
 }
 

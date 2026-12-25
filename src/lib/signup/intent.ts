@@ -16,11 +16,13 @@ export type SignupIntent = { type: ContractType | null; metier: Metier | null; c
 
 const KNOWN_CITY_SLUGS = new Set([...Object.keys(CITY_COORDINATES), ...TOP_CITIES.map(slugify)]);
 
-export function signupHref(intent: { type?: ContractType | null; metier?: string | null; city?: string | null }): string {
+// `offerId` : la fiche d'où part le clic (25/12), rappelée sur la page d'inscription.
+export function signupHref(intent: { type?: ContractType | null; metier?: string | null; city?: string | null; offerId?: string | null }): string {
   const params = new URLSearchParams();
   if (intent.type) params.set("type", intent.type);
   if (intent.metier) params.set("metier", intent.metier);
   if (intent.city && KNOWN_CITY_SLUGS.has(slugify(intent.city))) params.set("ville", intent.city);
+  if (intent.offerId) params.set("offre", intent.offerId);
   const query = params.toString();
   return query ? `/inscription?${query}` : "/inscription";
 }
