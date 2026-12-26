@@ -16,6 +16,7 @@ export async function GET() {
     { path: "/outils/cv-alternance" },
     { path: "/outils/cv-stage" },
     { path: "/barometre-alternance-stage" },
+    { path: "/etudes/annonces-alternance-ecoles" },
   ];
   return xmlResponse(urlsetXml(entries));
 }

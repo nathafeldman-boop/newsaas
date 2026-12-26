@@ -32,6 +32,7 @@ const STATIC_PATHS = [
   "/outils/cv-alternance",
   "/outils/cv-stage",
   "/barometre-alternance-stage",
+  "/etudes/annonces-alternance-ecoles",
   "/entreprises",
   "/inscription",
 ];

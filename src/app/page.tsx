@@ -364,7 +364,9 @@ export default async function LandingPage() {
               {" · "}
               <Link href="/entreprises">Toutes les entreprises</Link>
               {" · "}
-              <Link href="/barometre-alternance-stage">Baromètre 2026</Link>
+              <Link href="/barometre-alternance-stage">Baromètre de l&apos;alternance</Link>
+              {" · "}
+              <Link href="/etudes/annonces-alternance-ecoles">Étude : qui publie les annonces d&apos;alternance ?</Link>
               {" · "}
               <Link href="/outils/simulateur-salaire-alternance">Salaire en alternance 2026</Link>
               {" · "}
@@ -441,7 +443,7 @@ export default async function LandingPage() {
             { href: "/alternance", label: "Alternance par métier et ville" },
             { href: "/stage", label: "Stage par métier et ville" },
             { href: "/entreprises", label: "Entreprises qui recrutent" },
-            { href: "/barometre-alternance-stage", label: "Baromètre 2026" },
+            { href: "/barometre-alternance-stage", label: "Baromètre de l'alternance" },
             { href: "/guides", label: "Guides" },
             { href: "/outils", label: "Outils gratuits" },
             { href: "/outils/simulateur-salaire-alternance", label: "Salaire en alternance 2026" },

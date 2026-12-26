@@ -19,7 +19,8 @@ import type { PlacementType as ContractType } from "@/types/database";
 export const dynamic = "force-dynamic";
 
 const PATH = "/barometre-alternance-stage";
-const YEAR = 2026;
+// Année des données (heure de Paris) : le titre change tout seul au 1er janvier.
+const yearOf = (iso: string) => Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric" }).format(new Date(iso)));
 
 const pct = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0);
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -36,6 +37,7 @@ async function loadData() {
 export async function generateMetadata(): Promise<Metadata> {
   const { alternance, stage } = await loadData();
   const total = alternance.total + stage.total;
+  const YEAR = yearOf(alternance.generatedAt);
   return {
     title: `Baromètre ${YEAR} de l'alternance et des stages : métiers, villes, salaires`,
     description: `${total.toLocaleString("fr-FR")} offres analysées : les métiers et les villes qui recrutent le plus en alternance et en stage, les salaires indiqués et les entreprises les plus actives. Mis à jour chaque jour.`,
@@ -105,6 +107,7 @@ function RankingTable({
 export default async function BarometrePage() {
   const { alternance, stage, companies } = await loadData();
   const total = alternance.total + stage.total;
+  const YEAR = yearOf(alternance.generatedAt);
   const recent = alternance.recent7d + stage.recent7d;
   const date = new Date(alternance.generatedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const altMetiers = topMetiers(alternance);
@@ -287,13 +290,14 @@ export default async function BarometrePage() {
             ))}
           </ol>
           <p style={{ fontSize: 13, margin: "8px 0 0" }}>
-            Hors écoles et organismes de formation, qui publient des annonces pour remplir leurs propres cursus.{" "}
+            Hors écoles et organismes de formation, qui publient des annonces pour remplir leurs propres cursus (
+            <Link href="/etudes/annonces-alternance-ecoles">notre étude sur ces annonces</Link>).{" "}
             <Link href="/entreprises">Toutes les entreprises</Link>.
           </p>
         </>
       )}
 
-      <h2 style={h2}>Le contexte national en {YEAR}</h2>
+      <h2 style={h2}>Le contexte national</h2>
       <p style={{ fontSize: 14, margin: "0 0 8px" }}>
         Nos chiffres décrivent les offres en ligne. Pour les remettre en perspective, d&apos;après le baromètre de La
         Bonne Alternance publié le 13 mai 2026 :

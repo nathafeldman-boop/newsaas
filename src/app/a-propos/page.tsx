@@ -158,6 +158,7 @@ export default async function AboutPage() {
         <li><Link href="/alternance">Les offres d&apos;alternance par métier, ville, département et région</Link></li>
         <li><Link href="/stage">Les offres de stage par métier et par ville</Link></li>
         <li><Link href="/barometre-alternance-stage">Le baromètre de l&apos;alternance et des stages</Link> (métiers et villes qui recrutent, salaires)</li>
+        <li><Link href="/etudes/annonces-alternance-ecoles">L&apos;étude : qui publie vraiment les annonces d&apos;alternance ?</Link></li>
         <li><Link href="/outils/simulateur-salaire-alternance">Le simulateur de salaire en alternance</Link></li>
         <li><Link href="/guides">Les guides pour trouver et réussir son alternance ou son stage</Link></li>
         <li><Link href="/entreprises">Les entreprises qui recrutent</Link></li>

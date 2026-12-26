@@ -7,17 +7,27 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // agrégats/contenus déjà `status = 'approved'`, jamais de ligne brute ou de
 // donnée en attente de modération.
 
+// Note moyenne : calculée sur TOUS les avis reçus, y compris ceux dont le
+// texte n'est pas publié (26/12). Ne compter que les avis approuvés donnait
+// « 5/5 » alors que les avis à 1 étoile étaient écartés : trompeur, et
+// interdit (Code de la consommation, L121-4). En dessous de
+// MIN_REVIEWS_FOR_AVERAGE avis, aucune note n'est affichée (ni dans les
+// données pour Google).
+export const MIN_REVIEWS_FOR_AVERAGE = 30;
+
+export function reviewStatsOf(ratings: { rating: number }[]): { count: number; average: number | null } {
+  if (ratings.length < MIN_REVIEWS_FOR_AVERAGE) return { count: 0, average: null };
+  const average = ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
+  return { count: ratings.length, average: Math.round(average * 10) / 10 };
+}
+
 export async function getPublicReviewStats(): Promise<{ count: number; average: number | null }> {
   const admin = createAdminClient();
   // Borné par prudence (voir /admin même souci sur cette table) : jamais de
   // truncation silencieuse du Max Rows Supabase si "reviews" grossit un jour.
-  const { data, error } = await admin.from("reviews").select("rating").eq("status", "approved").limit(5000);
+  const { data, error } = await admin.from("reviews").select("rating").limit(5000);
   if (error) console.error("getPublicReviewStats: reviews query failed", error);
-  const ratings = data ?? [];
-  if (ratings.length === 0) return { count: 0, average: null };
-
-  const average = ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length;
-  return { count: ratings.length, average: Math.round(average * 10) / 10 };
+  return reviewStatsOf(data ?? []);
 }
 
 export type PublicTestimonial = { quote: string; author: string; rating: number; /** Origine affichée (défaut : avis laissé sur Stageio). */ via?: string };

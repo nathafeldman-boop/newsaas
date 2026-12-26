@@ -343,7 +343,10 @@ export default async function GuidePage({
             Générateur de CV
           </Link>
           <Link href="/barometre-alternance-stage" className="tag tag-neutral">
-            Baromètre 2026
+            Baromètre de l&apos;alternance
+          </Link>
+          <Link href="/etudes/annonces-alternance-ecoles" className="tag tag-neutral">
+            Étude : les annonces d&apos;écoles
           </Link>
         </div>
         <p style={{ fontSize: 14, margin: "14px 0 0", lineHeight: 1.8 }}>

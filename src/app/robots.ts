@@ -11,6 +11,7 @@ const PUBLIC_ALLOW = [
   "/stage",
   "/entreprises",
   "/barometre-alternance-stage",
+  "/etudes",
   "/guides",
   "/outils",
   "/legal",
