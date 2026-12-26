@@ -20,3 +20,33 @@ export function extractEmailAddress(raw: string | null | undefined): string | nu
 export function fromWithName(name: string, raw: string | null | undefined = process.env.RESEND_FROM_EMAIL): string {
   return `${name} <${extractEmailAddress(raw) ?? DEFAULT_ADDRESS}>`;
 }
+
+// Une adresse par type d'email (26/12, Nathan : « faut pas que nos emails
+// soient dans l'onglet Promotions »). Gmail classe en partie d'après
+// l'expéditeur et demande des adresses séparées pour les promos et le reste
+// (support.google.com/a/answer/81126) : avant, une alerte d'offre partait de
+// la même adresse que les emails de vente et héritait de leur classement.
+// - offres : alertes et suivi de candidatures ;
+// - vente : campagnes, promos, relances de paiement ;
+// - compte : bienvenue, remboursement, paiement (l'adresse de RESEND_FROM_EMAIL).
+// Ces adresses n'ont pas de boîte : les réponses vont à CONTACT_EMAIL (voir client.ts).
+export type SenderStream = "offres" | "vente" | "compte";
+const STREAMS = {
+  offres: { name: "Stageio", local: "offres" },
+  vente: { name: "Nathan de Stageio", local: "nathan" },
+} as const;
+
+/** Expéditeur d'un type d'email, ou null si RESEND_FROM_EMAIL manque (on n'envoie alors rien). */
+export function senderFor(stream: SenderStream, raw: string | null | undefined = process.env.RESEND_FROM_EMAIL): string | null {
+  const address = extractEmailAddress(raw);
+  if (!address) return null;
+  if (stream === "compte") return `Stageio <${address}>`;
+  const { name, local } = STREAMS[stream];
+  return `${name} <${local}@${address.split("@")[1]}>`;
+}
+
+/** Vrai pour une adresse d'envoi sans boîte de réception. */
+export function needsReplyTo(from: unknown): boolean {
+  const local = typeof from === "string" ? extractEmailAddress(from)?.split("@")[0] : null;
+  return Object.values(STREAMS).some((s) => s.local === local);
+}

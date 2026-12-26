@@ -1,6 +1,6 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { getResendClient } from "@/lib/resend/client";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { escapeHtml } from "@/lib/alerts/offerAlert";
 import { contractOf, referralUrl, shareMessage } from "@/lib/referrals/share";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
@@ -69,7 +69,7 @@ ${billing ? `<p style="font-size:12px;color:#888;margin-top:24px">${escapeHtml(b
 /** Une fois par compte. Ne lève jamais : renvoie l'erreur. */
 export async function sendSignedCongratsOnce(admin: Admin, userId: string): Promise<{ sent: boolean; error: string | null }> {
   try {
-    const from = campaignSender();
+    const from = senderFor("compte");
     if (!from) return { sent: false, error: "RESEND_FROM_EMAIL manquant" };
     const [{ data: profile, error: readError }, { data: already }] = await Promise.all([
       admin.from("profiles").select("id, email, full_name, looking_for, referral_code, subscription_status").eq("id", userId).maybeSingle(),

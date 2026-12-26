@@ -55,7 +55,8 @@ export function renderCheckoutRelance(p: Target) {
 <ul style="margin-top:0;padding-left:20px">
 ${benefits.map((b) => `<li style="margin-bottom:6px">${b}</li>`).join("\n")}
 </ul>
-<p style="margin:24px 0"><a href="${url}" style="background:#0c7a44;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold;display:inline-block">Terminer mon passage Premium</a></p>
+<p><a href="${url}" style="color:#0c7a44;font-weight:bold">Terminer mon passage Premium</a></p>
+<p>Un souci au moment de payer ? Réponds à cet email.</p>
 <p>Bonne recherche,<br>Nathan, de Stageio</p>
 ${unsubscribeFooterHtml(p.id)}
 </div>`,
@@ -68,6 +69,8 @@ ${unsubscribeFooterHtml(p.id)}
       ...benefits.map((b) => `- ${b}`),
       "",
       `Terminer mon passage Premium : ${url}`,
+      "",
+      "Un souci au moment de payer ? Réponds à cet email.",
       "",
       "Bonne recherche,",
       "Nathan, de Stageio",

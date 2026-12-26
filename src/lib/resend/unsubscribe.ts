@@ -18,6 +18,9 @@ export function unsubscribeHeaders(profileId: string): Record<string, string> {
   };
 }
 
+/** Alertes d'offres : le classement choisi par la personne est ce que Gmail suit en premier. */
+export const PRIMARY_TAB_TIP = "Cet email est arrivé dans « Promotions » ? Glisse-le dans « Principale » : tu verras les prochaines offres tout de suite.";
+
 export function unsubscribeFooterHtml(profileId: string): string {
   return `<p style="font-size:12px;color:#888;margin-top:24px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrlFor(profileId)}" style="color:#888">Ne plus recevoir ces emails</a>. Un souci avec l'app ? Réponds directement à cet email.</p>`;
 }

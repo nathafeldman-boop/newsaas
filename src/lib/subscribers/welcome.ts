@@ -1,7 +1,7 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { contractNouns } from "@/lib/offers/contractLabels";
 import { getResendClient } from "@/lib/resend/client";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { escapeHtml } from "@/lib/alerts/offerAlert";
 import { AUTO_DAILY_LIMIT } from "@/lib/pricing/plans";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
@@ -116,7 +116,7 @@ export async function sendWelcomeOnce(
   tier: WelcomeTier,
 ): Promise<{ sent: boolean; error: string | null }> {
   try {
-    const from = campaignSender();
+    const from = senderFor("compte");
     if (!from || !profile.email) return { sent: false, error: from ? null : "RESEND_FROM_EMAIL manquant" };
     const { data: already, error: readError } = await admin
       .from("user_events")

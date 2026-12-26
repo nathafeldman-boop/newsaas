@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getResendClient } from "@/lib/resend/client";
 import { unsubscribeHeaders } from "@/lib/resend/unsubscribe";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { computeMatchScore } from "@/lib/matching/score";
 import { deckContractTypes, fetchActiveOffers } from "@/lib/offers/fetchActiveOffers";
 import { knownProfileSectors } from "@/lib/offers/sectors";
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
-  const from = campaignSender();
+  const from = senderFor("offres");
   if (!from) return NextResponse.json({ error: "RESEND_FROM_EMAIL manquant : aucune alerte envoyée." }, { status: 500 });
 
   const started = Date.now();

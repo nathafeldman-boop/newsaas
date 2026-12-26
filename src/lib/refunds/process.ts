@@ -1,6 +1,6 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { getResendClient } from "@/lib/resend/client";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { escapeHtml } from "@/lib/alerts/offerAlert";
 import { CONTACT_EMAIL, SITE_URL } from "@/lib/site";
 import { mentionsRefund } from "@/lib/admin/refunds";
@@ -75,7 +75,7 @@ type AckProfile = { id: string; email: string | null; full_name: string | null }
  */
 export async function sendRefundAckOnce(db: Admin, profile: AckProfile, source: "stripe" | "questionnaire", now = Date.now()): Promise<{ sent: boolean; error: string | null }> {
   try {
-    const from = campaignSender();
+    const from = senderFor("compte");
     if (!from || !profile.email) return { sent: false, error: from ? null : "RESEND_FROM_EMAIL manquant" };
     const { data: already, error: readError } = await db
       .from("user_events")
@@ -169,7 +169,7 @@ export async function runRefundFollowUps(db: Admin, deadline: number, now = Date
   if (doneError) throw new Error(doneError.message);
   if (profilesError) throw new Error(profilesError.message);
   const byId = new Map(((profiles ?? []) as FollowUpProfile[]).map((p) => [p.id, p]));
-  const from = campaignSender();
+  const from = senderFor("compte");
   if (!from) throw new Error("RESEND_FROM_EMAIL manquant");
   for (const ack of due) {
     if (Date.now() > deadline) break;

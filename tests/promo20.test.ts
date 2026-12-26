@@ -21,7 +21,7 @@ assert.equal(promo20StillValid(sent, sent + 47 * 3_600_000 + 59 * 60_000), true)
 assert.equal(promo20StillValid(sent, sent + 48 * 3_600_000), false);
 assert.equal(promo20StillValid(sent, sent - 1000), false);
 
-// Email : code en grand, bouton, hebdo seulement pour le groupe de l'offre, jamais d'emoji.
+// Email : une lettre sans allure de pub, hebdo seulement pour le groupe de l'offre, jamais d'emoji.
 const base: CampaignProfile = {
   id: "00000000-0000-4000-8000-000000000001",
   email: "a@b.fr",
@@ -47,10 +47,9 @@ const find = (variant: "offre" | "rien") => {
 const now = Date.parse("2026-12-12T16:00:00Z");
 const withWeekly = renderPromo20Email(find("offre"), now);
 const without = renderPromo20Email(find("rien"), now);
-assert.match(withWeekly.subject, /-20 %/);
+assert.equal(withWeekly.subject, "Inès, tu hésites pour Premium ?");
 for (const e of [withWeekly, without]) {
-  assert.ok(e.html.includes("STAGE20") && e.text.includes("STAGE20"));
-  assert.ok(e.html.includes("PROFITER DE MES -20 %"));
+  assert.ok(e.html.includes("20 % sur ton premier paiement") && e.text.includes("20 % sur ton premier paiement"));
   assert.ok(e.html.includes("/api/unsubscribe?u="), "lien de désabonnement");
   assert.ok(!/\p{Extended_Pictographic}/u.test(e.subject + e.html + e.text), "aucun emoji");
   assert.ok(e.html.includes("lundi 14 décembre") || e.html.includes("mardi 14 décembre") || e.html.includes("14 décembre"), "échéance à 48 h : 14/12");
@@ -59,7 +58,7 @@ assert.ok(withWeekly.html.includes("6,99") && withWeekly.html.includes("plan=wee
 assert.ok(withWeekly.html.includes("plan=monthly") && without.html.includes("plan=monthly"), "bouton principal : paiement direct, mensuel");
 assert.ok(withWeekly.html.includes("auto=1"), "ouverture directe de Stripe");
 assert.ok(!without.html.includes("6,99") && !without.html.includes("weekly_exit"), "pas d'hebdo pour l'autre moitié");
-// L'hebdo est tout en bas, après le code et le bouton.
-assert.ok(withWeekly.html.indexOf("6,99") > withWeekly.html.indexOf("PROFITER DE MES"));
+// L'hebdo vient après le lien principal.
+assert.ok(withWeekly.html.indexOf("6,99") > withWeekly.html.indexOf("Voir mon prix"));
 assert.equal(PROMO20.salve, 500);
 console.log("promo20 ok");
