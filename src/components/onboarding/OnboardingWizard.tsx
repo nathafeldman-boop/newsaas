@@ -951,7 +951,6 @@ export function OnboardingWizard({
               <div className="flex flex-1 flex-col px-2" style={{ position: "relative", overflow: "hidden" }}>
                 <div
                   aria-hidden
-                  className="lg:hidden"
                   style={{
                     position: "absolute",
                     top: -60,
@@ -965,11 +964,11 @@ export function OnboardingWizard({
                 />
                 <div
                   aria-hidden
-                  className="flex lg:hidden"
                   style={{
                     position: "relative",
                     height: 190,
                     marginTop: 4,
+                    display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -1080,7 +1079,7 @@ export function OnboardingWizard({
                     2 minutes
                   </div>
                 </div>
-                <div className="mt-2 lg:mt-[12dvh]" style={{ position: "relative" }}>
+                <div style={{ position: "relative", marginTop: 8 }}>
                   <h1 style={{ fontSize: 34, fontWeight: 800, margin: 0, lineHeight: 1.08, letterSpacing: "-0.025em" }}>
                     Bienvenue sur Stageio
                   </h1>
@@ -1090,7 +1089,7 @@ export function OnboardingWizard({
                       marginTop: 10,
                       lineHeight: 1.55,
                       color: "color-mix(in srgb, var(--color-text) 68%, transparent)",
-                      maxWidth: "52ch",
+                      maxWidth: "34ch",
                     }}
                   >
                     En <Highlight delay={0.4}>2 minutes</Highlight>, dis-nous ce que tu cherches. Zéro
@@ -1161,7 +1160,6 @@ export function OnboardingWizard({
               <div className="flex flex-1 flex-col px-2" style={{ position: "relative", overflow: "hidden" }}>
                 <div
                   aria-hidden
-                  className="lg:hidden"
                   style={{
                     position: "absolute",
                     top: -50,
@@ -1175,7 +1173,6 @@ export function OnboardingWizard({
                 />
                 <div
                   aria-hidden
-                  className="lg:hidden"
                   style={{
                     position: "absolute",
                     bottom: -60,
@@ -1811,7 +1808,6 @@ export function OnboardingWizard({
                   <>
                 <div
                   aria-hidden
-                  className="lg:hidden"
                   style={{
                     position: "absolute",
                     top: -40,
