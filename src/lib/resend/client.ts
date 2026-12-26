@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 import { isSimulationEmail } from "@/lib/simulation/accounts";
+import { needsReplyTo } from "@/lib/resend/sender";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 let cached: Resend | null = null;
 
@@ -18,7 +20,12 @@ type Mail = { to?: Recipients; cc?: Recipients; bcc?: Recipients } & Record<stri
 function strip<T extends Mail>(mail: T): T | null {
   const to = keep(mail.to);
   if (empty(to)) return null;
-  return { ...mail, to, cc: keep(mail.cc), bcc: keep(mail.bcc) };
+  return withReplyTo({ ...mail, to, cc: keep(mail.cc), bcc: keep(mail.bcc) });
+}
+
+/** offres@ et nathan@ n'ont pas de boîte : une réponse arrive toujours à contact@. */
+export function withReplyTo<T extends Record<string, unknown>>(mail: T): T {
+  return needsReplyTo(mail.from) && !mail.replyTo ? { ...mail, replyTo: CONTACT_EMAIL } : mail;
 }
 
 export function getResendClient() {
@@ -41,7 +48,7 @@ export function getResendClient() {
     // Même ordre que l'envoi demandé (les appelants lisent les identifiants par position).
     const mails = (payload as unknown as Mail[]).map(strip);
     const kept = mails.filter((m): m is Mail => m !== null);
-    if (kept.length === mails.length) return batchSend(payload, options);
+    if (kept.length === mails.length) return batchSend(kept as unknown as Parameters<typeof batchSend>[0], options);
     if (kept.length === 0) return { data: { data: mails.map(() => ({ id: "simulation" })) }, error: null, headers: null };
     const result = await batchSend(kept as unknown as Parameters<typeof batchSend>[0], options);
     const ids = result.data?.data ?? [];

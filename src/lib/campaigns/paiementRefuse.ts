@@ -7,7 +7,7 @@ import { unsubscribeHeaders, unsubscribeUrlFor } from "@/lib/resend/unsubscribe"
 import { isAdminEmail } from "@/lib/admin/assertAdmin";
 import { isPremium } from "@/lib/subscription/isPremium";
 import { WINBACK_EVENT } from "@/lib/churn/outreach";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { PAYMENT_REFUSED_EVENT, PAYMENT_REFUSED_HOURS } from "@/lib/campaigns/serieEvents";
 import { goLink, type GoPlan } from "@/lib/premium/goLink";
 import { formatParis } from "@/lib/premium/guaranteeTerms";
@@ -124,7 +124,7 @@ export function renderPaymentRefused(p: Pick<RefusedProfile, "id" | "full_name">
 export type PaymentRefusedResult = { kind: "no_sender" } | { kind: "sent"; refusals: number; candidates: number; sent: number; failures: string[] };
 
 export async function sendPaymentRefusedEmails(now: number = Date.now()): Promise<PaymentRefusedResult> {
-  const from = campaignSender();
+  const from = senderFor("compte");
   if (!from) return { kind: "no_sender" };
 
   const stripe = getStripeClient();

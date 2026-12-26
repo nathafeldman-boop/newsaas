@@ -1,6 +1,6 @@
 import { offerPath } from "@/lib/offers/publicUrl";
 import { SITE_URL } from "@/lib/site";
-import { unsubscribeFooterHtml } from "@/lib/resend/unsubscribe";
+import { PRIMARY_TAB_TIP, unsubscribeFooterHtml } from "@/lib/resend/unsubscribe";
 import type { Offer } from "@/types/database";
 
 // Alerte « nouvelles offres pour toi » (refaite le 24/10, mission churn) :
@@ -85,9 +85,9 @@ export function renderOfferAlert(params: { profileId: string; firstName: string 
 ${recapLine ? `<p style="background:#f2fbf6;border-radius:10px;padding:10px 12px">${recapLine}</p>` : ""}
 <p>${n === 1 ? "Une offre arrivée" : `${n} offres arrivées`} sur Stageio ${period} correspond${n === 1 ? "" : "ent"} à ton profil. Les premiers à postuler ont le plus de chances.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px">${items}</table>
-<p style="margin-top:18px"><a href="${swipeUrl}" style="background:#0f9c56;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">Voir toutes mes offres</a></p>
+<p style="margin-top:18px"><a href="${swipeUrl}" style="color:#0f7a45;font-weight:700">Voir toutes mes offres</a></p>
 ${recap ? `<p>Des entreprises près de chez toi recrutent aussi sans annonce : <a href="${spontaneousUrl}" style="color:#0f7a45;font-weight:700">candidature spontanée en 1 clic</a>.</p>` : ""}
-<p style="font-size:12px;color:#888">Tu reçois cette alerte ${rhythm}, seulement s'il y a des offres pour toi. <a href="${settingsUrl}" style="color:#888">Changer la fréquence</a>.</p>
+<p style="font-size:12px;color:#888">Tu reçois cette alerte ${rhythm}, seulement s'il y a des offres pour toi. <a href="${settingsUrl}" style="color:#888">Changer la fréquence</a>. ${PRIMARY_TAB_TIP}</p>
 ${unsubscribeFooterHtml(params.profileId)}`;
 
   const text = [

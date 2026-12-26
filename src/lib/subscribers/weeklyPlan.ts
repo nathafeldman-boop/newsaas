@@ -1,7 +1,7 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { getResendClient } from "@/lib/resend/client";
 import { unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { escapeHtml } from "@/lib/alerts/offerAlert";
 import { computeMatchScore, profileDepartement } from "@/lib/matching/score";
 import { overseasMismatch } from "@/lib/matching/profileLocation";
@@ -145,7 +145,7 @@ ${unsubscribeFooterHtml(profile.id)}
 
 export async function runWeeklyPlans(admin: Admin, subscribers: Profile[], isAuto: (p: Profile) => boolean, deadline: number, now: number) {
   const summary = { due: 0, sent: 0, failures: [] as string[] };
-  const from = campaignSender();
+  const from = senderFor("offres");
   if (!from) return summary;
   const week = weekKey(now);
   // Payé depuis au moins 3 jours : avant, l'accueil et « ta 1re candidature » suffisent.

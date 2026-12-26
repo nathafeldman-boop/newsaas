@@ -1,8 +1,8 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/public";
 import { getResendClient } from "@/lib/resend/client";
-import { unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { PRIMARY_TAB_TIP, unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
+import { senderFor } from "@/lib/resend/sender";
 import { computeMatchScore, profileDepartement } from "@/lib/matching/score";
 import { overseasMismatch } from "@/lib/matching/profileLocation";
 import { fetchActiveOffers } from "@/lib/offers/fetchActiveOffers";
@@ -32,7 +32,7 @@ export function renderFreshAlert(profile: Pick<Profile, "id" | "full_name">, mat
   const first = profile.full_name?.trim().split(/\s+/)[0] ?? null;
   const top = matches[0].offer;
   const utm = "utm_source=email&utm_medium=abonnes&utm_campaign=offre-fraiche";
-  const subject = matches.length === 1 ? `Nouvelle offre il y a moins d'1 h : ${top.title}` : `${matches.length} offres pour toi publiées il y a moins d'1 h`;
+  const subject = matches.length === 1 ? `${top.title} chez ${top.company}, arrivée il y a moins d'1 h` : `${matches.length} offres pour toi publiées il y a moins d'1 h`;
   const items = matches
     .map(({ offer, score }) => {
       const url = `${SITE_URL}${offerPath(offer)}?${utm}`;
@@ -43,8 +43,8 @@ export function renderFreshAlert(profile: Pick<Profile, "id" | "full_name">, mat
 <p>${first ? `Salut ${escapeHtml(first)},` : "Salut,"}</p>
 <p>${matches.length === 1 ? "Une offre qui te correspond vient d'arriver" : `${matches.length} offres qui te correspondent viennent d'arriver`} sur Stageio. Les premiers candidats sont les plus lus : c'est le moment de postuler.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">${items}</table>
-<p style="margin-top:18px"><a href="${SITE_URL}/swipe?${utm}" style="display:inline-block;background:#0c7a44;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:bold">Postuler maintenant →</a></p>
-<p style="font-size:12px;color:#888">Alerte réservée aux abonnés, 2 par jour au plus, seulement pour les offres qui te correspondent vraiment.</p>
+<p style="margin-top:18px"><a href="${SITE_URL}/swipe?${utm}" style="color:#0c7a44;font-weight:bold">Voir et postuler</a></p>
+<p style="font-size:12px;color:#888">Alerte réservée aux abonnés, 2 par jour au plus, seulement pour les offres qui te correspondent vraiment. ${PRIMARY_TAB_TIP}</p>
 ${unsubscribeFooterHtml(profile.id)}
 </div>`;
   const text = [
@@ -54,14 +54,14 @@ ${unsubscribeFooterHtml(profile.id)}
     "",
     ...matches.map(({ offer, score }) => `- ${offer.title} — ${offer.company} (${offer.location}), ${score} % compatible : ${SITE_URL}${offerPath(offer)}?${utm}`),
     "",
-    `Postuler maintenant : ${SITE_URL}/swipe?${utm}`,
+    `Voir et postuler : ${SITE_URL}/swipe?${utm}`,
   ].join("\n");
   return { subject, html, text };
 }
 
 export async function runFreshAlerts(admin: Admin, subscribers: Profile[], deadline: number, now: number = Date.now()) {
   const summary = { offers: 0, eligible: 0, sent: 0, failures: [] as string[] };
-  const from = campaignSender();
+  const from = senderFor("offres");
   if (!from) return summary;
 
   // Sans annonces d'écoles (31/10, voir isSchoolAd).

@@ -86,58 +86,45 @@ export function renderPromo20Email(p: CampaignProfile, now: number): RenderedEma
   const weeklyLink = goLink(p.id, "weekly_exit", `${PROMO20.utm}&auto=1`, now);
   const unsubscribeUrl = unsubscribeUrlFor(p.id);
   const withWeekly = exitOfferVariant(p.id) === "offre";
-  const subject = `-${PROMO20.percent} % pendant ${PROMO20.hours} h, pas une minute de plus`;
-
-  const benefits = [
-    "Des offres de stage, d'alternance, de CDI et de CDD, réunies au même endroit.",
-    "Moins de temps perdu dans tes recherches : tu likes, tu candidates.",
-    "Des offres triées selon ton profil.",
+  // Une lettre, pas une affiche (26/12) : ni bandeau, ni code en grand, ni
+  // majuscules, ni pourcentage dans l'objet, qui envoient en Promotions. Le
+  // code STAGE20 s'applique tout seul (startCheckout) : inutile de l'afficher.
+  const subject = name ? `${name}, tu hésites pour Premium ?` : "Tu hésites pour Premium ?";
+  const paragraphs = [
+    "Tu as regardé Premium tout à l'heure, sans aller plus loin. C'est normal d'hésiter.",
+    `Si le prix te freine, je t'enlève ${PROMO20.percent} % sur ton premier paiement. C'est déjà appliqué quand tu ouvres le lien, jusqu'au ${deadline}.`,
   ];
-  const weeklyTitle = "Tu hésites encore ? Une solution plus douce.";
-  const weeklyText = `Il existe aussi la formule ${EXIT_OFFER.name} : Premium à ${EXIT_OFFER.price} par semaine, sans engagement. Tu la résilies en 2 clics depuis ton profil. Le code ${PROMO20.code} marche aussi dessus, sur la première semaine.`;
+  const linkLabel = "Voir mon prix";
+  const after = "Avec Premium, tu vois toutes les offres en clair et ta lettre est prête pour chacune. Il te reste à relire et à envoyer.";
+  const weekly = `Tu veux juste essayer ? Il y a aussi une formule à ${EXIT_OFFER.price} par semaine, sans engagement, avec la même remise la première semaine.`;
+  const weeklyLabel = "Voir la semaine";
+  const reply = "Une question ? Réponds à cet email.";
 
-  const buttonLabel = `PROFITER DE MES -${PROMO20.percent} %`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:520px">
 <p>${escapeHtml(greeting)}</p>
-<p>Tu as découvert Stageio, mais tu n'as pas encore pris Premium. Alors voilà un coup de pouce.</p>
-<div style="margin:18px 0 8px;padding:26px 16px;border-radius:16px;background:#0c7a44;text-align:center;color:#ffffff">
-<div style="font-size:15px;font-weight:bold">-${PROMO20.percent} % sur ton premier paiement</div>
-<div style="font-size:44px;font-weight:900;letter-spacing:4px;margin:8px 0;line-height:1.1">${PROMO20.code}</div>
-<div style="font-size:13px;opacity:.9">Appliqué tout seul au paiement. Valable jusqu'au ${escapeHtml(deadline)}, puis il disparaît.</div>
-</div>
-<p style="margin:14px 0 22px;text-align:center"><a href="${link}" style="background:#ffffff;color:#0c7a44;border:3px solid #0c7a44;text-decoration:none;padding:14px 26px;border-radius:12px;font-weight:900;font-size:16px;display:inline-block;letter-spacing:.5px">${buttonLabel}</a></p>
-<p style="margin:0 0 4px"><strong>Avec Stageio, tu peux :</strong></p>
-<ul style="padding-left:18px;margin:0 0 16px">${benefits.map((b) => `<li style="margin:0 0 4px">${escapeHtml(b)}</li>`).join("")}</ul>
-<p style="margin-top:16px">Ne remets pas ta recherche à demain.<br>Nathan, de Stageio</p>
-${
-  withWeekly
-    ? `<div style="margin-top:26px;padding:14px 16px;border-radius:12px;background:#f5f5f5">
-<p style="margin:0 0 4px"><strong>${escapeHtml(weeklyTitle)}</strong></p>
-<p style="margin:0">${escapeHtml(weeklyText)} <a href="${weeklyLink}" style="color:#0c7a44">Voir la formule à la semaine</a></p>
-</div>`
-    : ""
-}
-<p style="font-size:12px;color:#888;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#888">Ne plus recevoir d'emails de Stageio</a>.</p>
+${paragraphs.map((t) => `<p>${escapeHtml(t)}</p>`).join("\n")}
+<p><a href="${escapeHtml(link)}" style="color:#0c7a44;font-weight:bold">${linkLabel}</a></p>
+<p>${escapeHtml(after)}</p>
+${withWeekly ? `<p>${escapeHtml(weekly)} <a href="${escapeHtml(weeklyLink)}" style="color:#0c7a44">${weeklyLabel}</a></p>` : ""}
+<p>${reply}</p>
+<p>Nathan, de Stageio</p>
+<p style="font-size:12px;color:#707070;margin-top:28px">Tu reçois cet email parce que tu as un compte sur stageio.fr. <a href="${unsubscribeUrl}" style="color:#707070">Ne plus recevoir ces emails</a>.</p>
 </div>`;
-
   const text = [
     greeting,
     "",
-    "Tu as découvert Stageio, mais tu n'as pas encore pris Premium. Alors voilà un coup de pouce.",
+    ...paragraphs.flatMap((t) => [t, ""]),
+    `${linkLabel} : ${link}`,
     "",
-    `-${PROMO20.percent} % sur ton premier paiement : code ${PROMO20.code}`,
-    `Appliqué tout seul au paiement. Valable jusqu'au ${deadline}, puis il disparaît.`,
-    `${buttonLabel} : ${link}`,
+    after,
+    ...(withWeekly ? ["", weekly, `${weeklyLabel} : ${weeklyLink}`] : []),
     "",
-    "Avec Stageio, tu peux :",
-    ...benefits.map((b) => `- ${b}`),
+    reply,
     "",
-    "Ne remets pas ta recherche à demain.",
     "Nathan, de Stageio",
-    ...(withWeekly ? ["", weeklyTitle, weeklyText, `Voir la formule à la semaine : ${weeklyLink}`] : []),
     "",
     "Tu reçois cet email parce que tu as un compte sur stageio.fr.",
-    `Ne plus recevoir d'emails de Stageio : ${unsubscribeUrl}`,
+    `Ne plus recevoir ces emails : ${unsubscribeUrl}`,
   ].join("\n");
 
   return { subject, html, text };

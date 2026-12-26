@@ -3,7 +3,7 @@ import { isSimulationEmail } from "@/lib/simulation/accounts";
 import { fetchAllRows } from "@/lib/supabase/public";
 import { getResendClient } from "@/lib/resend/client";
 import { unsubscribeFooterHtml, unsubscribeHeaders } from "@/lib/resend/unsubscribe";
-import { campaignSender } from "@/lib/campaigns/sendBatch";
+import { senderFor } from "@/lib/resend/sender";
 import { studentSender } from "@/lib/inbox/sender";
 import { isInboxAddress } from "@/lib/inbox/address";
 import { isAutoTier } from "@/lib/subscription/isPremium";
@@ -167,7 +167,7 @@ export async function runFollowUps(admin: Admin, subscribers: Profile[], now: nu
     toRemind.set(app.user_id, list);
   }
 
-  const from = campaignSender();
+  const from = senderFor("offres");
   if (!from) return summary;
   let remindBudget = MAX_REMINDERS_PER_RUN;
   for (const [userId, list] of toRemind) {
