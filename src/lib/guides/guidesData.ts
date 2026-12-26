@@ -1,4 +1,5 @@
 import { MORE_GUIDES } from "@/lib/guides/moreGuides";
+import { QUESTIONS_GUIDES } from "@/lib/guides/questionsGuides";
 import { RENTREE_GUIDES } from "@/lib/guides/rentreeGuides";
 import { SMIC_EFFECTIVE_DATE, SMIC_MONTHLY_GROSS, formatEuros, formatPercent } from "@/lib/salary/legalRates";
 
@@ -311,6 +312,7 @@ export const GUIDES: Guide[] = [
   },
   ...MORE_GUIDES,
   ...RENTREE_GUIDES,
+  ...QUESTIONS_GUIDES,
 ];
 
 // 9/12 (Nathan, audit SEO) : les guides « stage de 3e » et « stage de
@@ -376,6 +378,8 @@ export const GUIDE_CATEGORIES: { title: string; slugs: string[] }[] = [
       "stage-de-seconde",
       "stage-de-3e",
       "stage-decouverte",
+      "stage-sans-etre-etudiant",
+      "stage-gendarmerie-police",
       "stage-infirmier",
       "annee-de-cesure",
       "alternance-fonction-publique",
@@ -396,6 +400,7 @@ export const GUIDE_CATEGORIES: { title: string; slugs: string[] }[] = [
       "mail-candidature-stage-alternance",
       "demande-de-stage",
       "relancer-candidature",
+      "pas-de-reponse-candidature",
     ],
   },
   {
@@ -405,6 +410,7 @@ export const GUIDE_CATEGORIES: { title: string; slugs: string[] }[] = [
       "entretien-de-stage",
       "se-presenter-en-entretien",
       "questions-a-poser-en-entretien",
+      "job-dating",
       "mail-de-remerciement",
       "refuser-une-offre",
     ],

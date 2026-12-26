@@ -1865,6 +1865,17 @@ export const MORE_GUIDES: Guide[] = [
           "Pendant l'alternance, tu feras des allers-retours entre ton école et ton entreprise. Choisir une école dans la ville où il y a le plus d'offres dans ton métier augmente beaucoup tes chances. Regarde le nombre d'offres par ville avant de choisir. Si aucune école n'est près de chez toi, regarde aussi les [écoles en ligne en alternance](/guides/alternance-a-distance).",
         ],
       },
+      {
+        heading: "Une école te contacte après une annonce : 3 questions à poser",
+        list: [
+          "Quelle entreprise recrute, et dans quelle ville ?",
+          "À partir de quelle date, et pour quel poste exactement ?",
+          "Que se passe-t-il si l'entreprise ne me prend pas ?",
+        ],
+        paragraphs: [
+          "Beaucoup d'annonces d'alternance sont publiées par des écoles, pas par des employeurs : [les chiffres métier par métier](/etudes/annonces-alternance-ecoles).",
+        ],
+      },
     ],
     faq: [
       {
@@ -3772,7 +3783,7 @@ export const MORE_GUIDES: Guide[] = [
           headers: ["Ton âge", "Par jour", "Par semaine", "La nuit"],
           rows: [
             ["Moins de 15 ans", "7 h maximum", "30 h maximum", "Interdit entre 20 h et 6 h"],
-            ["15 ans et plus", "Voir ta convention", "35 h maximum", "Interdit entre 20 h et 6 h avant 16 ans"],
+            ["15 ans et plus", "7 h maximum", "35 h maximum", "Interdit entre 20 h et 6 h avant 16 ans"],
           ],
         },
         paragraphs: [
@@ -4060,7 +4071,7 @@ export const MORE_GUIDES: Guide[] = [
           "Chaque jour : regarde les nouvelles offres de ton métier et de ta ville, et postule dans les 48 heures. Les premiers candidats sont lus en premier.",
           "Chaque semaine : envoie des candidatures spontanées aux PME et commerces proches de chez toi. Beaucoup recrutent un alternant sans publier d'offre.",
           "Relance par mail ou par téléphone 7 à 10 jours après chaque candidature restée sans réponse.",
-          "Va aux job datings et forums alternance organisés par les CFA, les CCI et France Travail : tu rencontres directement les recruteurs.",
+          "Va aux [job datings](/guides/job-dating) et forums alternance organisés par les CFA, les CCI et France Travail : tu rencontres directement les recruteurs.",
         ],
       },
       {

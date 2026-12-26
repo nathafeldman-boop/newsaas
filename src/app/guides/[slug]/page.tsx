@@ -19,6 +19,7 @@ const SCHOOL_GUIDES = new Set([
   "pas-de-stage-de-3e",
   "lettre-de-motivation-stage-3e",
   "rapport-de-stage-3e",
+  "stage-gendarmerie-police",
 ]);
 
 // Encart d'inscription glissé après la 2e section : la personne a déjà lu
