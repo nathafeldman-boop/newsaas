@@ -10,6 +10,7 @@ import { armStats, PLAN_LABELS, probabilityTestBetter, purchasesIn, verdictFor, 
 import { PRICE_TESTS, type PriceTest } from "@/lib/pricing/tests";
 import { PAYWALL_TEST, paywallVariant, type PaywallVariant } from "@/lib/premium/paywallTest";
 import { EXIT_OFFER, exitOfferVariant, type ExitOfferVariant } from "@/lib/ab/exitOffer";
+import { TITLE_LABELS, TITLE_TEST, titleVariant } from "@/lib/ab/title";
 import { TRUST_LABELS, TRUST_TEST, trustVariant, type TrustVariant } from "@/lib/ab/trust";
 import { FUNNEL_AB_END, FUNNEL_AB_START, FUNNEL_GROUPS, FUNNEL_LABELS, funnelSeen, type FunnelGroup } from "@/lib/ab/funnel";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -66,13 +67,14 @@ export default async function TestsPage() {
       </Card>
     );
   }
-  const [funnelAb, results, paywallAb, priceAb, exitAb, trustAb] = await Promise.all([
+  const [funnelAb, results, paywallAb, priceAb, exitAb, trustAb, titleAb] = await Promise.all([
     funnelAbResult(snap, now),
     Promise.all(PRICE_TESTS.map((t) => testResult(snap, t, now))),
     paywallAbResult(snap, now),
     priceAbResult(snap, now),
     exitAbResult(snap, now),
-    trustAbResult(snap, now),
+    pageAbResult(snap, now, TRUST_TEST.start, trustVariant, ["avant", "confiance"]),
+    pageAbResult(snap, now, TITLE_TEST.start, titleVariant, ["offres", "candidatures"]),
   ]);
 
   return (
@@ -82,7 +84,8 @@ export default async function TestsPage() {
         Chaque test est comparé aux mêmes heures juste avant son début. Le chiffre qui tranche : l&apos;argent encaissé par personne qui voit le
         paywall. Un prix plus haut peut faire moins de payants mais plus d&apos;argent ; seul ce chiffre dit lequel l&apos;emporte.
       </p>
-      <TrustAbBlock rows={trustAb} />
+      <PageAbBlock title="Test A/B : titre de la page des prix" start={TITLE_TEST.start} labels={TITLE_LABELS} rows={titleAb} />
+      <PageAbBlock title="Test A/B : version « confiance » au moment de payer" start={TRUST_TEST.start} labels={TRUST_LABELS} rows={trustAb} />
       <FunnelAbBlock rows={funnelAb} />
       <ExitAbBlock rows={exitAb} />
       <PriceAbBlock rows={priceAb} />
@@ -178,33 +181,34 @@ async function exitAbResult(snap: StripeSnapshot, now: number): Promise<ExitRow[
 }
 
 // Version « confiance » (22/12, lib/ab/trust.ts), parmi ceux qui voient la page des prix.
-type TrustRow = { variant: TrustVariant; viewers: number; checkouts: number; buyers: number; cents: number };
+type TrustRow<V extends string = TrustVariant> = { variant: V; viewers: number; checkouts: number; buyers: number; cents: number };
 
-async function trustAbResult(snap: StripeSnapshot, now: number): Promise<TrustRow[] | null> {
-  if (now <= TRUST_TEST.start) return [];
+// Titre de la page des prix (30/12, lib/ab/title.ts) : même lecture.
+async function pageAbResult<V extends string>(snap: StripeSnapshot, now: number, start: number, variantOf: (userId: string) => V, arms: [V, V]): Promise<TrustRow<V>[] | null> {
+  if (now <= start) return [];
   const events = await withTimeout(
-    loadArmEvents(new Date(TRUST_TEST.start).toISOString(), new Date(now).toISOString()).catch(() => null),
+    loadArmEvents(new Date(start).toISOString(), new Date(now).toISOString()).catch(() => null),
     20_000,
     null,
   ).then((r) => r.value);
   if (!events) return null;
   const viewers = new Set(events.viewers);
-  const row = (variant: TrustVariant): TrustRow => ({ variant, viewers: 0, checkouts: 0, buyers: 0, cents: 0 });
-  const rows: Record<TrustVariant, TrustRow> = { avant: row("avant"), confiance: row("confiance") };
-  for (const u of viewers) rows[trustVariant(u)].viewers++;
-  for (const u of new Set(events.checkouts)) if (viewers.has(u)) rows[trustVariant(u)].checkouts++;
-  for (const p of purchasesIn(snap, { start: TRUST_TEST.start, end: now })) {
+  const row = (variant: V): TrustRow<V> => ({ variant, viewers: 0, checkouts: 0, buyers: 0, cents: 0 });
+  const rows = new Map<V, TrustRow<V>>(arms.map((v) => [v, row(v)]));
+  for (const u of viewers) rows.get(variantOf(u))!.viewers++;
+  for (const u of new Set(events.checkouts)) if (viewers.has(u)) rows.get(variantOf(u))!.checkouts++;
+  for (const p of purchasesIn(snap, { start, end: now })) {
     if (!p.first || !p.userId || !viewers.has(p.userId)) continue;
-    const r = rows[trustVariant(p.userId)];
+    const r = rows.get(variantOf(p.userId))!;
     r.buyers++;
     r.cents += p.cents;
   }
-  return [rows.avant, rows.confiance];
+  return arms.map((v) => rows.get(v)!);
 }
 
-function TrustAbBlock({ rows }: { rows: TrustRow[] | null }) {
+function PageAbBlock<V extends string>({ title, start, labels, rows }: { title: string; start: number; labels: Record<V, string>; rows: TrustRow<V>[] | null }) {
   return (
-    <Section title="Test A/B : version « confiance » au moment de payer" subtitle={`Depuis le ${dateTime(TRUST_TEST.start)} · la moitié des comptes chacun`}>
+    <Section title={title} subtitle={`Depuis le ${dateTime(start)} · la moitié des comptes chacun`}>
       {!rows ? (
         <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture des événements impossible pour l&apos;instant : recharge dans quelques minutes.</p>
       ) : rows.length === 0 ? (
@@ -226,7 +230,7 @@ function TrustAbBlock({ rows }: { rows: TrustRow[] | null }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.variant}>
-                    <td style={{ textAlign: "left", fontWeight: 600 }}>{TRUST_LABELS[r.variant]}</td>
+                    <td style={{ textAlign: "left", fontWeight: 600 }}>{labels[r.variant]}</td>
                     <td>{int(r.viewers)}</td>
                     <td>
                       {int(r.checkouts)} ({pct(r.viewers ? r.checkouts / r.viewers : null)})

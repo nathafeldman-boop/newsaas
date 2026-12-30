@@ -1,3 +1,4 @@
+import { candidaturesCopy } from "@/lib/ab/title";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaywallFaq, PaywallFounder, PaywallReviews, PaywallTrust } from "@/components/premium/PaywallBlocks";
@@ -42,6 +43,7 @@ export function PaywallSimple({
   pain,
   pricing,
   trust,
+  newTitle,
   parentLink,
   student,
 }: {
@@ -63,12 +65,15 @@ export function PaywallSimple({
   pricing: ReactNode;
   /** Test A/B « confiance » (lib/ab/trust.ts). */
   trust: boolean;
+  /** Test A/B du titre (lib/ab/title.ts). */
+  newTitle: boolean;
   /** Lien de paiement signé à envoyer à un parent, ou null. */
   parentLink: string | null;
   /** Collégien, lycéen ou mineur : le lien au parent passe avant les formules. */
   student: boolean;
 }) {
   const title = offersHeadline(preview);
+  const copy = newTitle ? candidaturesCopy(title) : null;
   return (
     <div className="flex-1">
       <div className="flex items-center justify-between">
@@ -104,8 +109,8 @@ export function PaywallSimple({
 
       {notice && <p style={{ margin: "12px 0 0", fontSize: 13, fontWeight: 700, lineHeight: 1.4, color: "var(--color-accent-700)" }}>{notice}</p>}
 
-      <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.18, letterSpacing: "-0.01em", margin: `${notice ? 6 : 14}px 0 0` }}>{title ?? fallbackHeadline}</h1>
-      <p style={{ fontSize: 14, lineHeight: 1.45, margin: "6px 0 0", fontWeight: 600 }}>{pain.short}</p>
+      <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.18, letterSpacing: "-0.01em", margin: `${notice ? 6 : 14}px 0 0` }}>{copy?.title ?? title ?? fallbackHeadline}</h1>
+      <p style={{ fontSize: 14, lineHeight: 1.45, margin: "6px 0 0", fontWeight: 600 }}>{copy?.text ?? pain.short}</p>
 
       {title && preview && (
         <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, borderRadius: 16, border: "1px solid var(--color-divider)", background: "var(--color-surface)", overflow: "hidden" }}>

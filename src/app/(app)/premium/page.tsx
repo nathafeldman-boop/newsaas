@@ -21,6 +21,7 @@ import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, salePriceGroup, priceSheet } from "@/lib/pricing/plans";
 import { exitOfferVariant } from "@/lib/ab/exitOffer";
+import { titleVariant } from "@/lib/ab/title";
 import { trustVariant } from "@/lib/ab/trust";
 import { PaywallSimple } from "@/components/premium/PaywallSimple";
 import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
@@ -227,10 +228,12 @@ export default async function PremiumPage({
   // Test A/B depuis le 22/12 : une moitié « simple_confiance », l'autre « simple_noel » (lib/ab/trust.ts).
   const trust = trustVariant(user.id) === "confiance";
   const variant = trust ? "simple_confiance" : "simple_noel";
+  // Titre de la page (test du 30/12, lib/ab/title.ts), indépendant du test « confiance ».
+  const title = titleVariant(user.id);
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
     after(async () => {
-      await logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant });
+      await logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant, title });
       // 13/12 : relance -20 % 20 min plus tard (une fois par compte, annulée si la personne paie).
       await scheduleExitPromo(viewerId).catch((err) => console.error("scheduleExitPromo", err));
     });
@@ -408,6 +411,7 @@ export default async function PremiumPage({
           {unwrap && <GiftUnwrap />}
           <PaywallSimple
             fallbackHeadline={headline}
+            newTitle={title === "candidatures"}
             preview={preview}
             notice={blockedAction ? BLOCKED_NOTICES[source] : null}
             welcomeEndsAt={welcome?.endsAt ?? null}
