@@ -33,7 +33,7 @@ export function GoalScreen({ value, onPick }: { value: InterviewGoal | null; onP
           boxShadow: "0 12px 30px -14px rgba(15,81,50,.6)",
         }}
       >
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, opacity: 0.85 }}>TON OBJECTIF</p>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 0.6, opacity: 0.85 }}>TA RÉSOLUTION 2027</p>
         <h1 style={{ margin: "8px 0 0", fontSize: 27, lineHeight: 1.15, color: "#fff" }}>Quand veux-tu ton premier entretien&nbsp;?</h1>
       </motion.div>
 

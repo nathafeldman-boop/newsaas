@@ -1,4 +1,5 @@
-import { candidaturesCopy } from "@/lib/ab/title";
+import { newYearCopy } from "@/lib/premium/newYearCopy";
+import type { ContractType } from "@/types/database";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PaywallFaq, PaywallFounder, PaywallReviews, PaywallTrust } from "@/components/premium/PaywallBlocks";
@@ -29,7 +30,7 @@ export function offersHeadline(preview: PaywallPreviewData | null): string | nul
 }
 
 export function PaywallSimple({
-  fallbackHeadline,
+  lookingFor,
   preview,
   notice,
   welcomeEndsAt,
@@ -43,11 +44,10 @@ export function PaywallSimple({
   pain,
   pricing,
   trust,
-  newTitle,
   parentLink,
   student,
 }: {
-  fallbackHeadline: string;
+  lookingFor: ContractType[] | null;
   preview: PaywallPreviewData | null;
   /** Pourquoi la personne arrive ici (« Candidater est réservé… »), ou null. */
   notice: string | null;
@@ -65,15 +65,13 @@ export function PaywallSimple({
   pricing: ReactNode;
   /** Test A/B « confiance » (lib/ab/trust.ts). */
   trust: boolean;
-  /** Test A/B du titre (lib/ab/title.ts). */
-  newTitle: boolean;
   /** Lien de paiement signé à envoyer à un parent, ou null. */
   parentLink: string | null;
   /** Collégien, lycéen ou mineur : le lien au parent passe avant les formules. */
   student: boolean;
 }) {
   const title = offersHeadline(preview);
-  const copy = newTitle ? candidaturesCopy(title) : null;
+  const copy = newYearCopy(lookingFor, title);
   return (
     <div className="flex-1">
       <div className="flex items-center justify-between">
@@ -109,8 +107,8 @@ export function PaywallSimple({
 
       {notice && <p style={{ margin: "12px 0 0", fontSize: 13, fontWeight: 700, lineHeight: 1.4, color: "var(--color-accent-700)" }}>{notice}</p>}
 
-      <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.18, letterSpacing: "-0.01em", margin: `${notice ? 6 : 14}px 0 0` }}>{copy?.title ?? title ?? fallbackHeadline}</h1>
-      <p style={{ fontSize: 14, lineHeight: 1.45, margin: "6px 0 0", fontWeight: 600 }}>{copy?.text ?? pain.short}</p>
+      <h1 style={{ fontSize: 25, fontWeight: 800, lineHeight: 1.18, letterSpacing: "-0.01em", margin: `${notice ? 6 : 14}px 0 0` }}>{copy.title}</h1>
+      <p style={{ fontSize: 14, lineHeight: 1.45, margin: "6px 0 0", fontWeight: 600 }}>{copy.text}</p>
 
       {title && preview && (
         <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0, borderRadius: 16, border: "1px solid var(--color-divider)", background: "var(--color-surface)", overflow: "hidden" }}>
@@ -132,6 +130,11 @@ export function PaywallSimple({
       )}
 
       {parentLink && student && <ParentPayLink url={parentLink} prominent />}
+
+      <div style={{ margin: "16px 0 0", padding: "14px 16px", borderRadius: 16, background: "linear-gradient(135deg, #0f5132, #0b7a43)", color: "#fff" }}>
+        <p style={{ margin: 0, fontSize: 16.5, fontWeight: 800, lineHeight: 1.3 }}>{copy.pushTitle}</p>
+        <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.5 }}>{copy.pushText}</p>
+      </div>
 
       {/* Garantie de nouveau au-dessus des prix (25/12) : elle y était jusqu'au 9/12. Conditions écrites à côté. */}
       <div role="note" style={{ margin: "16px 0 0", padding: "12px 14px", borderRadius: 16, background: "var(--color-accent-100, #e6f6ee)", border: "1px solid var(--color-accent)" }}>
@@ -165,7 +168,7 @@ export function PaywallSimple({
 
       <PaywallFaq />
       <a href="#formules" className="btn btn-primary btn-block" style={{ marginTop: 22 }}>
-        Choisir ma formule
+        Je tiens ma résolution
       </a>
     </div>
   );

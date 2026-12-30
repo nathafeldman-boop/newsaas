@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   // alternance / un stage ».
   title: "Stageio : l'appli pour trouver ton alternance ou ton stage",
   description:
-    "Les offres d'alternance et de stage de toute la France, mises à jour chaque jour. Swipe celles qui te correspondent et candidate en un geste. Gratuit.",
+    "Ta résolution 2027 : trouver un job, une alternance ou un stage. Les offres de toute la France, mises à jour chaque jour. Swipe celles qui te correspondent et candidate en un geste. Gratuit.",
   alternates: { canonical: "/" },
 };
 

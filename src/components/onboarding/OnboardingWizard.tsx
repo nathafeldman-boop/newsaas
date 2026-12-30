@@ -1081,7 +1081,7 @@ export function OnboardingWizard({
                 </div>
                 <div style={{ position: "relative", marginTop: 8 }}>
                   <h1 style={{ fontSize: 34, fontWeight: 800, margin: 0, lineHeight: 1.08, letterSpacing: "-0.025em" }}>
-                    Bienvenue sur Stageio
+                    2027 : on repart du bon pied.
                   </h1>
                   <p
                     style={{
@@ -1092,7 +1092,7 @@ export function OnboardingWizard({
                       maxWidth: "34ch",
                     }}
                   >
-                    En <Highlight delay={0.4}>2 minutes</Highlight>, dis-nous ce que tu cherches. Zéro
+                    En <Highlight delay={0.4}>2 minutes</Highlight>, dis-nous ce que tu veux pour cette année. Zéro
                     lettre de motivation à rédiger — juste des tuiles à taper.
                   </p>
                 </div>
@@ -1129,7 +1129,7 @@ export function OnboardingWizard({
 
             {stepId === "looking_for" && (
               <div className="flex flex-col gap-5">
-                <StepHeader title="Tu cherches quoi ?" subtitle="Choisis ce qui te correspond (plusieurs choix possibles, sauf pour un stage de collège ou lycée)." />
+                <StepHeader title="Pour 2027, tu cherches quoi ?" subtitle="Choisis ce qui te correspond (plusieurs choix possibles, sauf pour un stage de collège ou lycée)." />
                 <div className="flex flex-col gap-3.5">
                   {ALL_CONTRACT_TYPES.map((type) => (
                     <TileOption
@@ -1274,7 +1274,7 @@ export function OnboardingWizard({
             {/* Version B du test A/B (19/11) : parcours Wapply, au style Stageio. */}
             {stepId === "quick_job" && (
               <div className="flex flex-col gap-4">
-                <StepHeader title="Tu cherches quoi comme job ?" subtitle="Indique le poste qui t'intéresse. Jusqu'à 3 métiers." />
+                <StepHeader title="Pour repartir du bon pied, tu cherches quoi comme job ?" subtitle="Indique le poste qui t'intéresse. Jusqu'à 3 métiers." />
                 <p className="card" style={{ margin: 0, padding: "10px 14px", fontSize: 13.5, textAlign: "center" }}>
                   Contrat et ville à l&apos;étape suivante.
                 </p>
@@ -1448,7 +1448,7 @@ export function OnboardingWizard({
             {stepId === "city" && (
               <div className="flex flex-col gap-4">
                 <StepHeader
-                  title="Tu veux travailler où ?"
+                  title={schoolMode ? "Tu veux faire ton stage où ?" : "En 2027, tu veux travailler où ?"}
                   subtitle="Une ville précise, ou tout un département si tu es mobile plus large."
                 />
                 <LocationSearchSelect
@@ -1510,7 +1510,7 @@ export function OnboardingWizard({
             {stepId === "jobs" && (
               <div className="flex flex-col gap-4">
                 <StepHeader
-                  title={schoolMode ? "Quel métier aimerais-tu voir de près ?" : "Quel métier tu vises ?"}
+                  title={schoolMode ? "Quel métier aimerais-tu voir de près ?" : "Quel métier tu vises en 2027 ?"}
                   subtitle={schoolMode ? "Même si tu n'es pas sûr(e) : c'est fait pour découvrir." : "Ça change vraiment le calcul de compatibilité."}
                 />
                 <ChipMultiSelectWithCustom options={TARGET_JOBS} value={targetJobs} onChange={setTargetJobs} />
@@ -1841,7 +1841,7 @@ export function OnboardingWizard({
                       <path d="M20 6L9 17l-5-5" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </motion.div>
-                  <h1 style={{ fontSize: 26, margin: "14px 0 0" }}>Tout est prêt !</h1>
+                  <h1 style={{ fontSize: 26, margin: "14px 0 0" }}>Tout est prêt pour 2027 !</h1>
                   <p
                     style={{
                       fontSize: 14.5,

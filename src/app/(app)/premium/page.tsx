@@ -21,7 +21,6 @@ import { embeddedCheckoutEnabled } from "@/lib/ab/checkout";
 import { getWelcomeState } from "@/lib/pricing/welcome";
 import { lifetimeOfferFor, salePriceGroup, priceSheet } from "@/lib/pricing/plans";
 import { exitOfferVariant } from "@/lib/ab/exitOffer";
-import { titleVariant } from "@/lib/ab/title";
 import { trustVariant } from "@/lib/ab/trust";
 import { PaywallSimple } from "@/components/premium/PaywallSimple";
 import { loadPaywallPreview, type PaywallPreviewData } from "@/lib/premium/paywallPreview";
@@ -220,20 +219,16 @@ export default async function PremiumPage({
   const word = { alternance: "alternance", stage: "stage", stage_scolaire: "stage", cdi: "CDI", cdd: "entretiens" }[contract];
   const allReviews = [...FEATURED_REVIEWS, ...dbTestimonials.filter((t) => t.rating === 5)];
   const testimonials = [...allReviews.filter((r) => r.quote.includes(word)), ...allReviews.filter((r) => !r.quote.includes(word))].slice(0, 4);
-  const headline =
-    contract === "cdi" ? "Trouve ton CDI plus efficacement." : contract === "cdd" ? "Trouve ton CDD plus efficacement." : contract === "alternance" ? "Trouve ton alternance plus efficacement." : "Trouve ton stage plus efficacement.";
 
   // Mesure seulement (tableau « Chemin de Léo » de l'admin), rien de visible.
   // « simple_confiance » : montant et suite sous le bouton, avis et créateur du site (22/12) ; « simple_noel » : urgence de Noël et preuves de confiance (22/12) ; « simple » : page du 22/12 (1 mois coché, sans écrans avant) ; « mensuel » : celle d'avant.
   // Test A/B depuis le 22/12 : une moitié « simple_confiance », l'autre « simple_noel » (lib/ab/trust.ts).
   const trust = trustVariant(user.id) === "confiance";
   const variant = trust ? "simple_confiance" : "simple_noel";
-  // Titre de la page (test du 30/12, lib/ab/title.ts), indépendant du test « confiance ».
-  const title = titleVariant(user.id);
   if (!premium && !paymentIssue) {
     const viewerId = user.id;
     after(async () => {
-      await logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant, title });
+      await logServerEvent(createAdminClient(), viewerId, "paywall_viewed", { source: source ?? null, variant, theme: "resolution_2027" });
       // 13/12 : relance -20 % 20 min plus tard (une fois par compte, annulée si la personne paie).
       await scheduleExitPromo(viewerId).catch((err) => console.error("scheduleExitPromo", err));
     });
@@ -410,8 +405,7 @@ export default async function PremiumPage({
         <>
           {unwrap && <GiftUnwrap />}
           <PaywallSimple
-            fallbackHeadline={headline}
-            newTitle={title === "candidatures"}
+            lookingFor={lookingFor}
             preview={preview}
             notice={blockedAction ? BLOCKED_NOTICES[source] : null}
             welcomeEndsAt={welcome?.endsAt ?? null}

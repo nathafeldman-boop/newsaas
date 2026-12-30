@@ -530,7 +530,7 @@ export function PledgeDone({ contractLabel, onNext }: { contractLabel: string; o
           </motion.span>
         ))}
         <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15, margin: "22px 0 0" }}>
-          C&apos;est signé.
+          Résolution 2027 : c&apos;est signé.
           <br />
           On y va, ensemble.
         </motion.h1>
