@@ -40,6 +40,8 @@ export async function recordCheckoutOpened(params: {
   priceId?: string;
   // Test A/B du paiement (10/12) : fenêtre intégrée ou page Stripe.
   embedded?: boolean;
+  // Session Stripe : relie ce clic au paiement noté par le webhook.
+  sessionId?: string;
 }): Promise<void> {
   const admin = createAdminClient();
   const openedAt = Date.now();
@@ -61,10 +63,21 @@ export async function recordCheckoutOpened(params: {
       });
     }
   }
+  // Dernier paywall vu dans la journée : d'où vient ce paiement ouvert.
+  const { data: seen } = await admin
+    .from("user_events")
+    .select("metadata")
+    .eq("user_id", params.userId)
+    .eq("event_type", "paywall_viewed")
+    .gte("created_at", new Date(openedAt - 24 * 60 * 60 * 1000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const paywall = (seen?.metadata ?? {}) as { source?: string | null; variant?: string | null };
   const { error } = await admin.from("user_events").insert({
     user_id: params.userId,
     event_type: "checkout_opened",
-    metadata: { plan: params.lifetime ? "lifetime" : "monthly", welcome: params.welcome, promo: params.promo ?? false, priceId: params.priceId ?? null, reminderEmailId, embedded: params.embedded ?? false },
+    metadata: { plan: params.lifetime ? "lifetime" : "monthly", welcome: params.welcome, promo: params.promo ?? false, priceId: params.priceId ?? null, reminderEmailId, embedded: params.embedded ?? false, sessionId: params.sessionId ?? null, paywallSource: paywall.source ?? null, paywallVariant: paywall.variant ?? null },
   });
   if (error) console.error("recordCheckoutOpened: event insert failed", error);
 

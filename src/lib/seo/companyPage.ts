@@ -1,3 +1,5 @@
+import { companyDescription, companyTitle } from "@/lib/seo/companyMeta";
+import { isRecruiter } from "@/lib/seo/schools";
 import { getCompanyIndex, type CompanyEntry } from "@/lib/seo/companyIndex";
 import { getProgrammaticIndex, INDEXABLE_MIN_OFFERS, cityPhrase } from "@/lib/seo/programmaticIndex";
 import { formatEuros } from "@/lib/salary/legalRates";
@@ -54,7 +56,7 @@ export async function resolveCompanyPage(slug: string): Promise<CompanyModel | n
   ];
   if (company.cities.length > 0) {
     paragraphs.push(
-      `Où ${company.label} recrute : ${company.cities.map((c) => `${c.label} (${c.count})`).join(", ")}.`,
+      `Où ${company.label} ${isRecruiter(company.label) ? "recrute" : "publie des offres"} : ${company.cities.map((c) => `${c.label} (${c.count})`).join(", ")}.`,
     );
   }
   if (company.metiers.length > 0) {
@@ -92,7 +94,7 @@ export async function resolveCompanyPage(slug: string): Promise<CompanyModel | n
       a: `${n(company.count, "offre active", "offres actives")} en ce moment : ${split}. La liste est mise à jour chaque jour.`,
     },
     ...(topCities.length > 0
-      ? [{ q: `Dans quelles villes ${company.label} recrute-t-il ?`, a: `Principalement ${company.cities.slice(0, 5).map((c) => `${c.label} (${n(c.count, "offre")})`).join(", ")}.` }]
+      ? [{ q: `Dans quelles villes ${company.label} ${isRecruiter(company.label) ? "recrute-t-il" : "publie-t-il des offres"} ?`, a: `Principalement ${company.cities.slice(0, 5).map((c) => `${c.label} (${n(c.count, "offre")})`).join(", ")}.` }]
       : []),
     ...(company.metiers.length > 0
       ? [{ q: `Quels postes ${company.label} propose-t-il ?`, a: `Surtout en ${company.metiers.slice(0, 4).map((m) => m.label).join(", ")}.` }]
@@ -110,8 +112,8 @@ export async function resolveCompanyPage(slug: string): Promise<CompanyModel | n
     // Nom en tête et "recrutement" : les requêtes réelles sont "intermarché
     // recrutement alternance", "airbus stage", "safran stages" (Search
     // Console, 07/10).
-    title: `${company.label} : recrutement en ${kind.toLowerCase()} (${n(company.count, "offre")})`,
-    description: `${company.label} recrute : ${n(company.count, "offre")} (${split})${topCities.length ? ` à ${topCities.join(", ")}` : ""}. Métiers, villes, salaires : tout pour postuler. Mis à jour chaque jour.`,
+    title: companyTitle(company.label, kind.toLowerCase(), company.count),
+    description: companyDescription(company.label, kind.toLowerCase(), company.count, topCities),
     indexable: company.count >= INDEXABLE_MIN_OFFERS,
     paragraphs,
     faq,

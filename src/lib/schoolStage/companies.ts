@@ -72,6 +72,14 @@ function cleanName(raw: string): string {
   return name.length > 3 && name === name.toUpperCase() ? titleCase(name.toLowerCase()) : name;
 }
 
+// Enseignes dont les magasins ont fermé après liquidation, que l'annuaire
+// donne encore ouvertes : Camaïeu (septembre 2022), San Marina (février 2023).
+const CLOSED_BRANDS = /\b(camai?eu|san marina)\b/;
+
+function isClosedBrand(name: string): boolean {
+  return CLOSED_BRANDS.test(name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+}
+
 /** Transforme une réponse de l'annuaire en entreprises à contacter (une par adresse). */
 export function toCompanies(results: ApiResult[], labels: Record<string, string>): SchoolCompany[] {
   const out: SchoolCompany[] = [];
@@ -85,7 +93,7 @@ export function toCompanies(results: ApiResult[], labels: Record<string, string>
       const activity = labels[e.activite_principale ?? ""];
       if (!activity) continue;
       const brand = e.liste_enseignes?.find((x) => x?.trim()) || e.nom_commercial || r.nom_complet || "";
-      if (!brand.trim() || !e.adresse) continue;
+      if (!brand.trim() || !e.adresse || isClosedBrand(brand)) continue;
       seen.add(e.siret);
       out.push({
         siret: e.siret,

@@ -200,7 +200,12 @@ export async function POST(request: NextRequest) {
           if (!alreadyLogged) {
             const { error: eventError } = await admin
               .from("user_events")
-              .insert({ user_id: userId, event_type: eventType, metadata: { customerId } });
+              .insert({
+                user_id: userId,
+                event_type: eventType,
+                // sessionId : même valeur que dans checkout_opened (paywall, formule et prix d'origine).
+                metadata: { customerId, sessionId: session.id, amountCents: session.amount_total, currency: session.currency },
+              });
             if (eventError) {
               console.error("Stripe webhook: event insert failed", eventError, { userId, eventType });
             }

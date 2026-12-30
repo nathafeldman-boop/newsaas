@@ -93,7 +93,7 @@ const cityOffers = unstable_cache(
         url: o.link ? `https://1eleve1stage.education.gouv.fr${o.link.split("?")[0]}` : null,
       }));
   },
-  ["school-city-offers-v1"],
+  ["school-city-offers-v2"],
   { revalidate: 24 * 3600 },
 );
 

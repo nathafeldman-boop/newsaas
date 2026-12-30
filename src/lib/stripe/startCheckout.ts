@@ -343,7 +343,7 @@ export async function startCheckout(
   // Abonné qui passe à vie : pas de relance (email null).
   // Fenêtre intégrée : pas de page Stripe à rouvrir, la relance ramène aux formules.
   const checkoutUrl = session.url ?? `${SITE_URL}/premium?source=relance_paiement`;
-  after(() => recordCheckoutOpened({ userId: user.id, email: replaced ? null : user.email, checkoutUrl, lifetime: isLifetime, welcome, promo, priceId, embedded }));
+  after(() => recordCheckoutOpened({ userId: user.id, email: replaced ? null : user.email, checkoutUrl, lifetime: isLifetime, welcome, promo, priceId, embedded, sessionId: session.id }));
   return embedded && session.client_secret ? { url: checkoutUrl, clientSecret: session.client_secret } : { url: checkoutUrl };
 }
 

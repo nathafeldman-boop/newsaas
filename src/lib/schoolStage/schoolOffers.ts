@@ -28,6 +28,8 @@ export type E1SOffer = {
   employer_name?: string;
   link?: string;
   city?: string;
+  lat?: number | null;
+  lon?: number | null;
   date_start?: string;
   date_end?: string;
   sector?: string;
@@ -111,6 +113,27 @@ function place(city: string | null | undefined, point: CityPoint): string {
   return point.departement ? `${point.departement} - ${c}` : c;
 }
 
+/**
+ * L'offre est-elle vraiment dans le rayon annoncé ? 1élève1stage filtre déjà
+ * par distance, mais place au centre de Paris les offres dont il n'a pas
+ * reconnu l'adresse (30/12 : cinq offres de Grenoble, ville « 38926 », en tête
+ * de la page Paris). Sans nom de ville ni coordonnées, on ne la dit pas locale.
+ */
+export function isLocalE1S(o: E1SOffer, point: { lat: number; lon: number }): boolean {
+  if (!/\p{L}{2}/u.test(o.city ?? "")) return false;
+  if (typeof o.lat !== "number" || typeof o.lon !== "number") return false;
+  // Demi-kilomètre de marge : leur calcul (ellipsoïde) et le nôtre (sphère) diffèrent un peu.
+  return distanceKm(point, { lat: o.lat, lon: o.lon }) <= RADIUS_KM + 0.5;
+}
+
+function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
 /** Offre 1élève1stage → ligne offers. null si l'offre ne sert à aucune des classes suivies. */
 export function e1sToRow(o: E1SOffer, point: CityPoint): SchoolOfferRow | null {
   const levels = [...(o.fits_for_troisieme_or_quatrieme ? ["3e"] : []), ...(o.fits_for_seconde ? ["seconde"] : [])];
@@ -143,7 +166,7 @@ export async function fetchE1S(point: CityPoint, grade: number): Promise<E1SOffe
     const res = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(8_000) });
     if (!res.ok) throw new Error(`1élève1stage : HTTP ${res.status}`);
     const data = (await res.json()) as { internshipOffers?: E1SOffer[]; pageLinks?: { nextPage?: number | null } };
-    out.push(...(data.internshipOffers ?? []));
+    out.push(...(data.internshipOffers ?? []).filter((o) => isLocalE1S(o, point)));
     if (!data.pageLinks?.nextPage) break;
   }
   return out;
@@ -221,7 +244,7 @@ const refreshNear = unstable_cache(
     await store(rows);
     return rows.length;
   },
-  ["school-offers-refresh-v1"],
+  ["school-offers-refresh-v2"],
   { revalidate: 12 * 3600 },
 );
 
