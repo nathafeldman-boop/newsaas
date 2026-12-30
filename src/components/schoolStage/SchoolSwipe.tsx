@@ -28,7 +28,7 @@ export async function SchoolSwipe({
   applicationStreak: number;
 }) {
   const level = profile.school_stage!;
-  const point = await refreshSchoolOffers(profile);
+  const { point, nearIds } = await refreshSchoolOffers(profile);
   const supabase = await createClient();
   let q = supabase
     .from("offers")
@@ -40,7 +40,10 @@ export async function SchoolSwipe({
     .order("published_at", { ascending: false })
     .limit(300);
   if (excludeIds.length > 0) q = q.not("id", "in", `(${excludeIds.join(",")})`);
-  if (point?.departement) q = q.like("location", `${point.departement} -%`);
+  // Les offres du rayon, même d'un département voisin (Paris vu de Nanterre) ;
+  // sinon, celles du département déjà connues.
+  if (nearIds.length > 0) q = q.in("external_id", nearIds).in("source", ["1eleve1stage", "annuaire_entreprises"]);
+  else if (point?.departement) q = q.like("location", `${point.departement} -%`);
   const { data, error } = await q;
   if (error) console.error("stages scolaires : paquet illisible", error.message);
   const offers: Offer[] = data ?? [];

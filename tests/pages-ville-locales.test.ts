@@ -39,3 +39,15 @@ async function main() {
   console.log("pages ville : ok");
 }
 void main();
+
+// Le département est celui de l'offre, jamais celui de l'élève (30/12).
+import { departementOfAddress, e1sToRow } from "../src/lib/schoolStage/schoolOffers";
+const nanterre = { lat: 48.892, lon: 2.206, departement: "92", label: "Nanterre" };
+const parisOffer = { ...at("PARIS", 48.87, 2.33), fits_for_troisieme_or_quatrieme: true };
+assert.equal(e1sToRow(parisOffer, nanterre, "75")!.location, "75 - Paris");
+assert.equal(e1sToRow(parisOffer, nanterre)!.location, "Paris", "inconnu : pas de faux département");
+assert.equal(departementOfAddress("30 Avenue D'Italie 75013 Paris"), "75");
+assert.equal(departementOfAddress("12345 Route X 20000 Ajaccio"), "2A");
+assert.equal(departementOfAddress("Rue X 20200 Bastia"), "2B");
+assert.equal(departementOfAddress("Rue X 97400 Saint-Denis"), "974");
+assert.equal(departementOfAddress("sans code"), null);

@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { titleCase } from "@/lib/offers/segments";
+import { slugify, titleCase } from "@/lib/offers/segments";
 import { cityPoint, type CityPoint } from "@/lib/schoolStage/geo";
 import { SCHOOL_SECTORS, toCompanies, type SchoolSector } from "@/lib/schoolStage/companies";
 import type { SchoolStageLevel } from "@/types/database";
@@ -108,9 +108,16 @@ export type SchoolOfferRow = {
   is_active: boolean;
 };
 
-function place(city: string | null | undefined, point: CityPoint): string {
-  const c = city?.trim() ? titleCase(city.trim().toLowerCase()) : point.label;
-  return point.departement ? `${point.departement} - ${c}` : c;
+/**
+ * « 75 - Paris ». Le département est celui de l'offre, pas celui de l'élève
+ * (30/12 : « 92 - Paris », « 76 - Honfleur » pour des offres vues d'abord par
+ * un élève du département voisin). Inconnu : la ville seule.
+ */
+function place(city: string | null | undefined, point: CityPoint, departement: string | null): string {
+  // Même ville que l'élève : son département est le bon.
+  if (!departement && city?.trim() && slugify(city) === slugify(point.label)) departement = point.departement;
+  if (city?.trim()) return departement ? `${departement} - ${titleCase(city.trim().toLowerCase())}` : titleCase(city.trim().toLowerCase());
+  return point.departement ? `${point.departement} - ${point.label}` : point.label;
 }
 
 /**
@@ -134,8 +141,45 @@ function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: numb
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+/** Département d'une adresse de l'annuaire (« … 75009 Paris »). Corse : 2A ou 2B selon le code postal. */
+export function departementOfAddress(address: string): string | null {
+  const postal = address.match(/\b(\d{5})\b(?!.*\b\d{5}\b)/)?.[1];
+  if (!postal) return null;
+  if (postal.startsWith("20")) return Number(postal) < 20200 ? "2A" : "2B";
+  return postal.startsWith("97") || postal.startsWith("98") ? postal.slice(0, 3) : postal.slice(0, 2);
+}
+
+// Département d'un point : découpage officiel des communes (geo.api.gouv.fr,
+// gratuit, sans clé), gardé 30 jours.
+const departementAt = unstable_cache(
+  async (lat: string, lon: string): Promise<string | null> => {
+    const res = await fetch(`https://geo.api.gouv.fr/communes?lat=${lat}&lon=${lon}&fields=codeDepartement&format=json`, { signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`communes : HTTP ${res.status}`);
+    return ((await res.json()) as { codeDepartement?: string }[])[0]?.codeDepartement ?? null;
+  },
+  ["school-offer-departement-v1"],
+  { revalidate: 30 * 86_400 },
+);
+
+/** Département de chaque ville de la liste, une seule question par ville ; absent si le service ne répond pas. */
+async function departementsOf(offers: E1SOffer[]): Promise<Map<string, string>> {
+  const cities = new Map<string, E1SOffer>();
+  for (const o of offers) if (o.city && !cities.has(o.city)) cities.set(o.city, o);
+  const found = new Map<string, string>();
+  const list = [...cities.entries()];
+  for (let i = 0; i < list.length; i += 15) {
+    await Promise.all(
+      list.slice(i, i + 15).map(async ([city, o]) => {
+        const code = await departementAt(o.lat!.toFixed(4), o.lon!.toFixed(4)).catch(() => null);
+        if (code) found.set(city, code);
+      }),
+    );
+  }
+  return found;
+}
+
 /** Offre 1élève1stage → ligne offers. null si l'offre ne sert à aucune des classes suivies. */
-export function e1sToRow(o: E1SOffer, point: CityPoint): SchoolOfferRow | null {
+export function e1sToRow(o: E1SOffer, point: CityPoint, departement: string | null = null): SchoolOfferRow | null {
   const levels = [...(o.fits_for_troisieme_or_quatrieme ? ["3e"] : []), ...(o.fits_for_seconde ? ["seconde"] : [])];
   if (!o.id || !o.title?.trim() || levels.length === 0) return null;
   const company = (o.can_read_employer_name !== false && o.employer_name?.trim()) || "Structure d'accueil";
@@ -146,7 +190,7 @@ export function e1sToRow(o: E1SOffer, point: CityPoint): SchoolOfferRow | null {
     external_id: String(o.id),
     title: o.title.trim().charAt(0).toUpperCase() + o.title.trim().slice(1),
     company,
-    location: place(o.city, point),
+    location: place(o.city, point, departement),
     contract_type: "stage_scolaire",
     sector: o.sector?.trim() || null,
     description: `${(o.description ?? "").replace(/\r/g, "").trim()}\n\nOffre publiée sur 1élève1stage, la plateforme du ministère de l'Éducation nationale. Pour postuler, tu valides ta candidature sur 1élève1stage avec ton compte ÉduConnect : Stageio te prépare ta lettre.`.trim(),
@@ -193,7 +237,7 @@ async function fetchCompanies(point: CityPoint, sector: SchoolSector): Promise<S
       external_id: c.siret,
       title: `Candidature spontanée · ${c.activity}`,
       company: c.name,
-      location: place(c.city, point),
+      location: place(c.city, point, departementOfAddress(c.address)),
       contract_type: "stage_scolaire" as const,
       sector: sector.label,
       description: `${c.name} n'a pas publié d'offre de stage : c'est une entreprise près de chez toi (${c.address}). Beaucoup de stages se trouvent comme ça, en demandant directement. Stageio te prépare une lettre de demande de stage à envoyer ou à déposer en main propre.\n\nSource : annuaire des entreprises (Insee), établissement ouvert avec des salariés.`,
@@ -214,7 +258,7 @@ async function store(rows: SchoolOfferRow[]): Promise<void> {
   for (const source of ["1eleve1stage", "annuaire_entreprises"] as const) {
     const mine = rows.filter((r) => r.source === source);
     if (mine.length === 0) continue;
-    const { data: known, error } = await admin.from("offers").select("external_id").eq("source", source).in("external_id", mine.map((r) => r.external_id));
+    const { data: known, error } = await admin.from("offers").select("external_id, location").eq("source", source).in("external_id", mine.map((r) => r.external_id));
     if (error) throw new Error(error.message);
     const knownIds = new Set((known ?? []).map((k) => k.external_id));
     const fresh = mine.filter((r) => !knownIds.has(r.external_id)).map((r) => ({ ...r, published_at: now, last_seen_at: now }));
@@ -225,39 +269,56 @@ async function store(rows: SchoolOfferRow[]): Promise<void> {
     const seen = mine.filter((r) => knownIds.has(r.external_id)).map((r) => r.external_id);
     if (seen.length > 0) {
       await admin.from("offers").update({ last_seen_at: now, is_active: true }).eq("source", source).in("external_id", seen);
+      // Lieu mal étiqueté par le passé : remis d'aplomb, sans jamais perdre un département connu.
+      const stored = new Map((known ?? []).map((k) => [k.external_id, k.location]));
+      const moved = new Map<string, string[]>();
+      for (const r of mine) {
+        const before = stored.get(r.external_id);
+        if (before !== undefined && before !== r.location && /^\w{2,3} - /.test(r.location)) moved.set(r.location, [...(moved.get(r.location) ?? []), r.external_id]);
+      }
+      for (const [location, ids] of moved) await admin.from("offers").update({ location }).eq("source", source).in("external_id", ids);
     }
   }
 }
 
 const refreshNear = unstable_cache(
-  async (pointKey: string, level: SchoolStageLevel, sectorIds: string): Promise<number> => {
+  async (pointKey: string, level: SchoolStageLevel, sectorIds: string): Promise<string[]> => {
     const point = JSON.parse(pointKey) as CityPoint;
     const grade = GRADE[level];
     const sectors = sectorIds.split(",").map((id) => SCHOOL_SECTORS.find((s) => s.id === id)).filter((s): s is SchoolSector => !!s);
     const tasks: Promise<SchoolOfferRow[]>[] = [
-      ...(grade ? [fetchE1S(point, grade).then((list) => list.map((o) => e1sToRow(o, point)).filter((r): r is SchoolOfferRow => !!r))] : []),
+      ...(grade ? [fetchE1S(point, grade).then(async (list) => {
+        const departements = await departementsOf(list);
+        return list.map((o) => e1sToRow(o, point, departements.get(o.city ?? "") ?? null)).filter((r): r is SchoolOfferRow => !!r);
+      })] : []),
       ...sectors.map((s) => fetchCompanies(point, s)),
     ];
     const settled = await Promise.allSettled(tasks);
     const rows = settled.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
     for (const r of settled) if (r.status === "rejected") console.error("stages scolaires : source indisponible", r.reason instanceof Error ? r.reason.message : r.reason);
     await store(rows);
-    return rows.length;
+    // Une source en panne : liste incomplète, le paquet reprend toutes les offres connues du département.
+    return settled.some((r) => r.status === "rejected") ? [] : rows.map((r) => r.external_id);
   },
-  ["school-offers-refresh-v2"],
+  ["school-offers-refresh-v3"],
   { revalidate: 12 * 3600 },
 );
 
-/** Met à jour les offres scolaires autour de l'élève. Jamais bloquant pour le paquet. */
-export async function refreshSchoolOffers(profile: { city: string | null; school_stage?: SchoolStageLevel | null; sectors: string[] }): Promise<CityPoint | null> {
-  if (!profile.school_stage) return null;
+/**
+ * Met à jour les offres scolaires autour de l'élève. Jamais bloquant pour le
+ * paquet. nearIds : offres et entreprises trouvées dans le rayon, quel que
+ * soit leur département (vide si les sources n'ont pas répondu).
+ */
+export async function refreshSchoolOffers(profile: { city: string | null; school_stage?: SchoolStageLevel | null; sectors: string[] }): Promise<{ point: CityPoint | null; nearIds: string[] }> {
+  if (!profile.school_stage) return { point: null, nearIds: [] };
   const point = await cityPoint(profile.city);
-  if (!point) return null;
+  if (!point) return { point: null, nearIds: [] };
   const sectorIds = schoolSectorsFor(profile.sectors).map((s) => s.id).join(",");
+  let nearIds: string[] = [];
   try {
-    await refreshNear(JSON.stringify({ ...point, lat: Number(point.lat.toFixed(3)), lon: Number(point.lon.toFixed(3)) }), profile.school_stage, sectorIds);
+    nearIds = await refreshNear(JSON.stringify({ ...point, lat: Number(point.lat.toFixed(3)), lon: Number(point.lon.toFixed(3)) }), profile.school_stage, sectorIds);
   } catch (err) {
     console.error("stages scolaires : mise à jour impossible", err instanceof Error ? err.message : err);
   }
-  return point;
+  return { point, nearIds };
 }
