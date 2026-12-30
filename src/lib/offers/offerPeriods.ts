@@ -6,8 +6,8 @@ import { fetchAllRowsByIdCursor } from "@/lib/supabase/public";
 import type { PlacementType as ContractType } from "@/types/database";
 
 // Offres par période, repérées dans l'intitulé (aucune date de début
-// structurée dans les offres ; la recherche dans les descriptions, trop
-// lourde pour la base, a été retirée le 09/10) :
+// structurée dans les offres ; les descriptions, trop lourdes le 09/10, ne
+// sont relues que pour les stages, devenus peu nombreux) :
 // « stage de fin d'études » (PFE, 6 mois, M2, 3A), « stage janvier 2027 »,
 // « alternance janvier 2027 » (rentrée décalée). Recherches d'automne des
 // étudiants. Lecture en cache 1 h, rôle service, comme l'index des pages.
@@ -76,7 +76,18 @@ export function periodsOfOffer(offer: { title: string; contract_type: string }):
   return periodsOf(offer.contract_type as ContractType).filter((key) => OFFER_PERIODS[key].pattern.test(title));
 }
 
-// Stages (~3 000 offres) : lignes complètes. Alternance (~15 000) : d'abord
+// Début annoncé dans le texte de l'annonce (30/12) : « stage de 6 mois à
+// partir de janvier 2027 ». Un verbe de démarrage juste avant le mois, dans la
+// même phrase, et jamais une autre année. « dès » est repéré avec son accent :
+// « des candidatures en janvier » n'est pas une date de début.
+const STARTS_EARLY =
+  /\b(a partir d[eu]|a compter d[eu]|debut|debutant|demarrage|demarrant|demarre|commencant|commence|date de debut|prise de poste)\b[^.\n]{0,30}\b(janvier|fevrier)\b(?!\s*(20)?(1\d|2[0-689])\b)/;
+
+export function startsEarly2027(description: string | null | undefined): boolean {
+  return STARTS_EARLY.test((description ?? "").normalize("NFC").replace(/(^|[^\p{L}])dès(?!\p{L})/giu, "$1debut").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+}
+
+// Stages (~550 offres le 30/12) : lignes complètes, plus les descriptions qui parlent de janvier ou février. Alternance (~15 000) : d'abord
 // id + intitulé, puis le détail des seules offres retenues.
 const cachedPeriodOffers = unstable_cache(
   async (type: ContractType): Promise<Partial<Record<PeriodKey, PublicOfferRow[]>>> => {
@@ -84,12 +95,24 @@ const cachedPeriodOffers = unstable_cache(
     const keys = periodsOf(type);
     const matches = (row: { id: string; title: string }) => periodsOfOffer({ title: row.title, contract_type: type });
     let rows: PublicOfferRow[];
+    const early = new Set<string>();
     if (type === "stage") {
       rows = await fetchAllRowsByIdCursor<PublicOfferRow>((afterId, limit) => {
         let query = supabase.from("offers").select(PUBLIC_OFFER_COLUMNS).eq("is_active", true).eq("contract_type", type);
         if (afterId) query = query.gt("id", afterId);
         return query.order("id").limit(limit);
       });
+      const texts = await fetchAllRowsByIdCursor<{ id: string; description: string | null }>((afterId, limit) => {
+        let query = supabase
+          .from("offers")
+          .select("id, description")
+          .eq("is_active", true)
+          .eq("contract_type", type)
+          .or("description.ilike.%janvier%,description.ilike.%février%,description.ilike.%fevrier%");
+        if (afterId) query = query.gt("id", afterId);
+        return query.order("id").limit(limit);
+      });
+      for (const row of texts) if (startsEarly2027(row.description)) early.add(row.id);
     } else {
       const titles = await fetchAllRowsByIdCursor<{ id: string; title: string }>((afterId, limit) => {
         let query = supabase.from("offers").select("id, title").eq("is_active", true).eq("contract_type", type);
@@ -105,10 +128,10 @@ const cachedPeriodOffers = unstable_cache(
       }
     }
     const result: Partial<Record<PeriodKey, PublicOfferRow[]>> = {};
-    for (const key of keys) result[key] = diverseFirst(rows.filter((row) => matches(row).includes(key)));
+    for (const key of keys) result[key] = diverseFirst(rows.filter((row) => matches(row).includes(key) || (key === "stage/janvier-2027" && early.has(row.id))));
     return result;
   },
-  ["offer-period-offers-v4"],
+  ["offer-period-offers-v5"],
   { revalidate: 3600 },
 );
 

@@ -96,11 +96,13 @@ function offerTitle(offer: Offer): string {
   // (sauf s'il nomme déjà la classe), c'est ce que tapent les élèves.
   if (offer.contract_type === "stage_scolaire") {
     const label = schoolStageLabel(offer.school_levels);
-    const namesLevel = /\b(3e|3ème|3eme|troisi[eè]me|seconde|2nde)\b/i.test(title);
+    // Sans numéro d'annonce (« 2026.34 ») ni mot coupé en fin d'intitulé (30/12).
+    const name = cleanJobTitle(offer.title);
+    const namesLevel = /(^|[^\p{L}\d])(3e|3ème|3eme|troisi[eè]me|seconde|2nde)(?![\p{L}\d])/iu.test(name);
     const city = titleCase(normalizeCityKey(offer.location));
     const place = placePhrase(offer.location);
-    const withCity = place && !normalizeForMatch(title).includes(normalizeForMatch(city)) ? ` ${place}` : "";
-    return `${namesLevel ? "" : `${label} : `}${title}${withCity}`;
+    const withCity = place && !normalizeForMatch(name).includes(normalizeForMatch(city)) ? ` ${place}` : "";
+    return `${namesLevel ? "" : `${label} : `}${name}${withCity}`;
   }
   const mentionsContract =
     offer.contract_type === "alternance" ? /altern|apprenti/i.test(title) : /stag/i.test(title);
