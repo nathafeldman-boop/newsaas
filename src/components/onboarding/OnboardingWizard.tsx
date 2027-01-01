@@ -26,7 +26,7 @@ import {
   HEARD_FROM_OPTIONS,
   type HeardFromFormat,
 } from "@/lib/onboarding/options";
-import { NO_CHROME_STEPS, STEPS_A, STEPS_B, STEP_LABELS, type StepId } from "@/lib/onboarding/steps";
+import { NO_CHROME_STEPS, STEP_IDS as ALL_STEPS, STEPS_A, STEPS_B, STEP_LABELS, type StepId } from "@/lib/onboarding/steps";
 import { PledgeDone, ProofCompare, ProofDemo, ProofOffers, ProofReviews, ProofWeek, type ProofData, RadarScreen } from "@/components/onboarding/ProofScreens";
 import { PledgeSign } from "@/components/pledge/PledgeSign";
 import { UrgencyScreen } from "@/components/onboarding/UrgencyScreen";
@@ -474,7 +474,10 @@ export function OnboardingWizard({
         if (d.heardFormat !== undefined) setHeardFormat(d.heardFormat);
         const steps = variant === "a" && d.showSkipped ? STEPS_BASE : STEP_IDS;
         const outro = steps.indexOf("outro");
-        const idx = typeof d.step === "string" ? steps.indexOf(d.step) : -1;
+        // Écran retiré du parcours depuis le brouillon : on reprend au suivant, pas au début.
+        const at = ALL_STEPS.indexOf(d.step);
+        const step = steps.includes(d.step) ? d.step : ALL_STEPS.slice(at < 0 ? ALL_STEPS.length : at).find((x) => steps.includes(x));
+        const idx = step ? steps.indexOf(step) : -1;
         if (idx > 0) setStepIndex(outro >= 0 ? Math.min(idx, outro) : idx);
       }
     } catch {

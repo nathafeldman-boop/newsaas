@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import type { ProofData } from "@/components/onboarding/ProofScreens";
 import { SwipeDeck } from "@/components/swipe/SwipeDeck";
+import { STEPS_OCT31 } from "@/lib/onboarding/steps";
 import { BottomNav } from "@/components/nav/BottomNav";
 import { DemoApply } from "@/components/demo/DemoApply";
 import { DemoContext, setDemoMode } from "@/lib/demo/demoMode";
@@ -45,7 +46,7 @@ export function DemoFlow({ offers, proof, trustCount, variant = "a" }: { offers:
         {phase.name === "onboarding" && (
           <div className="flex flex-1 flex-col px-5 py-6">
             <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
-              <OnboardingWizard userId="demo" initialProfile={null} trustCount={trustCount} proof={proof} variant={variant} />
+              <OnboardingWizard userId="demo" initialProfile={null} trustCount={trustCount} proof={proof} variant={variant} steps={STEPS_OCT31} />
             </div>
           </div>
         )}

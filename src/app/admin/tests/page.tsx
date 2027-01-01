@@ -620,7 +620,7 @@ async function funnelAbResult(snap: StripeSnapshot, now: number): Promise<Funnel
 
 function FunnelAbBlock({ rows }: { rows: FunnelRow[] | null }) {
   return (
-    <Section title="Test des funnels d'inscription" subtitle={`Depuis le ${dateTime(Date.parse(FUNNEL_AB_START))} · 4 funnels jusqu'au 21/12, puis 2 (actuel et 31 octobre), une moitié des nouveaux comptes chacun · fin le 30/12`}>
+    <Section title="Test des funnels d'inscription" subtitle={`Depuis le ${dateTime(Date.parse(FUNNEL_AB_START))} · 4 funnels jusqu'au 21/12, puis 2 (actuel et 31 octobre), une moitié des nouveaux comptes chacun · fin le 30/12 · funnel du 31 octobre pour tous depuis le 1/1`}>
       {!rows ? (
         <p style={{ fontSize: 13, margin: 0, ...muted }}>Lecture impossible pour l&apos;instant : recharge dans quelques minutes.</p>
       ) : rows.length === 0 ? (

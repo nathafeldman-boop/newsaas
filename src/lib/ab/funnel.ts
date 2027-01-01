@@ -15,8 +15,8 @@ export const FUNNEL_AB_START = "2026-12-16T15:30:00Z";
 export const FUNNEL_AB_END = "2026-12-30T15:30:00Z";
 
 export const FUNNEL_LABELS: Record<FunnelGroup, string> = {
-  current: "Funnel actuel",
-  oct31: "Funnel du 31 octobre",
+  current: "Funnel d'avant le 1er janvier",
+  oct31: "Funnel du 31 octobre (pour tous depuis le 1/1)",
   stageia: "Funnel Stageia (retiré le 21/12)",
   jowbly: "Funnel Jowbly (retiré le 21/12)",
 };
@@ -35,18 +35,21 @@ export function funnelGroupOf(userId: string): FunnelGroup {
   return FUNNEL_GROUPS[Number.isFinite(n) ? n % 4 : 0];
 }
 
-/** Groupe vu par ce compte : « current » pour les comptes hors période. */
-export function funnelGroup(userId: string, createdAt: string | null | undefined, now: number = Date.now()): FunnelGroup {
-  if (!createdAt || createdAt < FUNNEL_AB_START) return "current";
-  // Après la fin, les nouveaux comptes reviennent au funnel actuel ; ceux déjà
-  // inscrits pendant le test gardent le leur (le groupe ne change pas en route).
-  if (createdAt >= FUNNEL_AB_END || now >= Date.parse(FUNNEL_AB_END) + 30 * 86_400_000) return "current";
-  const raw = funnelGroupOf(userId);
-  return RETIRED[raw] ?? raw;
+// 1/1/2027 (Nathan : « mets le funnel du 31 pour tout le monde ») : test terminé,
+// toute inscription suit le parcours du 31 octobre (onboarding d'alors, puis le
+// swipe guidé et la page des prix). Sert aussi aux stats : funnel vu par les comptes créés ensuite.
+export const FUNNEL_OCT31_FOR_ALL_AT = "2027-01-01T17:17:00Z";
+
+/** Funnel servi à un compte : celui du 31 octobre pour tout le monde. */
+export function funnelGroup(userId: string, createdAt: string | null | undefined): FunnelGroup {
+  void userId;
+  void createdAt;
+  return "oct31";
 }
 
-/** Funnel réellement vu à l'inscription, pour les stats : tient compte du retrait du 21/12. */
+/** Funnel réellement vu à l'inscription, pour les stats : tient compte du retrait du 21/12 et du passage de tous au 31 octobre. */
 export function funnelSeen(userId: string, createdAt: string | null | undefined): FunnelGroup {
+  if (createdAt && Date.parse(createdAt) >= Date.parse(FUNNEL_OCT31_FOR_ALL_AT)) return "oct31";
   if (!createdAt || Date.parse(createdAt) < Date.parse(FUNNEL_AB_START) || Date.parse(createdAt) >= Date.parse(FUNNEL_AB_END)) return "current";
   const raw = funnelGroupOf(userId);
   return Date.parse(createdAt) < Date.parse(FUNNEL_RETIRED_AT) ? raw : (RETIRED[raw] ?? raw);
