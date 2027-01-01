@@ -500,6 +500,10 @@ export function ProofDemo({ data, onNext }: { data: ProofData; onNext: () => voi
 }
 
 // --- Après le contrat signé --------------------------------------------------
+// Dernier écran avant les offres ou la page des prix. Phrase choisie par Nathan
+// le 1/1/2027 ; « En janvier » disparaît tout seul à la fin du mois.
+
+const PROMISE_LINE = new Date().getMonth() === 0 ? "En janvier, tout le monde promet." : "Tout le monde promet.";
 
 export function PledgeDone({ contractLabel, onNext }: { contractLabel: string; onNext: () => void }) {
   return (
@@ -517,25 +521,19 @@ export function PledgeDone({ contractLabel, onNext }: { contractLabel: string; o
             <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </motion.div>
-        {["", "", ""].map((e, i) => (
-          <motion.span
-            key={e}
-            aria-hidden
-            initial={{ opacity: 0, y: 0, x: 0 }}
-            animate={{ opacity: [0, 1, 0], y: -90 - i * 14, x: (i - 1) * 70 }}
-            transition={{ delay: 0.25 + i * 0.12, duration: 1.6 }}
-            style={{ position: "absolute", top: "38%", fontSize: 26 }}
-          >
-            {e}
+        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} style={{ fontSize: 13, fontWeight: 800, margin: "22px 0 0", padding: "6px 13px", borderRadius: 999, background: "var(--color-accent-100)", color: "var(--color-accent-700)" }}>
+          Résolution 2027 : c&apos;est signé
+        </motion.p>
+        <h1 style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.15, margin: "14px 0 0" }}>
+          <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} style={{ display: "block", textWrap: "balance" }}>
+            {PROMISE_LINE}
           </motion.span>
-        ))}
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15, margin: "22px 0 0" }}>
-          Résolution 2027 : c&apos;est signé.
-          <br />
-          On y va, ensemble.
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} style={{ fontSize: 15, lineHeight: 1.5, margin: "10px 0 0", maxWidth: "32ch", color: muted }}>
-          Tes offres sont prêtes. Like celles qui te plaisent : c&apos;est le premier pas vers {contractLabel}.
+          <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} style={{ display: "block", marginTop: 6, color: "var(--color-accent-700)" }}>
+            Toi, tu postules.
+          </motion.span>
+        </h1>
+        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} style={{ fontSize: 15, lineHeight: 1.5, margin: "12px 0 0", maxWidth: "32ch", color: muted }}>
+          Tes offres sont prêtes. Like celles qui te plaisent&nbsp;: c&apos;est le premier pas vers {contractLabel}.
         </motion.p>
       </div>
       <NextButton onClick={onNext}>Voir mes offres</NextButton>

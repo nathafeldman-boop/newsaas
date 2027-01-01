@@ -38,7 +38,7 @@ const css = `
 @keyframes lp2swipe{0%,55%{transform:translateX(0) rotate(0);opacity:1}75%{transform:translateX(120%) rotate(14deg);opacity:0}76%,100%{transform:translateX(0) rotate(0);opacity:1}}
 .lp2-stamp{position:absolute;top:18px;right:18px;border:3px solid var(--color-accent);color:var(--color-accent);font-weight:800;border-radius:8px;padding:2px 8px;transform:rotate(12deg);font-size:14px;animation:lp2stamp 4.5s ease-in-out infinite;opacity:0}
 @keyframes lp2stamp{0%,40%{opacity:0}50%,70%{opacity:1}71%,100%{opacity:0}}
-.lp2-h1{font-size:34px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0}
+.lp2-h1{font-size:34px;line-height:1.08;text-wrap:balance;font-weight:800;letter-spacing:-.02em;margin:0}
 .lp2-sub{font-size:17px;line-height:1.45;margin:12px 0 0;opacity:.95;max-width:34ch}
 .lp2-year{display:inline-block;margin:0 0 12px;padding:6px 13px;border-radius:999px;background:#fff;color:#0b7a43;font-size:13.5px;font-weight:800}
 .lp2-ctas{margin-top:22px}
@@ -150,11 +150,9 @@ export function LandingTop({
             <div>
               <p className="lp2-year">Nouvelle année, nouvelle résolution</p>
               <h1 className="lp2-h1">
-                En 2027,
-                <br />
-                je trouve un taf.
+                Trouve ta prochaine expérience pour 2027.
               </h1>
-              <p className="lp2-sub">On t&apos;aide à tenir ta résolution : tu swipes les offres faites pour toi, ta lettre est prête en 1 clic.</p>
+              <p className="lp2-sub">CDI, CDD, alternance ou stage : tu swipes les offres faites pour toi, ta lettre est prête en 1 clic.</p>
               <div className="lp2-ctas">
                 <LandingSignup />
               </div>
