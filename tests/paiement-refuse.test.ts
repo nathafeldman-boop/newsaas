@@ -5,7 +5,7 @@ import type Stripe from "stripe";
 import { REFUSED_CUT_COMMENT, cutIfPaymentRefused, isRefusedCut, isUnrecoverableDecline, looksRefused } from "../src/lib/stripe/refusedPayment";
 
 // 1. Quels refus sont définitifs.
-const failed = (failure_code: string | null, outcome?: { type: string }) => ({ status: "failed" as const, failure_code, outcome });
+const failed = (failure_code: string | null, outcome?: { type: string; reason?: string }) => ({ status: "failed" as const, failure_code, outcome });
 assert.equal(isUnrecoverableDecline(failed("card_declined")), true);
 assert.equal(isUnrecoverableDecline(failed("insufficient_funds")), true);
 assert.equal(isUnrecoverableDecline(failed("expired_card")), true);
@@ -15,6 +15,12 @@ assert.equal(isUnrecoverableDecline(failed(null, { type: "blocked" })), true);
 assert.equal(isUnrecoverableDecline(failed("authentication_required")), false, "3D Secure : la personne peut le régler");
 assert.equal(isUnrecoverableDecline(failed("processing_error")), false, "panne technique");
 assert.equal(isUnrecoverableDecline(failed("issuer_not_available")), false);
+// Forme réelle des refus de banque : failure_code « card_declined », la raison dans outcome.reason (1/1/2027).
+const bank = (reason: string) => failed("card_declined", { type: "issuer_declined", reason });
+assert.equal(isUnrecoverableDecline(bank("try_again_later")), false, "la banque demande de réessayer : on ne coupe pas");
+assert.equal(isUnrecoverableDecline(bank("issuer_not_available")), false);
+for (const r of ["insufficient_funds", "do_not_honor", "transaction_not_allowed", "stolen_card", "invalid_account"]) assert.equal(isUnrecoverableDecline(bank(r)), true, r);
+assert.equal(isUnrecoverableDecline(failed("card_declined", { type: "blocked", reason: "highest_risk_level" })), true);
 assert.equal(isUnrecoverableDecline(failed(null)), false, "pas de code : on ne coupe pas sur un doute");
 assert.equal(isUnrecoverableDecline({ status: "succeeded" as never, failure_code: "card_declined" }), false);
 
@@ -27,7 +33,7 @@ assert.equal(looksRefused(sub({ pending_update: {} as never })), false, "changem
 assert.equal(looksRefused(sub()), false);
 
 // 3. Couper, ou non, avec un faux Stripe.
-type Charge = { status: "failed" | "succeeded"; failure_code: string | null; outcome?: { type: string } };
+type Charge = { status: "failed" | "succeeded"; failure_code: string | null; outcome?: { type: string; reason?: string } };
 function fakeStripe(opts: { billingReason?: string; invoiceStatus?: string; attempts?: number; charges?: Charge[] }) {
   const calls = { cancelled: [] as { id: string; params: unknown }[] };
   const stripe = {
@@ -53,6 +59,12 @@ void (async () => {
   assert.deepEqual(r, { cut: true, chargeCode: "card_declined" });
   assert.equal(t.calls.cancelled.length, 1);
   assert.deepEqual(t.calls.cancelled[0], { id: "sub_1", params: { prorate: false, invoice_now: false, cancellation_details: { comment: REFUSED_CUT_COMMENT } } });
+
+  // « Réessayez plus tard » : rien n'est coupé, Stripe retente.
+  t = fakeStripe({ charges: [bank("try_again_later")] });
+  r = await cutIfPaymentRefused(t.stripe, sub({ status: "past_due" }));
+  assert.deepEqual(r, { cut: false, reason: "refus_recuperable" });
+  assert.equal(t.calls.cancelled.length, 0);
 
   // Passage à Stageio Auto refusé (abonnement encore actif, changement en attente) :
   // l'abonné GARDE son Premium, rien n'est coupé (Nathan, 4/11).

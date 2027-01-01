@@ -39,13 +39,22 @@ const RECOVERABLE_CODES = new Set([
   "reenter_transaction",
 ]);
 
-type ChargeLike = Pick<Stripe.Charge, "failure_code" | "status"> & { outcome?: { type?: string | null } | null };
+type ChargeLike = Pick<Stripe.Charge, "failure_code" | "status"> & { outcome?: { type?: string | null; reason?: string | null } | null };
+
+// Stripe met « card_declined » dans failure_code pour presque tous les refus de
+// la banque ; la vraie raison (« try_again_later », « insufficient_funds »…)
+// est dans outcome.reason. Sans elle, « réessayez plus tard » passait pour un
+// refus définitif et l'abonnement était coupé (corrigé le 1/1/2027).
+function declineCode(charge: ChargeLike): string | null {
+  const code = charge.failure_code ?? null;
+  return code === "card_declined" ? (charge.outcome?.reason ?? code) : code;
+}
 
 /** Refus définitif : carte refusée, fonds insuffisants, carte expirée ou bloquée par Radar. */
 export function isUnrecoverableDecline(charge: ChargeLike): boolean {
   if (charge.status !== "failed") return false;
   if (charge.outcome?.type === "blocked") return true;
-  const code = charge.failure_code ?? null;
+  const code = declineCode(charge);
   if (!code) return false;
   return !RECOVERABLE_CODES.has(code);
 }
@@ -100,7 +109,7 @@ export async function cutIfPaymentRefused(stripe: StripeLike, subscription: Stri
     invoice_now: false,
     cancellation_details: { comment: REFUSED_CUT_COMMENT },
   });
-  return { cut: true, chargeCode: lastFailed.failure_code ?? lastFailed.outcome?.type ?? null };
+  return { cut: true, chargeCode: declineCode(lastFailed) ?? lastFailed.outcome?.type ?? null };
 }
 
 /** Abonnement arrêté par la règle ci-dessus : compté comme impayé définitif dans l'admin. */
