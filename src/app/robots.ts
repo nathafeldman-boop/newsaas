@@ -57,14 +57,46 @@ const AI_CRAWLERS = [
   "Google-Extended",
   "Applebot",
   "Applebot-Extended",
-  // Meta AI (WhatsApp, Instagram, Messenger)
-  "Meta-ExternalAgent",
+  // Meta AI, page ouverte à la demande d'une personne (WhatsApp, Instagram, Messenger)
   "Meta-ExternalFetcher",
   "MistralAI-User",
   "DuckAssistBot",
-  "Amazonbot",
   "cohere-ai",
   "CCBot",
+];
+
+// Robots qui n'amènent personne et font recalculer les fiches d'offres, ce qui
+// se paie (2/1/2027, demande de Nathan) : plus accès aux fiches
+// (/offres/titre-…-id), le reste du site public leur reste ouvert. Google, Bing
+// et ChatGPT ne sont pas concernés. « $ » = adresse exacte : sans lui,
+// « /offres/alternance » ouvrirait aussi les fiches dont le titre commence par
+// « alternance ».
+const NO_OFFER_PAGES = [
+  "ExaSearchBot",
+  "meta-webindexer",
+  "meta-externalagent",
+  "MJ12bot",
+  "SemrushBot",
+  "SERankingBacklinksBot",
+  "PetalBot",
+  "YandexBot",
+  "Baiduspider",
+  "ShapBot",
+  "Bytespider",
+  "Amazonbot",
+  "ElevenlabsCrawler",
+  "KeenableBot",
+];
+const OFFER_LISTS = [
+  "/offres$",
+  "/offres/alternance$",
+  "/offres/stage$",
+  "/offres/cdi$",
+  "/offres/cdi/",
+  "/offres/cdd$",
+  "/offres/cdd/",
+  "/offres/ville/",
+  "/offres/secteur/",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -76,6 +108,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: PUBLIC_ALLOW,
         disallow: PRIVATE_DISALLOW,
       })),
+      {
+        userAgent: NO_OFFER_PAGES,
+        allow: [...PUBLIC_ALLOW.filter((path) => path !== "/offres"), ...OFFER_LISTS],
+        disallow: [...PRIVATE_DISALLOW, "/offres/"],
+      },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
