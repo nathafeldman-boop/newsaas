@@ -79,7 +79,8 @@ for (const t of ["3 €", "9,99 €", "6 €", "20 €", "32 €", "/api/unsubsc
 assert.ok(!mail.html.includes("70&nbsp;€") && mail.html.length < 100_000);
 // La formule à vie n'annonce aucune remise ; le coupon ne sert qu'aux abonnements.
 assert.equal(NOEL3_OFFERS.lifetime.coupon, false);
-assert.ok(readFileSync("vercel.json", "utf8").includes("/api/cron/noel3"));
+// Campagne finie le 27/12/2026 : cron retiré, sinon il repartirait le 24/12 suivant.
+assert.ok(!readFileSync("vercel.json", "utf8").includes("/api/cron/noel3"));
 if (process.env.APERCU) writeFileSync(process.env.APERCU, mail.html);
 // Version des 26 et 27/12 : vraies offres proches, une par entreprise, mêmes prix.
 const someone = { ...base, full_name: "Inès Martin", city: "Lyon", looking_for: ["alternance"], sectors: [] } as unknown as CampaignProfile;

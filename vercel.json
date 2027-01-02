@@ -1,4 +1,10 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "claude/alternance-tinder-platform-0mgacx": true
+    }
+  },
   "crons": [
     { "path": "/api/cron/deactivate-expired-offers", "schedule": "0 3 * * *" },
     { "path": "/api/cron/sync-adzuna", "schedule": "0 4 * * *" },
@@ -24,9 +30,6 @@
     { "path": "/api/cron/sync-france-travail-emplois?mode=seo", "schedule": "23 1-23/6 * * *" },
     { "path": "/api/cron/seo-retour", "schedule": "30 5 */2 * *" },
     { "path": "/api/cron/seo-loop", "schedule": "17 6 * * 1" },
-    { "path": "/api/cron/promo-stage20", "schedule": "10 * * * *" },
-    { "path": "/api/cron/promo-retour50", "schedule": "*/10 * * * *" },
-    { "path": "/api/cron/noel3", "schedule": "*/5 * 24-27 12 *" },
     { "path": "/api/cron/relance-checkout", "schedule": "12 8 * * *" },
     { "path": "/api/cron/tiktok-views", "schedule": "*/30 * * * *" }
   ]

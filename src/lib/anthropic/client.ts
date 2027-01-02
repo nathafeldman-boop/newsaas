@@ -13,6 +13,11 @@ export function isAnthropicConfigured() {
 }
 
 export function getAnthropicClient() {
+  // 2/1/2027 (Nathan : aucun coût d'API) : plus aucun appel payant ne part, même
+  // depuis /admin/offres ou /api/offers/ingest, tant que l'IA n'est pas rallumée.
+  if (!isAnthropicConfigured()) {
+    throw new Error("Lecture automatique des annonces coupée : elle passe par une IA payante. Ajoute l'offre à la main.");
+  }
   if (cached) return cached;
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
